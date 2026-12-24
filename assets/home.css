@@ -8,7 +8,7 @@
 @keyframes glint { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* ---------- hero ---------- */
-.hero { position: relative; background: var(--pop); color: var(--on-pop); overflow: hidden; }
+.hero { display: flow-root; position: relative; background: var(--pop); color: var(--on-pop); overflow: hidden; overflow: clip; }
 .hero-copy { position: relative; z-index: 2; padding: 26px var(--pad) 0; }
 .hero h1 { font-size: clamp(54px, 17.5vw, 104px); }
 .hero .lead { margin-top: 14px; max-width: 25em; }
@@ -38,7 +38,7 @@
 }
 
 /* ---------- moving band: it only runs while you scroll ---------- */
-.band { background: #000; color: #fff; overflow: hidden; }
+.band { background: #000; color: #fff; overflow: hidden; overflow: clip; }
 .band-run { display: flex; width: max-content; will-change: transform; }
 .band-run > div { display: flex; align-items: center; flex: none; }
 .band span { font: 900 clamp(25px, 6.6vw, 42px)/1 var(--display); padding: .62em .62em .7em; white-space: nowrap; }
@@ -95,7 +95,7 @@
 .quiz-box h3 { margin-bottom: 18px; }
 .quiz-n { font-weight: 700; margin-bottom: 8px; }
 .picks { display: grid; grid-template-columns: 1fr 1fr; }
-.picks button { min-height: 104px; padding: 14px; font-weight: 750; font-size: 18px; line-height: 1.18; display: flex; align-items: flex-end; background: var(--c, #fff); color: #000; position: relative; overflow: hidden; isolation: isolate; }
+.picks button { min-height: 104px; padding: 14px; font-weight: 750; font-size: 18px; line-height: 1.18; display: flex; align-items: flex-end; background: var(--c, #fff); color: #000; position: relative; overflow: hidden; overflow: clip; isolation: isolate; }
 .picks button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gold); clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); transition: clip-path .5s var(--ease); }
 .picks button.hit::before { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
 .quiz-back { margin-top: 14px; }
@@ -116,7 +116,7 @@
 
 /* ---------- skin tones ---------- */
 .tones { display: flex; height: clamp(330px, 50svh, 520px); }
-.tone { position: relative; flex: 1 1 0; min-width: 0; background: var(--t); overflow: hidden; transition: flex-grow .55s var(--ease); }
+.tone { position: relative; flex: 1 1 0; min-width: 0; background: var(--t); overflow: hidden; overflow: clip; transition: flex-grow .55s var(--ease); }
 .tone[aria-pressed=true] { flex-grow: 5.2; }
 .tone span { position: absolute; left: 18px; bottom: 18px; font: 900 clamp(32px, 8.6vw, 60px)/.96 var(--display); text-align: left; width: 5em; opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .4s var(--ease); }
 .tone[aria-pressed=true] span { opacity: 1; transform: none; transition-delay: .22s; }
@@ -177,7 +177,7 @@
 @media (min-width: 1000px) { .item { flex: 1 0 200px; max-width: none; } .item .pic { height: 270px; } }
 
 /* ---------- story ---------- */
-.story { padding: clamp(56px, 13vw, 110px) 0 clamp(60px, 14vw, 120px); overflow: hidden; }
+.story { padding: clamp(56px, 13vw, 110px) 0 clamp(60px, 14vw, 120px); overflow: hidden; overflow: clip; }
 .story-in { padding: clamp(28px, 7vw, 60px) var(--pad) 0; display: grid; gap: 30px; }
 .story-copy { display: grid; gap: 18px; justify-items: start; }
 .story-copy h2 { font-size: clamp(38px, 10.4vw, 84px); }

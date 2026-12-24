@@ -34,7 +34,7 @@
 @media (min-width: 1600px) { .wall { grid-template-columns: repeat(5, 1fr); } }
 
 /* ---------- story ---------- */
-.name { padding: clamp(40px, 10vw, 90px) 0; overflow: hidden; }
+.name { padding: clamp(40px, 10vw, 90px) 0; overflow: hidden; overflow: clip; }
 .name-in { padding: clamp(26px, 6vw, 56px) var(--pad) 0; display: grid; gap: 18px; }
 .name-in p { max-width: 34em; }
 .trio { display: grid; }
