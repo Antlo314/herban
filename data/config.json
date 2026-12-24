@@ -1,21 +1,11 @@
 {
   "theme": {
-    "name": "Luxury Gold & Ivory",
-    "primaryColor": "#111111",
-    "accentColor": "#C5A26F",
-    "backgroundColor": "#FAF7F2",
-    "textColor": "#111111",
-    "fontPairing": "playfair-inter",
-    "images": {
-      "hero": "assets/generated_hero.jpg",
-      "quiz_bg": "",
-      "journal_feat": ""
-    },
-    "imagePrompts": {
-      "hero": "A cinematic, luxury lifestyle shot of high-end organic skincare bottles on an elegant travertine marble surface, bathed in warm sunset light, soft shadows, premium editorial aesthetics.",
-      "quiz_bg": "A minimalist, abstract background texture of swirling dark orchid oil droplets and crushed lavender seeds in water, shot from above. Mystical deep blue and violet backlighting, soft focus, luxury beauty editorial style, clean and serene.",
-      "journal_feat": "A luxury lifestyle flat-lay of dark violet glass skincare jars and bottles arranged on a polished black obsidian tray. Surrounded by delicate amethyst crystals and dried night-blooming jasmine flowers under soft, moody purple-tinted moonlight. High-end editorial photography."
-    }
+    "name": "Color",
+    "primaryColor": "#000000",
+    "accentColor": "#FC7ABA",
+    "backgroundColor": "#FFFFFF",
+    "textColor": "#000000",
+    "fontPairing": "signature"
   },
   "hero": {
     "badge": "THE NEW ERA OF SKINCARE",
@@ -43,9 +33,9 @@
   },
   "banner": {
     "enabled": true,
-    "text": "FREE shipping on orders over $65",
+    "text": "Free shipping on orders over $65",
     "link": "shipping-returns.html",
-    "bgColor": "#111111",
+    "bgColor": "#000000",
     "textColor": "#ffffff"
   },
   "stripe": {
@@ -56,10 +46,10 @@
     "freeShippingThreshold": 65
   },
   "placements": {
-    "mensCollection": true,
+    "mensCollection": false,
     "carrierOils": true,
     "rawIngredients": true,
-    "scentQuiz": false,
+    "scentQuiz": true,
     "benefits": true
   },
   "chatbot": {
@@ -71,78 +61,51 @@
   },
   "products": [
     {
-      "id": 301,
-      "category": "men",
-      "type": "men_cleanser",
-      "name": "Men's Face Cleanser",
-      "price": 32,
-      "size": "4 oz",
-      "badge": "FOR HIM",
-      "description": "Deep cleanses, refines pores, and balances the skin without stripping. Packed exclusively with nourishing argan and rosehip oils in our signature black squeeze bottle.",
-      "image": "assets/men_face_cleanser.jfif",
-      "scents": [
-        "Mango Dream",
-        "Vanilla Orchid",
-        "Citrus Zest",
-        "Lavender Haze",
-        "Amber Spice",
-        "Rose Petal",
-        "Coconut Kiss",
-        "Eucalyptus Fresh",
-        "Jasmine Nights",
-        "Sandalwood Warm",
-        "Grapefruit Glow",
-        "Patchouli Earth"
-      ]
-    },
-    {
       "id": 302,
       "category": "men",
       "type": "men_glaze",
       "name": "Men's Body Glaze",
-      "price": 38,
+      "price": 22,
       "size": "4 oz",
       "badge": "FOR HIM",
       "description": "Our ultra-hydrating whipped body butter glaze. Formulated exclusively with argan and rosehip oils in a sleek black jar to leave skin smooth, conditioned, and glowing all day.",
-      "image": "assets/men_body_glaze.jfif",
+      "image": "",
       "scents": [
-        "Mango Dream",
-        "Vanilla Orchid",
-        "Citrus Zest",
-        "Lavender Haze",
-        "Amber Spice",
-        "Rose Petal",
-        "Coconut Kiss",
-        "Eucalyptus Fresh",
-        "Jasmine Nights",
-        "Sandalwood Warm",
-        "Grapefruit Glow",
-        "Patchouli Earth"
-      ]
+        "Mahogony Teakwood"
+      ],
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 1,
       "category": "glaze",
       "type": "butter",
       "name": "Luxury Body Butter Glaze",
-      "price": 38,
+      "price": 18,
       "size": "8 oz",
       "description": "Our signature whipped body butter. Deeply hydrates while leaving skin silky, never greasy.",
-      "image": "assets/amber_spice_butter.jpg",
+      "image": "",
       "scents": [
-        "Mango Dream",
-        "Vanilla Orchid",
-        "Citrus Zest",
-        "Lavender Haze",
-        "Amber Spice",
-        "Rose Petal",
-        "Coconut Kiss",
-        "Eucalyptus Fresh",
-        "Jasmine Nights",
-        "Sandalwood Warm",
-        "Grapefruit Glow",
-        "Patchouli Earth"
-      ]
+        "Pink Lenox",
+        "Peachtree Princess",
+        "Sweet Auburn & Vanilla",
+        "Lithonia Stankonya"
+      ],
+      "images": [],
+      "scentNotes": {
+        "Pink Lenox": "Bold. Luxe. Unapologetic.",
+        "Peachtree Princess": "Fresh. Vibrant. Iconic.",
+        "Sweet Auburn & Vanilla": "Warm. Rich. Timeless.",
+        "Lithonia Stankonya": "Loud. Smooth. Eastside."
+      },
+      "scentImages": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 2,
@@ -152,7 +115,7 @@
       "price": 32,
       "size": "2 oz",
       "description": "Lightweight, fast-absorbing body oil. Perfect for layering or wearing alone.",
-      "image": "assets/mango_dream_oil.jpg",
+      "image": "",
       "scents": [
         "Mango Dream",
         "Vanilla Orchid",
@@ -169,7 +132,13 @@
         "Blue Lotus",
         "White Tea",
         "Lavender Haze"
-      ]
+      ],
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 201,
@@ -180,12 +149,14 @@
       "size": "16 oz (1 lb)",
       "packaging": "Signature black bag · 4 pre-portioned 4 oz blocks — easy to melt, measure, and customize at home.",
       "description": "Natural, unrefined, pure white shea. Rich in vitamins A, E & F for skin, hair, nails, and DIY formulas.",
-      "image": "assets/raw-white-shea-le-card.jpg",
-      "images": [
-        "assets/raw-white-shea-le-card.jpg",
-        "assets/raw-white-shea-photo-enhanced.jpg"
-      ],
-      "scents": []
+      "image": "",
+      "images": [],
+      "scents": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 202,
@@ -196,12 +167,14 @@
       "size": "16 oz (1 lb)",
       "packaging": "Signature black bag · 4 pre-portioned 4 oz blocks — the same nourishing base we use in our glazes.",
       "description": "Creamy, vitamin-rich raw mango butter — unrefined and ready for your own blends or deep moisture rituals.",
-      "image": "assets/raw-mango-butter-le-card.jpg",
-      "images": [
-        "assets/raw-mango-butter-le-card.jpg",
-        "assets/raw-mango-butter-photo-enhanced.jpg"
-      ],
-      "scents": []
+      "image": "",
+      "images": [],
+      "scents": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 401,
@@ -211,8 +184,14 @@
       "price": 18,
       "size": "50 ml",
       "description": "Pure, raw cold-pressed Jamaican Black Castor Oil. Famous for locking in hydration, sealing moisture, and promoting healthy hair growth.",
-      "image": "assets/carrier_black_castor.png",
-      "scents": []
+      "image": "",
+      "scents": [],
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 402,
@@ -222,8 +201,14 @@
       "price": 16,
       "size": "50 ml",
       "description": "Soothing, lightweight infusion of Aloe Vera. Promotes skin elasticity, cools irritation, and adds a natural dewy glow.",
-      "image": "assets/carrier_aloe.png",
-      "scents": []
+      "image": "",
+      "scents": [],
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 403,
@@ -233,8 +218,14 @@
       "price": 22,
       "size": "50 ml",
       "description": "Pure, organic liquid gold. Loaded with fatty acids and vitamin E to nourish dry patches, soften hair, and protect skin.",
-      "image": "assets/carrier_argan.png",
-      "scents": []
+      "image": "",
+      "scents": [],
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 404,
@@ -244,8 +235,14 @@
       "price": 16,
       "size": "50 ml",
       "description": "Ultra-rich and deeply absorbing Avocado oil. Enhances collagen synthesis, heals dry cracked skin, and conditions hair shafts.",
-      "image": "assets/carrier_avocado.png",
-      "scents": []
+      "image": "",
+      "scents": [],
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 405,
@@ -255,8 +252,14 @@
       "price": 14,
       "size": "50 ml",
       "description": "Cold-pressed natural Castor Oil. Creates an incredible protective barrier, seals split ends, and nourishes lashes and brows.",
-      "image": "assets/carrier_castor.png",
-      "scents": []
+      "image": "",
+      "scents": [],
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 406,
@@ -266,8 +269,14 @@
       "price": 18,
       "size": "50 ml",
       "description": "Fractionated Shea Nut liquid oil. Easy-to-apply moisture that keeps all the benefits of raw shea butter without the solid melt time.",
-      "image": "assets/carrier_shea_nut.png",
-      "scents": []
+      "image": "",
+      "scents": [],
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
     },
     {
       "id": 407,
@@ -277,8 +286,105 @@
       "price": 20,
       "size": "50 ml",
       "description": "Pure, highly concentrated Tocopherol Vitamin E oil. A powerful antioxidant that repairs damaged skin cells and strengthens skin elasticity.",
-      "image": "assets/carrier_vitamin_e.png",
-      "scents": []
+      "image": "",
+      "scents": [],
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "hidden": false,
+      "soldOut": false
+    },
+    {
+      "id": 101,
+      "category": "limited",
+      "type": "butter",
+      "name": "Luxury Body Butter Glaze",
+      "displayName": "Sweet Auburn",
+      "price": 18,
+      "size": "8 oz",
+      "badge": "LIMITED",
+      "description": "Warm. Rich. Timeless. Inspired by heritage, culture & community.",
+      "image": "",
+      "scents": [
+        "Sweet Auburn"
+      ],
+      "singleScent": true,
+      "hidden": true,
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "soldOut": false
+    },
+    {
+      "id": 102,
+      "category": "limited",
+      "type": "butter",
+      "name": "Luxury Body Butter Glaze",
+      "displayName": "Peachtree",
+      "price": 18,
+      "size": "8 oz",
+      "badge": "LIMITED",
+      "description": "Fresh. Vibrant. Iconic. A tribute to sunshine, growth & southern charm.",
+      "image": "",
+      "scents": [
+        "Peachtree"
+      ],
+      "singleScent": true,
+      "hidden": true,
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "soldOut": false
+    },
+    {
+      "id": 103,
+      "category": "limited",
+      "type": "butter",
+      "name": "Luxury Body Butter Glaze",
+      "displayName": "Lenox",
+      "price": 18,
+      "size": "8 oz",
+      "badge": "LIMITED",
+      "description": "Bold. Luxe. Unapologetic. Inspired by style, ambition & the new ATL.",
+      "image": "",
+      "scents": [
+        "Lenox"
+      ],
+      "singleScent": true,
+      "hidden": true,
+      "images": [],
+      "scentImages": {},
+      "scentNotes": {},
+      "scentColors": {},
+      "soldOut": false
     }
-  ]
+  ],
+  "version": 2,
+  "rev": 0,
+  "trash": [
+    {
+      "id": 301,
+      "category": "men",
+      "type": "men_cleanser",
+      "name": "Men's Face Cleanser",
+      "price": 32,
+      "size": "4 oz",
+      "badge": "FOR HIM",
+      "description": "Deep cleanses, refines pores, and balances the skin without stripping. Packed exclusively with nourishing argan and rosehip oils in our signature black squeeze bottle.",
+      "image": "",
+      "scents": [],
+      "deletedAt": null
+    }
+  ],
+  "content": {},
+  "siteImages": {},
+  "contact": {
+    "email": "glow@herbanalchemy.com",
+    "phone": "",
+    "address": "",
+    "hours": "Monday – Friday: 9am – 6pm EST\nSaturday: 10am – 4pm EST\nSunday: Closed"
+  }
 }

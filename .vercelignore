@@ -1,0 +1,6 @@
+# Working notes and tools: keep them off the public website
+*.md
+*.py
+scratch/
+.git
+node_modules

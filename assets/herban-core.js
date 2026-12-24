@@ -1,132 +1,123 @@
 /**
  * Herban core: makes every page follow what is saved in the admin.
- * Loaded in <head> so swapped photos and wording are right on first paint.
- *  - photos:  config.siteImages {"assets/original.jpg": "api/media/new.jpg"}
- *  - wording: config.content {"home.some-key": "text"} for elements with data-e
- *  - contact: config.contact for elements with data-contact
+ * Loaded in <head> so prices, pictures and wording are right on first paint.
+ *  - products: config.products, with a color and a picture for every scent
+ *  - photos:   her own uploads (api/media/...). Until a product has one, a 3D shot of its packaging stands in.
+ *  - wording:  config.content {"home.some-key": "text"} for elements with data-e
+ *  - contact:  config.contact for elements with data-contact
  */
 (function (root) {
-    // Everything under assets/ is a generated or mock-up picture except these plain product shots.
-    const PLAIN = /^assets\/(herban-logo|herban|herban1|men_body_glaze|raw-(white-shea|mango)-butter|raw-(white-shea|mango-butter)-photo-enhanced)\.\w+$/;
-    const isStockImage = src => /^\/?assets\/.+\.(jpe?g|jfif|png|webp)$/i.test(src || '') && !PLAIN.test(String(src).replace(/^\//, ''));
-    if (typeof module !== 'undefined' && module.exports) { module.exports = { isStockImage }; return; }
+    'use strict';
+    /** Files shipped with the site are not her own photos. */
+    const isStockImage = src => !src || /^\/?assets\//i.test(src) || /^data:/i.test(src);
+
+    /** Which packaging shot stands in for a product that has no photo yet. */
+    function packFor(p) {
+        const n = `${p.name || ''} ${p.displayName || ''}`.toLowerCase(), c = p.category || '', t = p.type || '';
+        let f = 'jar';
+        if (c === 'men' || /^men/.test(t)) f = 'jar-black';
+        else if (c === 'raw' || t === 'raw') f = /mango/.test(n) ? 'pouch-mango' : 'pouch-shea';
+        else if (c === 'carrier' || t === 'carrier_oil') f = 'drop-' + (/black castor/.test(n) ? 'black-castor' : (n.match(/aloe|avocado|castor/) || [])[0] || (/shea/.test(n) ? 'shea-nut' : /vitamin|tocopherol/.test(n) ? 'vitamin-e' : 'argan'));
+        else if (c === 'oil' || t === 'oil') f = 'oil';
+        return `assets/pack/${f}.webp`;
+    }
+    if (typeof module !== 'undefined' && module.exports) { module.exports = { isStockImage, packFor }; return; }
 
     const CACHE = 'herbanConfigCache';
-    const H = root.HERBAN = { config: null, isStockImage };
+    const H = root.HERBAN = { config: null, isStockImage, packFor };
     try { H.config = JSON.parse(localStorage.getItem(CACHE)); } catch (e) { /* first visit */ }
-    if (H.config) root.currentConfig = H.config;
 
     const esc = H.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     H.money = n => { n = Number(n) || 0; return '$' + (Number.isInteger(n) ? n : n.toFixed(2)); };
 
-    /* ---------- photos ---------- */
-    const hiding = () => !H.config || H.config.hideStockImages !== false;
-    const swapped = src => (H.config && H.config.siteImages && H.config.siteImages[src]) || '';
-    H.isHidden = src => !src || (!swapped(src) && hiding() && isStockImage(src));
-
-    /** Clean brand card shown where there is no real photo yet. */
-    H.tile = label => {
-        const words = String(label || '').replace(/\s+/g, ' ').trim().split(' ');
-        const lines = [''];
-        words.forEach(w => { const l = lines[lines.length - 1]; (l + ' ' + w).trim().length > 17 && l ? lines.push(w) : lines[lines.length - 1] = (l + ' ' + w).trim(); });
-        const text = lines.slice(0, 3).map((l, i) => `<text x="200" y="${318 + i * 34}" font-size="27" fill="#2b2620" text-anchor="middle" font-family="Georgia,serif">${esc(l)}</text>`).join('');
-        return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><rect width="400" height="500" fill="#f3ece1"/><circle cx="200" cy="195" r="66" fill="none" stroke="#b08d57" stroke-width="1.5"/><text x="200" y="214" font-size="54" letter-spacing="2" fill="#a37f49" text-anchor="middle" font-family="Georgia,serif">HA</text>${text}</svg>`);
-    };
-    H.image = (src, label) => swapped(src) || (H.isHidden(src) ? H.tile(label) : src);
-
-    function fixImg(img) {
-        const now = img.getAttribute('src');
-        if (!now || now === img.__out) return;
-        const orig = now.replace(/^\//, '').split('?t=')[0];
-        const out = H.image(orig, img.alt);
-        img.dataset.orig = orig;
-        if (out === orig) { img.__out = now; return; }
-        img.__out = out;
-        img.src = out;
-    }
-    new MutationObserver(list => list.forEach(m => {
-        if (m.type === 'attributes') return m.target.tagName === 'IMG' && fixImg(m.target);
-        m.addedNodes.forEach(n => {
-            if (n.nodeType !== 1) return;
-            if (n.tagName === 'IMG') fixImg(n);
-            else n.querySelectorAll('img').forEach(fixImg);
-        });
-    })).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
-
     /* ---------- products ---------- */
+    H.title = p => p.displayName || p.name;
     H.products = category => ((H.config && H.config.products) || []).filter(p => !p.hidden && (!category || p.category === category));
     H.findProduct = item => {
         const list = H.products();
         const same = list.filter(p => p.name === item.name || p.displayName === item.name);
         return list.find(p => item.pid != null && p.id === item.pid) || same.find(p => item.scent && (p.scents || []).includes(item.scent)) || same[0] || null;
     };
-    H.productImages = p => {
-        const all = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
-        const real = all.filter(s => !H.isHidden(s));
-        return real.length ? real : all.slice(0, 1);
-    };
-    /** Best picture for a product and scent. Her own photos always beat the original artwork. */
-    H.productImage = (p, scent) => {
-        if (!p) return 'assets/herban.jpg';
-        const maps = root.HERBAN_CART_IMAGES || {};
-        const legacy = scent && !p.images?.some(s => /^api\/media/.test(s)) && !/^api\/media/.test(p.image || '') && p.category !== 'limited'
-            ? ({ butter: maps.butterImages, oil: maps.oilImages, men_glaze: maps.menGlazeImages, men_cleanser: maps.menCleanserImages }[p.type] || {})[scent] : '';
-        const picks = [scent && p.scentImages && p.scentImages[scent], legacy, ...H.productImages(p)].filter(Boolean);
-        return picks.find(s => !H.isHidden(s)) || picks[0] || 'assets/none.jpg';
+
+    /* ---------- color: every scent gets its own ---------- */
+    const HUES = [
+        [/lenox/, '#FC7ABA'], [/peach/, '#FF9C62'], [/auburn/, '#FFC63F'], [/lithonia|stankon/, '#CFE02E'], [/mango/, '#FFB02E'], [/orchid/, '#E7B8F2'],
+        [/citrus|lemon/, '#FFE23D'], [/amber/, '#F9964A'], [/rose/, '#FF9FB2'], [/coconut/, '#BFEAF5'], [/sandalwood|teakwood|mahog/, '#E0A36B'], [/grapefruit/, '#FF8A70'],
+        [/ylang/, '#FFDB4D'], [/tonka/, '#D3A176'], [/fig/, '#A9CF8F'], [/oud|saffron/, '#F0764C'], [/lotus/, '#93B9FF'], [/tea\b/, '#D7EBC0'], [/lavender/, '#C5AEF7'],
+        [/eucalyptus/, '#8FDCC3'], [/jasmine/, '#D9C6FF'], [/patchouli/, '#BFCC80'], [/black castor/, '#EDBC95'], [/aloe/, '#BFE8A0'], [/argan/, '#FFC45C'], [/avocado/, '#C9DC5C'],
+        [/castor/, '#FBEB9A'], [/shea/, '#FFC9DD'], [/vitamin|tocopherol/, '#FFAB5E'], [/vanilla/, '#FFE9A8'], [/pink/, '#FC7ABA']
+    ];
+    const SPARE = ['#FC7ABA', '#FF9C62', '#FFC63F', '#CFE02E', '#C5AEF7', '#93D9F0'];
+    const hue = s => { s = String(s || '').toLowerCase(); const m = HUES.find(h => h[0].test(s)); return m && m[1]; };
+    H.color = (p, scent) => (p.scentColors && p.scentColors[scent]) || hue(scent) || p.color || hue(H.title(p))
+        || SPARE[[...(scent || p.name || '')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % SPARE.length];
+
+    /* ---------- pictures ---------- */
+    H.photos = p => (p.images && p.images.length ? p.images : [p.image]).filter(s => !isStockImage(s));
+    /** Her photo for this scent, or for the product. Empty until she adds one. */
+    H.photo = (p, scent) => { const s = scent && p.scentImages && p.scentImages[scent]; return s && !isStockImage(s) ? s : H.photos(p)[0] || ''; };
+    H.productImage = (p, scent) => p ? H.photo(p, scent) || packFor(p) : 'assets/pack/jar.webp';
+    /** Ready-to-use picture: a photo fills the frame, a packaging shot stands on its scent color. */
+    H.picture = (p, scent, o = {}) => {
+        const photo = H.photo(p, scent);
+        const alt = o.alt != null ? o.alt : scent ? `${H.title(p)}, ${scent}` : H.title(p);
+        return `<span class="pic ${photo ? 'pic-photo' : 'pic-pack'}${o.cls ? ' ' + o.cls : ''}" style="--c:${H.color(p, scent)}"><img src="${esc(photo || packFor(p))}" alt="${esc(alt)}" ${o.eager ? '' : 'loading="lazy"'} decoding="async"${photo ? '' : ' width="900" height="1080"'}></span>`;
     };
 
-    /* ---------- wording and contact ---------- */
+    /* ---------- wording, contact, and named photo spots ---------- */
     const seen = new WeakMap(); // original markup, so clearing an edit brings it back
     H.applyContent = (scope = document) => {
-        const content = (H.config && H.config.content) || {};
+        const c = H.config || {}, content = c.content || {}, contact = c.contact;
         scope.querySelectorAll('[data-e]').forEach(el => {
             if (el.isContentEditable) return;
             if (!seen.has(el)) seen.set(el, el.innerHTML);
-            const v = content[el.dataset.e];
-            const html = v === undefined ? seen.get(el) : v;
+            const v = content[el.dataset.e], html = v === undefined ? seen.get(el) : v;
             if (el.innerHTML !== html) el.innerHTML = html;
         });
-        const c = H.config && H.config.contact;
-        if (c) scope.querySelectorAll('[data-contact]').forEach(el => {
-            const v = (c[el.dataset.contact] || '').trim();
-            const block = el.closest('[data-contact-block]') || el;
-            block.style.display = v ? '' : 'none';
+        if (contact) scope.querySelectorAll('[data-contact]').forEach(el => {
+            const k = el.dataset.contact, v = (contact[k] || '').trim();
+            (el.closest('[data-contact-block]') || el).hidden = !v;
             el.innerHTML = esc(v).replace(/\n/g, '<br>');
-            if (el.tagName === 'A') el.href = el.dataset.contact === 'phone' ? 'tel:' + v.replace(/[^\d+]/g, '') : 'mailto:' + v;
+            if (el.tagName === 'A') el.href = k === 'phone' ? 'tel:' + v.replace(/[^\d+]/g, '') : 'mailto:' + v;
+        });
+        scope.querySelectorAll('[data-slot]').forEach(el => {
+            const src = (c.siteImages || {})[el.dataset.slot] || '';
+            el.classList.toggle('has-photo', !!src);
+            let img = el.querySelector(':scope > img.slot');
+            if (!src) { if (img) img.remove(); return; }
+            if (!img) { img = new Image(); img.className = 'slot'; img.alt = el.dataset.alt || ''; el.prepend(img); }
+            if (img.getAttribute('src') !== src) img.src = src;
         });
     };
 
-    function applyHero() {
-        const media = document.querySelector('#hero .hero-media');
-        if (!media) return;
-        const video = document.getElementById('hero-video');
-        const pic = (H.config && H.config.siteImages && H.config.siteImages.hero) || '';
-        let img = document.getElementById('hero-img');
-        if (pic && !img) {
-            img = document.createElement('img');
-            img.id = 'hero-img';
-            img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
-            media.prepend(img);
-        }
-        if (img) { img.style.display = pic ? '' : 'none'; if (pic) img.src = pic; }
-        if (video) video.style.display = pic || hiding() ? 'none' : '';
-    }
-
-    H.apply = () => {
-        document.querySelectorAll('img').forEach(img => {
-            if (img.dataset.orig) { img.__out = null; const o = img.dataset.orig; if (img.getAttribute('src') !== o) img.setAttribute('src', o); }
-            fixImg(img);
-        });
-        applyHero();
-        H.applyContent();
-        document.dispatchEvent(new CustomEvent('herban:config'));
+    /* ---------- theme ---------- */
+    const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    H.on = hex => (lum(hex) > .3 ? '#000000' : '#ffffff');
+    const FONTS = {
+        'playfair-inter': ["'Playfair Display',Georgia,serif", "'Inter',system-ui,sans-serif", 'Playfair+Display:wght@800&family=Inter:wght@400;500;600;700;800'],
+        'lora-outfit': ["'Lora',Georgia,serif", "'Outfit',system-ui,sans-serif", 'Lora:wght@700&family=Outfit:wght@400;500;600;700;800'],
+        outfit: ["'Outfit',system-ui,sans-serif", "'Outfit',system-ui,sans-serif", 'Outfit:wght@400;500;600;700;800;900']
     };
+    H.applyTheme = () => {
+        const t = (H.config && H.config.theme) || {}, s = document.documentElement.style, ok = v => /^#[0-9a-f]{6}$/i.test(v || '');
+        [['--btn', t.primaryColor, '--on-btn'], ['--pop', t.accentColor, '--on-pop'], ['--paper', t.backgroundColor], ['--ink', t.textColor]].forEach(([k, v, on]) => {
+            if (!ok(v)) return;
+            s.setProperty(k, v);
+            if (on) s.setProperty(on, H.on(v));
+        });
+        const f = FONTS[t.fontPairing];
+        if (f) {
+            s.setProperty('--display', f[0]); s.setProperty('--text', f[1]);
+            if (!document.getElementById('herban-fonts')) document.head.insertAdjacentHTML('beforeend', `<link id="herban-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${f[2]}&display=swap">`);
+        } else { s.removeProperty('--display'); s.removeProperty('--text'); }
+    };
+
+    H.apply = () => { H.applyTheme(); H.applyContent(); document.dispatchEvent(new CustomEvent('herban:config')); };
     H.setConfig = config => {
-        H.config = root.currentConfig = config;
+        H.config = config;
         if (!H.preview) try { localStorage.setItem(CACHE, JSON.stringify(config)); } catch (e) { /* private mode */ }
         H.apply();
     };
     H.failed = () => { H.offline = true; document.dispatchEvent(new CustomEvent('herban:config')); };
-    if (H.config) document.addEventListener('DOMContentLoaded', H.apply);
-    else document.addEventListener('DOMContentLoaded', applyHero);
+    if (H.config) { H.applyTheme(); document.addEventListener('DOMContentLoaded', H.apply); }
 })(typeof window !== 'undefined' ? window : globalThis);

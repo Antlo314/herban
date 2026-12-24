@@ -4,7 +4,8 @@
   "description": "Organic skincare e-commerce website for Herban Alchemy — a bougetto beauty brand focused on clean, luxurious body care for every skin tone.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node api/index.js",
+    "shared": "node tools/shared.js"
   },
   "repository": {
     "type": "git",

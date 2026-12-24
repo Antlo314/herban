@@ -44,7 +44,7 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(express.static(path.join(process.cwd(), './')));
 
 const siteConfig = require('../lib/site-config');
-const { isStockImage } = require('../assets/herban-core.js');
+const { isStockImage, packFor } = require('../assets/herban-core.js');
 
 const CONFIG_PATH = path.join(__dirname, '..', 'data', 'config.json');
 const SECRETS_PATH = path.join(__dirname, '..', 'data', 'secrets.json');
@@ -80,6 +80,16 @@ function getBlobToken() {
 }
 const BLOB_TOKEN = getBlobToken();
 const useBlob = !!BLOB_TOKEN;
+
+// A Vercel preview is handed the same keys as the live store. It keeps its own copies in its
+// own folders, only ever READS the live settings, photos and login, starts with an empty
+// inbox and no customers, and cannot take payments.
+const PREVIEW = !!process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production';
+const LIVE_DIR = 'herban', LIVE_MEDIA = 'herban-media';
+const STORE_DIR = PREVIEW ? 'herban-preview' : LIVE_DIR;
+const MEDIA_STORE = PREVIEW ? 'herban-preview-media' : LIVE_MEDIA;
+const PREVIEW_READS_LIVE = ['config', 'secrets'];
+const PREVIEW_NO_PAYMENTS = 'This is a preview copy, so checkout is switched off and nothing is charged.';
 
 const STORE_NAMES = {
     [CONFIG_PATH]: 'config',
@@ -118,8 +128,8 @@ function decryptPayload(text) {
 
 // Each write creates a new random-suffixed blob (avoids CDN cache staleness
 // on overwrites); reads pick the newest and writes clean up older versions.
-async function listStoreVersions(name) {
-    const { blobs } = await blobList({ prefix: `herban/${name}`, token: BLOB_TOKEN, limit: 1000 });
+async function listStoreVersions(name, dir = STORE_DIR) {
+    const { blobs } = await blobList({ prefix: `${dir}/${name}`, token: BLOB_TOKEN, limit: 1000 });
     return (blobs || []).sort((x, y) => new Date(y.uploadedAt) - new Date(x.uploadedAt));
 }
 
@@ -144,7 +154,8 @@ async function blobReadStore(name) {
     let lastErr;
     for (let i = 0; i < 3; i++) {
         try {
-            const [latest] = await listStoreVersions(name);
+            let [latest] = await listStoreVersions(name);
+            if (!latest && PREVIEW && PREVIEW_READS_LIVE.includes(name)) [latest] = await listStoreVersions(name, LIVE_DIR);
             if (!latest) return null;
             const text = await fetchBlobText(latest);
             return name === 'secrets' ? decryptPayload(text) : JSON.parse(text);
@@ -161,7 +172,7 @@ const KEEP_VERSIONS = 30;
 async function blobWriteStore(name, data) {
     let body = JSON.stringify(data, null, 2);
     if (name === 'secrets') body = encryptPayload(body);
-    const written = await blobPut(`herban/${name}.json`, body, {
+    const written = await blobPut(`${STORE_DIR}/${name}.json`, body, {
         access: 'private',
         addRandomSuffix: true,
         contentType: 'application/json',
@@ -187,6 +198,7 @@ async function readJSON(filePath, defaultData = {}) {
         try {
             const data = await blobReadStore(storeName);
             if (data !== null) return data;
+            if (PREVIEW && !PREVIEW_READS_LIVE.includes(storeName)) return defaultData;
             // No blob yet — fall through to the bundled repo file as seed data
         } catch (err) {
             // Never fall back to the bundled defaults here: the next save would then
@@ -601,12 +613,15 @@ async function checkAuth(req, res, next) {
 app.get('/api/config', async (req, res) => {
     const config = await getMergedConfig();
     delete config.trash; // admin only
+    if (PREVIEW) config.preview = true;
     res.set('Cache-Control', 'no-store').json(config);
 });
 
 // ADMIN: the saved config, including recently deleted products
 app.get('/api/admin/config', checkAuth, async (req, res) => {
-    res.set('Cache-Control', 'no-store').json(await getMergedConfig());
+    const config = await getMergedConfig();
+    if (PREVIEW) config.preview = true;
+    res.set('Cache-Control', 'no-store').json(config);
 });
 
 async function saveConfigVersion(updated, res) {
@@ -745,7 +760,7 @@ app.get('/api/admin-status', async (req, res) => {
     const adminPassword = await getAdminPassword();
     // Persistent unless we're on Vercel with no Blob store (then writes hit ephemeral /tmp).
     const persistentStorage = useBlob || !process.env.VERCEL;
-    res.json({ configured: !!adminPassword, persistentStorage });
+    res.json({ configured: !!adminPassword, persistentStorage, preview: PREVIEW });
 });
 
 // FIRST-RUN ADMIN SETUP — lets the owner create the admin login from the page itself,
@@ -782,9 +797,22 @@ app.post('/api/admin-setup', async (req, res) => {
 // ==========================================
 
 // CUSTOMER AUTH HELPERS
-function hashPassword(password) {
-    return crypto.createHash('sha256').update(password).digest('hex');
+// Passwords are salted and slow to guess. Accounts from before Dec 2026 hold a plain sha256;
+// those still work and are upgraded the next time the customer logs in.
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+    return `s2$${salt}$${crypto.scryptSync(String(password), salt, 32).toString('hex')}`;
 }
+function passwordMatches(password, saved) {
+    const [kind, salt] = String(saved || '').split('$');
+    const made = kind === 's2' ? hashPassword(password, salt) : crypto.createHash('sha256').update(String(password)).digest('hex');
+    const a = Buffer.from(made), b = Buffer.from(String(saved || ''));
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// New accounts used to be created with two sample orders. A real order always has a Stripe session.
+const SAMPLE_ORDERS = { 'Sweet Auburn Butter Glaze': 76, 'Raw White Shea Butter': 34 };
+const realOrders = orders => (orders || []).filter(o => o.stripeSessionId || !(o.items && o.items.length === 1 && SAMPLE_ORDERS[o.items[0].name] === o.total && o.status === 'Delivered'));
+const publicCustomer = ({ passwordHash, sessionToken, ...c }) => ({ ...c, orders: realOrders(c.orders) });
 
 async function checkCustomerAuth(req, res, next) {
     const authHeader = req.headers.authorization;
@@ -817,28 +845,6 @@ app.post('/api/customer/register', async (req, res) => {
     const customerId = 'cust_' + Math.random().toString(36).substr(2, 9);
     const token = crypto.randomBytes(16).toString('hex');
 
-    // Seed with 2 realistic mock past orders
-    const mockOrders = [
-        {
-            orderId: 'HA-' + Math.floor(100000 + Math.random() * 900000),
-            date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-            total: 76.00,
-            status: 'Delivered',
-            items: [
-                { id: 1, name: 'Sweet Auburn Butter Glaze', qty: 2, price: 38.00, image: 'assets/atlanta-collection/sweet-auburn-le-card.jpg' }
-            ]
-        },
-        {
-            orderId: 'HA-' + Math.floor(100000 + Math.random() * 900000),
-            date: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString(),
-            total: 34.00,
-            status: 'Delivered',
-            items: [
-                { id: 4, name: 'Raw White Shea Butter', qty: 1, price: 34.00, image: 'assets/raw-white-shea-le-card.jpg' }
-            ]
-        }
-    ];
-
     const newCustomer = {
         id: customerId,
         name: name.trim(),
@@ -846,7 +852,7 @@ app.post('/api/customer/register', async (req, res) => {
         passwordHash: hashPassword(password),
         phone: phone ? phone.trim() : '',
         address: address || { street: '', city: '', state: '', zip: '' },
-        orders: mockOrders,
+        orders: [],
         sessionToken: token,
         createdAt: new Date().toISOString()
     };
@@ -857,8 +863,7 @@ app.post('/api/customer/register', async (req, res) => {
         return res.status(500).json({ error: 'Failed to register customer' });
     }
 
-    const { passwordHash, ...safeCustomer } = newCustomer;
-    res.json({ success: true, token, customer: safeCustomer });
+    res.json({ success: true, token, customer: publicCustomer(newCustomer) });
 });
 
 // CUSTOMER LOGIN
@@ -874,10 +879,10 @@ app.post('/api/customer/login', async (req, res) => {
         return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    const passwordHash = hashPassword(password);
-    if (customer.passwordHash !== passwordHash) {
+    if (!passwordMatches(password, customer.passwordHash)) {
         return res.status(401).json({ error: 'Invalid email or password' });
     }
+    if (!String(customer.passwordHash).startsWith('s2$')) customer.passwordHash = hashPassword(password);
 
     const token = crypto.randomBytes(16).toString('hex');
     customer.sessionToken = token;
@@ -887,14 +892,12 @@ app.post('/api/customer/login', async (req, res) => {
         return res.status(500).json({ error: 'Failed to create session' });
     }
 
-    const { passwordHash: _, ...safeCustomer } = customer;
-    res.json({ success: true, token, customer: safeCustomer });
+    res.json({ success: true, token, customer: publicCustomer(customer) });
 });
 
 // CUSTOMER GET PROFILE
 app.get('/api/customer/profile', checkCustomerAuth, (req, res) => {
-    const { passwordHash, ...safeCustomer } = req.customer;
-    res.json({ success: true, customer: safeCustomer });
+    res.json({ success: true, customer: publicCustomer(req.customer) });
 });
 
 // CUSTOMER UPDATE PROFILE
@@ -906,20 +909,6 @@ app.post('/api/customer/update', checkCustomerAuth, async (req, res) => {
     if (email) {
         const cleanEmail = email.trim().toLowerCase();
         if (cleanEmail !== customer.email) {
-            const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-    const message = text(req.body.message, 5000);
-    if (message) {
-        leadsData.messages = leadsData.messages || [];
-        leadsData.messages.push({
-            id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), email: text(email, 200), name: text(req.body.name, 160),
-            subject: text(req.body.subject, 160), message, timestamp: new Date().toISOString()
-        });
-        leadsData.messages = leadsData.messages.slice(-1000);
-        if (!(await writeJSON(LEADS_PATH, leadsData))) return res.status(500).json({ error: 'Failed to send message' });
-        return res.json({ success: true });
-    }
-
-    // Check if email already exists
             const exists = req.customersData.customers.some(c => c.email === cleanEmail);
             if (exists) {
                 return res.status(400).json({ error: 'An account with this email already exists' });
@@ -942,41 +931,7 @@ app.post('/api/customer/update', checkCustomerAuth, async (req, res) => {
         return res.status(500).json({ error: 'Failed to update profile' });
     }
 
-    const { passwordHash: _, ...safeCustomer } = customer;
-    res.json({ success: true, customer: safeCustomer });
-});
-
-// CUSTOMER CREATE ORDER
-app.post('/api/customer/orders', checkCustomerAuth, async (req, res) => {
-    const { items, total } = req.body;
-    if (!items || !Array.isArray(items) || items.length === 0) {
-        return res.status(400).json({ error: 'Order items are required' });
-    }
-
-    const customer = req.customer;
-    const newOrder = {
-        orderId: 'HA-' + Math.floor(100000 + Math.random() * 900000),
-        date: new Date().toISOString(),
-        total: parseFloat(total) || items.reduce((sum, item) => sum + (item.price * item.qty), 0),
-        status: 'Processing',
-        items: items.map(item => ({
-            id: item.id || null,
-            name: item.name,
-            qty: item.qty,
-            price: item.price,
-            image: item.image || 'assets/carrier_oil_base.png'
-        }))
-    };
-
-    if (!customer.orders) customer.orders = [];
-    customer.orders.unshift(newOrder);
-
-    const success = await writeJSON(CUSTOMERS_PATH, req.customersData);
-    if (!success) {
-        return res.status(500).json({ error: 'Failed to save order' });
-    }
-
-    res.json({ success: true, order: newOrder });
+    res.json({ success: true, customer: publicCustomer(customer) });
 });
 
 // GET LEADS (Protected)
@@ -993,7 +948,20 @@ app.post('/api/leads', async (req, res) => {
     }
 
     const leadsData = await readJSON(LEADS_PATH, { leads: [] });
-    
+    leadsData.leads = leadsData.leads || [];
+    const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const message = text(req.body.message, 5000);
+    if (message) {
+        leadsData.messages = leadsData.messages || [];
+        leadsData.messages.push({
+            id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), email: text(email, 200), name: text(req.body.name, 160),
+            subject: text(req.body.subject, 160), message, timestamp: new Date().toISOString()
+        });
+        leadsData.messages = leadsData.messages.slice(-1000);
+        if (!(await writeJSON(LEADS_PATH, leadsData))) return res.status(500).json({ error: 'Failed to send message' });
+        return res.json({ success: true });
+    }
+
     // Check if email already exists
     const exists = leadsData.leads.some(l => l.email === email.trim().toLowerCase());
     if (!exists) {
@@ -1298,7 +1266,7 @@ app.post('/api/upload', checkAuth, async (req, res) => {
     const name = `${base}-${Date.now().toString(36)}${crypto.randomBytes(3).toString('hex')}.${ext}`;
     try {
         if (useBlob) {
-            await blobPut(`herban-media/${name}`, buffer, { access: 'private', addRandomSuffix: false, contentType: MEDIA_TYPES[ext], token: BLOB_TOKEN });
+            await blobPut(`${MEDIA_STORE}/${name}`, buffer, { access: 'private', addRandomSuffix: false, contentType: MEDIA_TYPES[ext], token: BLOB_TOKEN });
         } else if (process.env.VERCEL) {
             return res.status(503).json({ error: 'Photo storage is not connected to this site.' });
         } else {
@@ -1317,7 +1285,9 @@ app.get('/api/media/:name', async (req, res) => {
     if (!m) return res.status(404).end();
     let body;
     if (useBlob) {
-        const file = await blobGet(`herban-media/${m[0]}`, { access: 'private', token: BLOB_TOKEN });
+        const fetchFrom = dir => blobGet(`${dir}/${m[0]}`, { access: 'private', token: BLOB_TOKEN }).catch(() => null);
+        let file = await fetchFrom(MEDIA_STORE);
+        if (!(file && file.stream) && PREVIEW) file = await fetchFrom(LIVE_MEDIA);
         if (!file || !file.stream) return res.status(404).end();
         body = Buffer.from(await new Response(file.stream).arrayBuffer());
     } else {
@@ -1330,6 +1300,7 @@ app.get('/api/media/:name', async (req, res) => {
 
 // CREATE STRIPE CHECKOUT SESSION ENDPOINT (Public)
 app.post('/api/create-checkout-session', async (req, res) => {
+    if (PREVIEW) return res.status(503).json({ error: PREVIEW_NO_PAYMENTS });
     let { items, email } = req.body;
     if (!items || !Array.isArray(items) || items.length === 0) {
         return res.status(400).json({ error: 'Cart items are required' });
@@ -1383,7 +1354,8 @@ app.post('/api/create-checkout-session', async (req, res) => {
         items = items.map(item => {
             const product = siteConfig.findCartProduct(config.products || [], item);
             if (!product || product.soldOut) { unavailable.push(item.scent ? `${item.name} (${item.scent})` : item.name); return null; }
-            return { ...item, name: product.name, price: product.price, qty: Math.max(1, Math.min(99, parseInt(item.qty, 10) || 1)) };
+            const photo = [(product.scentImages || {})[item.scent], ...(product.images || []), product.image].find(src => !isStockImage(src));
+            return { ...item, name: product.displayName || product.name, price: product.price, image: photo || packFor(product), qty: Math.max(1, Math.min(99, parseInt(item.qty, 10) || 1)) };
         }).filter(Boolean);
         if (unavailable.length) {
             return res.status(400).json({ error: `No longer available: ${unavailable.join(', ')}. Please remove it from your cart to check out` });
@@ -1419,9 +1391,9 @@ app.post('/api/create-checkout-session', async (req, res) => {
             };
 
             // Safely append absolute image URL if present and is a public URL
-            if (item.image && !/^data:/.test(item.image) && !(config.hideStockImages && isStockImage(item.image))) {
+            if (item.image) {
                 try {
-                    const imgUrl = getAbsoluteUrl('/' + item.image.replace(/^\/+/, ''));
+                    const imgUrl = /^https:/.test(item.image) ? item.image : getAbsoluteUrl('/' + item.image.replace(/^\/+/, ''));
                     // Stripe requires publicly accessible image URLs and throws an error for localhost/loopbacks
                     if (!imgUrl.includes('localhost') && !imgUrl.includes('127.0.0.1') && !imgUrl.includes('[::1]')) {
                         line.price_data.product_data.images = [imgUrl];
@@ -1516,244 +1488,82 @@ app.post('/api/create-checkout-session', async (req, res) => {
     }
 });
 
+/**
+ * Turns a paid checkout into an order on the shopper's account (or a guest record).
+ * Called from the thank-you page and from Stripe's webhook, so it is safe to run twice.
+ */
+async function recordPaidOrder(session) {
+    const customersData = await readJSON(CUSTOMERS_PATH, { customers: [] });
+    const done = customersData.customers.flatMap(c => c.orders || []).find(o => o.stripeSessionId === session.id);
+    if (done) return done;
+    const pendingData = await readJSON(PENDING_ORDERS_PATH, { pendingOrders: {} });
+    const pending = pendingData.pendingOrders[session.id];
+    if (!pending) return null;
+
+    // Newer Stripe accounts report the address under collected_information.
+    const shipTo = session.shipping_details || (session.collected_information || {}).shipping_details || {};
+    const buyer = session.customer_details || {};
+    const email = (pending.email || buyer.email || '').trim().toLowerCase();
+    const a = shipTo.address, address = a ? {
+        street: [a.line1, a.line2].filter(Boolean).join(', '), city: a.city || '', state: a.state || '', zip: a.postal_code || ''
+    } : null;
+    const order = {
+        orderId: 'HA-' + Math.floor(100000 + Math.random() * 900000), stripeSessionId: session.id,
+        date: new Date().toISOString(), total: pending.total, status: 'Processing',
+        items: pending.items.map(i => ({ id: i.id || null, name: i.name, qty: i.qty, price: i.price, image: i.image || '', scent: i.scent || '' }))
+    };
+    let customer = customersData.customers.find(c => c.id === pending.customerId) || (email && customersData.customers.find(c => c.email === email));
+    if (!customer) {
+        customer = {
+            id: 'guest_' + Math.random().toString(36).slice(2, 11), name: shipTo.name || buyer.name || 'Guest Customer', email, phone: buyer.phone || '',
+            address: { street: '', city: '', state: '', zip: '' }, orders: [], createdAt: new Date().toISOString(), isGuest: true
+        };
+        customersData.customers.push(customer);
+    }
+    customer.orders = [order, ...(customer.orders || [])];
+    if (address) customer.address = address;
+    if (!(await writeJSON(CUSTOMERS_PATH, customersData))) throw new Error('The order could not be saved.');
+    delete pendingData.pendingOrders[session.id];
+    await writeJSON(PENDING_ORDERS_PATH, pendingData);
+    return order;
+}
+
 // STRIPE CHECKOUT VERIFICATION ENDPOINT (Public success callback)
 app.post('/api/stripe-checkout-success', async (req, res) => {
+    if (PREVIEW) return res.status(503).json({ error: PREVIEW_NO_PAYMENTS });
     const { session_id } = req.body;
-    if (!session_id) {
-        return res.status(400).json({ error: 'Session ID is required' });
-    }
-
+    if (typeof session_id !== 'string' || !/^cs_\w+$/.test(session_id)) return res.status(400).json({ error: 'Session ID is required' });
     try {
         const stripeSecretKey = await getStripeSecretKey();
-
-        if (!stripeSecretKey) {
-            return res.status(400).json({ error: 'Stripe is not configured' });
-        }
-
-        // 1. Retrieve the session from Stripe to verify payment status
+        if (!stripeSecretKey) return res.status(400).json({ error: 'Stripe is not configured' });
         const session = await retrieveCheckoutSession(stripeSecretKey, session_id);
-        if (!session) {
-            return res.status(404).json({ error: 'Stripe checkout session not found' });
-        }
-
-        if (session.payment_status !== 'paid') {
-            return res.status(400).json({ error: 'Payment is not completed' });
-        }
-
-        // 2. Retrieve the pending order details
-        const pendingOrdersData = await readJSON(PENDING_ORDERS_PATH, { pendingOrders: {} });
-        const pendingOrder = pendingOrdersData.pendingOrders[session_id];
-
-        if (!pendingOrder) {
-            // Check if this order was already promoted (to handle page reloads)
-            const customersData = await readJSON(CUSTOMERS_PATH, { customers: [] });
-            let existingOrder = null;
-            for (const c of customersData.customers) {
-                if (c.orders) {
-                    existingOrder = c.orders.find(o => o.stripeSessionId === session_id);
-                    if (existingOrder) break;
-                }
-            }
-
-            if (existingOrder) {
-                return res.json({ success: true, alreadyProcessed: true, order: existingOrder });
-            }
-
-            return res.status(404).json({ error: 'Pending order details not found or already processed' });
-        }
-
-        // 3. Promote pending order to a real order
-        const customersData = await readJSON(CUSTOMERS_PATH, { customers: [] });
-        
-        let customer = null;
-        if (pendingOrder.customerId) {
-            customer = customersData.customers.find(c => c.id === pendingOrder.customerId);
-        }
-        if (!customer && pendingOrder.email) {
-            customer = customersData.customers.find(c => c.email === pendingOrder.email.trim().toLowerCase());
-        }
-
-        const orderId = 'HA-' + Math.floor(100000 + Math.random() * 900000);
-        const finalOrder = {
-            orderId: orderId,
-            stripeSessionId: session_id,
-            date: new Date().toISOString(),
-            total: pendingOrder.total,
-            status: 'Processing',
-            items: pendingOrder.items.map(item => ({
-                id: item.id || null,
-                name: item.name,
-                qty: item.qty,
-                price: item.price,
-                image: item.image || 'assets/carrier_oil_base.png',
-                scent: item.scent || ''
-            }))
-        };
-
-        if (customer) {
-            if (!customer.orders) customer.orders = [];
-            if (!customer.orders.some(o => o.stripeSessionId === session_id)) {
-                customer.orders.unshift(finalOrder);
-            }
-            
-            // Update address
-            if (session.shipping_details && session.shipping_details.address) {
-                const addr = session.shipping_details.address;
-                customer.address = {
-                    street: addr.line1 + (addr.line2 ? ', ' + addr.line2 : ''),
-                    city: addr.city || '',
-                    state: addr.state || '',
-                    zip: addr.postal_code || ''
-                };
-                if (session.shipping_details.name && !customer.name) {
-                    customer.name = session.shipping_details.name;
-                }
-            }
-            await writeJSON(CUSTOMERS_PATH, customersData);
-        } else {
-            // Guest checkout: create a guest customer profile
-            const guestCustomer = {
-                id: 'guest_' + Math.random().toString(36).substr(2, 9),
-                name: session.shipping_details?.name || 'Guest Customer',
-                email: pendingOrder.email.trim().toLowerCase(),
-                phone: session.customer_details?.phone || '',
-                address: session.shipping_details?.address ? {
-                    street: session.shipping_details.address.line1 + (session.shipping_details.address.line2 ? ', ' + session.shipping_details.address.line2 : ''),
-                    city: session.shipping_details.address.city || '',
-                    state: session.shipping_details.address.state || '',
-                    zip: session.shipping_details.address.postal_code || ''
-                } : { street: '', city: '', state: '', zip: '' },
-                orders: [finalOrder],
-                createdAt: new Date().toISOString(),
-                isGuest: true
-            };
-            customersData.customers.push(guestCustomer);
-            await writeJSON(CUSTOMERS_PATH, customersData);
-        }
-
-        // Remove from pending orders
-        delete pendingOrdersData.pendingOrders[session_id];
-        await writeJSON(PENDING_ORDERS_PATH, pendingOrdersData);
-
-        res.json({ success: true, order: finalOrder, shipping: session.shipping_details });
-
+        if (!session) return res.status(404).json({ error: 'Stripe checkout session not found' });
+        if (session.payment_status !== 'paid') return res.status(400).json({ error: 'Payment is not completed' });
+        const order = await recordPaidOrder(session);
+        if (!order) return res.status(404).json({ error: 'Pending order details not found or already processed' });
+        res.json({ success: true, order, shipping: session.shipping_details || (session.collected_information || {}).shipping_details || null });
     } catch (err) {
         console.error('Stripe Success Verification Error:', err);
-        res.status(500).json({ error: err.message || 'Verification failed' });
+        res.status(500).json({ error: 'Your payment went through, but we could not load the details here.' });
     }
 });
 
-// STRIPE WEBHOOK FALLBACK ENDPOINT
+// STRIPE WEBHOOK. The event only tells us which checkout to look at; whether it was
+// paid is always read back from Stripe, so a made-up event cannot create an order.
 app.post('/api/stripe-webhook', async (req, res) => {
-    const secrets = await readJSON(SECRETS_PATH);
-    const stripeWebhookSecret = secrets.stripeWebhookSecret || process.env.STRIPE_WEBHOOK_SECRET;
+    if (PREVIEW) return res.status(503).json({ error: PREVIEW_NO_PAYMENTS });
+    const event = req.body || {}, id = event.data && event.data.object && event.data.object.id;
+    if (event.type !== 'checkout.session.completed' || !/^cs_\w+$/.test(id || '')) return res.json({ received: true });
     const stripeSecretKey = await getStripeSecretKey();
-
-    if (!stripeSecretKey) {
-        return res.status(400).send('Stripe is not configured');
-    }
-
-    const stripe = createStripeClient(stripeSecretKey);
-
-    const sig = req.headers['stripe-signature'];
-    let event;
-
+    if (!stripeSecretKey) return res.status(400).send('Stripe is not configured');
     try {
-        if (stripeWebhookSecret && sig && req.rawBody) {
-            event = stripe.webhooks.constructEvent(req.rawBody, sig, stripeWebhookSecret);
-        } else {
-            // Fallback for local testing/dev
-            event = req.body;
-        }
+        const session = await retrieveCheckoutSession(stripeSecretKey, id);
+        if (session && session.payment_status === 'paid') await recordPaidOrder(session);
+        res.json({ received: true });
     } catch (err) {
-        console.error('Webhook signature verification failed:', err.message);
-        return res.status(400).send(`Webhook Error: ${err.message}`);
+        console.error('Error recording order from webhook:', err);
+        res.status(500).send('Webhook processing failed');
     }
-
-    if (event.type === 'checkout.session.completed') {
-        const session = event.data.object;
-        const session_id = session.id;
-
-        try {
-            const pendingOrdersData = await readJSON(PENDING_ORDERS_PATH, { pendingOrders: {} });
-            const pendingOrder = pendingOrdersData.pendingOrders[session_id];
-
-            if (pendingOrder) {
-                const customersData = await readJSON(CUSTOMERS_PATH, { customers: [] });
-                
-                let customer = null;
-                if (pendingOrder.customerId) {
-                    customer = customersData.customers.find(c => c.id === pendingOrder.customerId);
-                }
-                if (!customer && pendingOrder.email) {
-                    customer = customersData.customers.find(c => c.email === pendingOrder.email.trim().toLowerCase());
-                }
-
-                const orderId = 'HA-' + Math.floor(100000 + Math.random() * 900000);
-                const finalOrder = {
-                    orderId: orderId,
-                    stripeSessionId: session_id,
-                    date: new Date().toISOString(),
-                    total: pendingOrder.total,
-                    status: 'Processing',
-                    items: pendingOrder.items.map(item => ({
-                        id: item.id || null,
-                        name: item.name,
-                        qty: item.qty,
-                        price: item.price,
-                        image: item.image || 'assets/carrier_oil_base.png',
-                        scent: item.scent || ''
-                    }))
-                };
-
-                if (customer) {
-                    if (!customer.orders) customer.orders = [];
-                    if (!customer.orders.some(o => o.stripeSessionId === session_id)) {
-                        customer.orders.unshift(finalOrder);
-                        
-                        if (session.shipping_details && session.shipping_details.address) {
-                            const addr = session.shipping_details.address;
-                            customer.address = {
-                                street: addr.line1 + (addr.line2 ? ', ' + addr.line2 : ''),
-                                city: addr.city || '',
-                                state: addr.state || '',
-                                zip: addr.postal_code || ''
-                            };
-                        }
-                        await writeJSON(CUSTOMERS_PATH, customersData);
-                    }
-                } else {
-                    if (!customersData.customers.some(c => c.orders && c.orders.some(o => o.stripeSessionId === session_id))) {
-                        const guestCustomer = {
-                            id: 'guest_' + Math.random().toString(36).substr(2, 9),
-                            name: session.shipping_details?.name || 'Guest Customer',
-                            email: pendingOrder.email.trim().toLowerCase(),
-                            phone: session.customer_details?.phone || '',
-                            address: session.shipping_details?.address ? {
-                                street: session.shipping_details.address.line1 + (session.shipping_details.address.line2 ? ', ' + session.shipping_details.address.line2 : ''),
-                                city: session.shipping_details.address.city || '',
-                                state: session.shipping_details.address.state || '',
-                                zip: session.shipping_details.address.postal_code || ''
-                            } : { street: '', city: '', state: '', zip: '' },
-                            orders: [finalOrder],
-                            createdAt: new Date().toISOString(),
-                            isGuest: true
-                        };
-                        customersData.customers.push(guestCustomer);
-                        await writeJSON(CUSTOMERS_PATH, customersData);
-                    }
-                }
-
-                delete pendingOrdersData.pendingOrders[session_id];
-                await writeJSON(PENDING_ORDERS_PATH, pendingOrdersData);
-            }
-        } catch (err) {
-            console.error('Error promoting order via webhook:', err);
-            return res.status(500).send('Webhook processing failed');
-        }
-    }
-
-    res.json({ received: true });
 });
 
 // Unknown API routes and errors answer in JSON, so the admin can show a real message
