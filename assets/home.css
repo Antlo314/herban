@@ -10,7 +10,7 @@
 /* ---------- hero ---------- */
 .hero { position: relative; background: var(--pop); color: var(--on-pop); overflow: hidden; }
 .hero-copy { position: relative; z-index: 2; padding: 26px var(--pad) 0; }
-.hero h1 { font-size: clamp(56px, 18.4vw, 104px); }
+.hero h1 { font-size: clamp(54px, 17.5vw, 104px); }
 .hero .lead { margin-top: 14px; max-width: 25em; }
 .hero-go { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 18px; }
 .hero-art { position: relative; margin: -22px -5vw -4vw; }
