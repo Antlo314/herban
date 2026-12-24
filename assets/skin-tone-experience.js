@@ -2,7 +2,7 @@
  * Skin Spectrum Console — standalone interactive tone × product intelligence.
  */
 (function () {
-    const SHADES = [
+    let SHADES = [
         {
             id: 'deep',
             label: 'Deep Espresso',
@@ -10,7 +10,7 @@
             swatch: '#1a0f0a',
             ring: '#3d2518',
             profile:
-                'Rich melanin can lose light on the surface, showing up as ashy or matte patches. Dense, fair-trade butters help reflect a healthy glow without a gray cast.',
+                'Deep tones can lose light on the surface, showing up as ashy or matte patches. Dense, fair-trade butters help reflect a healthy glow without a gray cast.',
             traits: ['Ashy dryness', 'Needs occlusive moisture', 'Glow without film'],
             metrics: { hydration: 94, luminosity: 86, barrier: 96, comfort: 91 },
             defaultProduct: 'glaze',
@@ -58,10 +58,46 @@
             swatch: '#8f5e34',
             ring: '#b8864b',
             profile:
-                'Lighter melanin depth still benefits from melanin-aware formulas — sheer oils won’t overpower, and glaze gives enough cushion without heaviness.',
+                'Medium, sun-warmed skin loves a lighter hand — sheer oils won’t overpower, and glaze gives enough cushion without heaviness.',
             traits: ['Sheer finish', 'Lightweight oil', 'Optional raw boost'],
             metrics: { hydration: 78, luminosity: 91, barrier: 76, comfort: 92 },
             defaultProduct: 'oil',
+        },
+        {
+            id: 'beige',
+            label: 'Warm Beige',
+            short: 'Beige',
+            swatch: '#c08f63',
+            ring: '#dbb48a',
+            profile:
+                'Light-medium skin that can turn dull or tight in dry weather. A thin layer of glaze keeps it cushioned, and mango butter keeps the finish soft instead of shiny.',
+            traits: ['Seasonal dryness', 'Soft satin finish', 'Thin layers'],
+            metrics: { hydration: 82, luminosity: 88, barrier: 80, comfort: 92 },
+            defaultProduct: 'glaze',
+        },
+        {
+            id: 'sand',
+            label: 'Light Sand',
+            short: 'Sand',
+            swatch: '#d9b18a',
+            ring: '#efd3b4',
+            profile:
+                'Lighter skin often shows dryness as pink, rough patches rather than ash. Glaze on damp skin seals in water, and a few drops of oil bring back a healthy sheen.',
+            traits: ['Dry, rough patches', 'Seal in water', 'Light sheen'],
+            metrics: { hydration: 86, luminosity: 84, barrier: 85, comfort: 93 },
+            defaultProduct: 'glaze',
+        },
+        {
+            id: 'porcelain',
+            label: 'Fair Porcelain',
+            short: 'Fair',
+            swatch: '#edcfb4',
+            ring: '#fbe8d8',
+            profile:
+                'Fair skin can feel tight quickly after a shower. Start simple with unscented raw shea or a thin layer of glaze, and try fragrance on a small area first.',
+            traits: ['Tight after showers', 'Keep it simple', 'Patch test scents'],
+            metrics: { hydration: 88, luminosity: 80, barrier: 90, comfort: 94 },
+            defaultProduct: 'shea',
         },
     ];
 
@@ -80,11 +116,14 @@
         warm: { glaze: 3, oil: 2, shea: 2, mango: 3, atlanta: 3 },
         golden: { glaze: 3, oil: 3, shea: 2, mango: 3, atlanta: 2 },
         amber: { glaze: 2, oil: 3, shea: 1, mango: 2, atlanta: 2 },
+        beige: { glaze: 3, oil: 2, shea: 2, mango: 3, atlanta: 2 },
+        sand: { glaze: 3, oil: 2, shea: 3, mango: 2, atlanta: 2 },
+        porcelain: { glaze: 3, oil: 1, shea: 3, mango: 2, atlanta: 1 },
     };
 
     const CELL_INSIGHT = {
         'deep-glaze': {
-            why: 'Cupuaçu + shea base seals moisture into melanin-rich skin so ashiness looks smoothed, not stripped.',
+            why: 'Cupuaçu + shea base seals moisture into skin so ashiness looks smoothed, not stripped.',
             tip: 'Apply on damp skin post-shower for maximum hold.',
         },
         'deep-oil': {
@@ -202,7 +241,7 @@
             id: 'dull-ashy',
             label: 'Dull / ashy',
             icon: 'fa-sun',
-            summary: 'Botanicals chosen to help melanin-rich skin reflect light.',
+            summary: 'Botanicals chosen to help skin reflect light.',
             ingredients: [
                 { name: 'Mango Butter', note: 'Vitamins A & E may support a more radiant look over time.' },
                 { name: 'Sweet Almond Oil', note: 'Light emollience — melts in without a gray cast.' },
@@ -236,6 +275,17 @@
         },
     ];
 
+    /** Used for any tone without its own note, including tones added in the admin. */
+    const PRODUCT_INSIGHT = {
+        glaze: { why: 'Whipped butters seal in water, so skin stays soft without a greasy film.', tip: 'Smooth a thin layer on damp skin after a shower.' },
+        oil: { why: 'A light finishing layer that adds scent and a soft sheen.', tip: 'Patch test first if your skin reacts to fragrance.' },
+        shea: { why: 'Unscented, unrefined butter for the driest spots — hands, elbows, knees, heels.', tip: 'Warm a pea-size piece between your palms first.' },
+        mango: { why: 'Softer than shea with a satin finish, so it works well for everyday moisture.', tip: 'Melt a little into your glaze for extra slip.' },
+        atlanta: { why: 'The same nourishing glaze base in limited Atlanta scents.', tip: 'Limited run — grab your favorite while it is here.' },
+    };
+    SHADES.forEach((s) => { s.scores = MATRIX[s.id]; });
+    window.HERBAN_SHADES = { shades: SHADES, products: PRODUCTS };
+
     const SCORE_LABEL = { 3: 'Optimal', 2: 'Strong', 1: 'Support' };
     const SCORE_PCT = { 3: 100, 2: 68, 1: 38 };
 
@@ -258,7 +308,7 @@
     }
 
     function buildConsole(root) {
-        let activeShade = 'rich';
+        let activeShade = (SHADES.find((s) => s.id === 'rich') || SHADES[0]).id;
         let activeProduct = 'glaze';
         let activeConcern = CONCERNS[0].id;
         let userInteracted = false;
@@ -329,7 +379,7 @@
                     aria-pressed="${on}">
                     <span class="w-12 h-12 md:w-14 md:h-14 rounded-full border-2 transition-all ${on ? 'border-[#C5A26F] scale-110' : 'border-gray-300'}"
                         style="background: radial-gradient(circle at 30% 30%, ${s.ring}, ${s.swatch}); box-shadow: inset 0 -4px 12px rgba(0,0,0,0.4);"></span>
-                    <span class="text-[10px] md:text-xs font-semibold tracking-wide ${on ? 'text-[#C5A26F]' : 'text-gray-600'}">${s.short}</span>
+                    <span class="text-[10px] md:text-xs font-semibold tracking-wide ${on ? 'text-[#C5A26F]' : 'text-gray-600'}">${escapeHtml(s.short)}</span>
                 </button>`;
             }).join('');
 
@@ -353,17 +403,17 @@
                 { key: 'comfort', label: 'Daily comfort' },
             ];
             metricsEl.innerHTML = `
-                <div class="text-[10px] uppercase tracking-widest text-gray-500 mb-1">Calibrated for ${shade.short}</div>
+                <div class="text-[10px] uppercase tracking-widest text-gray-500 mb-1">Calibrated for ${escapeHtml(shade.short)}</div>
                 ${labels
                     .map(
                         (m) => `
                 <div>
                     <div class="flex justify-between text-xs mb-1">
                         <span class="text-gray-700">${m.label}</span>
-                        <span class="text-[#C5A26F] font-mono font-semibold">${shade.metrics[m.key]}%</span>
+                        <span class="text-[#C5A26F] font-mono font-semibold">${(shade.metrics || {})[m.key] || 85}%</span>
                     </div>
                     <div class="h-1.5 rounded-full bg-gray-200 overflow-hidden">
-                        <div class="ha-metric-bar-fill h-full rounded-full bg-gradient-to-r from-[#8f5e34] to-[#C5A26F]" style="width: ${shade.metrics[m.key]}%"></div>
+                        <div class="ha-metric-bar-fill h-full rounded-full bg-gradient-to-r from-[#8f5e34] to-[#C5A26F]" style="width: ${(shade.metrics || {})[m.key] || 85}%"></div>
                     </div>
                 </div>`
                     )
@@ -381,7 +431,7 @@
                 </div>
                 <p class="text-sm text-gray-600 leading-relaxed">${escapeHtml(shade.profile)}</p>
                 <ul class="mt-4 space-y-1.5">
-                    ${shade.traits.map((t) => `<li class="text-xs text-gray-500 flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#C5A26F]"></span>${escapeHtml(t)}</li>`).join('')}
+                    ${(shade.traits || []).map((t) => `<li class="text-xs text-gray-500 flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-[#C5A26F]"></span>${escapeHtml(t)}</li>`).join('')}
                 </ul>`;
         }
 
@@ -393,13 +443,13 @@
 
             const rows = SHADES.map((shade) => {
                 const cells = PRODUCTS.map((product) => {
-                    const level = MATRIX[shade.id][product.id];
+                    const level = ((shade.scores || {})[product.id] || 2);
                     const active = shade.id === activeShade && product.id === activeProduct;
                     return `
                     <button type="button" data-cell data-shade="${shade.id}" data-product="${product.id}" data-level="${level}"
                         class="ha-cell relative aspect-square rounded-xl md:rounded-2xl text-[11px] font-bold transition-all duration-300 ${active ? 'ha-cell-active ring-2 ring-[#C5A26F] scale-105 z-10' : 'hover:scale-[1.03] hover:ring-1 hover:ring-[#C5A26F]/30'}"
                         style="${scoreStyle(level)}"
-                        aria-label="${shade.short} skin, ${product.label}, ${SCORE_LABEL[level]}">
+                        aria-label="${escapeHtml(shade.short)} skin, ${product.label}, ${SCORE_LABEL[level]}">
                         <span class="opacity-90">${level >= 3 ? '●●●' : level >= 2 ? '●●' : '●'}</span>
                         ${active ? '<span class="absolute inset-0 rounded-xl md:rounded-2xl border border-[#C5A26F]/40 pointer-events-none"></span>' : ''}
                     </button>`;
@@ -408,7 +458,7 @@
                 return `
                 <div class="grid grid-cols-[64px_repeat(5,1fr)] md:grid-cols-[72px_repeat(5,1fr)] gap-1.5 md:gap-2 items-center ${rowActive ? 'opacity-100' : 'opacity-40 hover:opacity-70 transition-opacity'}">
                     <button type="button" data-shade-row="${shade.id}" class="text-left text-[10px] md:text-xs font-medium flex items-center gap-1.5 ${rowActive ? 'text-[#C5A26F]' : 'text-gray-500'}">
-                        <span class="w-3 h-3 rounded-full shrink-0" style="background:${shade.swatch}"></span>${shade.short}
+                        <span class="w-3 h-3 rounded-full shrink-0" style="background:${shade.swatch}"></span>${escapeHtml(shade.short)}
                     </button>
                     ${cells}
                 </div>`;
@@ -456,10 +506,7 @@
         }
 
         function renderProductFocus(shade, product, level) {
-            const insight = CELL_INSIGHT[cellKey(shade.id, product.id)] || {
-                why: 'Formulated for melanin-rich skin with plant butters and oils.',
-                tip: 'Explore the shop to find your scent.',
-            };
+            const insight = CELL_INSIGHT[cellKey(shade.id, product.id)] || PRODUCT_INSIGHT[product.id];
             productFocus.innerHTML = `
                 <div class="text-[10px] uppercase tracking-widest text-[#C5A26F] mb-2">${SCORE_LABEL[level]} match</div>
                 <div class="flex items-center gap-2 mb-3">
@@ -477,7 +524,7 @@
         }
 
         function renderInsight(shade, product, level) {
-            const insight = CELL_INSIGHT[cellKey(shade.id, product.id)];
+            const insight = CELL_INSIGHT[cellKey(shade.id, product.id)] || PRODUCT_INSIGHT[product.id];
             insightStrip.innerHTML = `
                 <div class="flex flex-col md:flex-row md:items-start gap-4 md:gap-8">
                     <div class="shrink-0">
@@ -532,9 +579,9 @@
         }
 
         function refresh() {
-            const shade = SHADES.find((s) => s.id === activeShade) || SHADES[1];
+            const shade = SHADES.find((s) => s.id === activeShade) || SHADES[0];
             const product = PRODUCTS.find((p) => p.id === activeProduct) || PRODUCTS[0];
-            const level = MATRIX[shade.id][product.id];
+            const level = ((shade.scores || {})[product.id] || 2);
 
             liveLabel.textContent = `tone: ${shade.id} · product: ${product.id} · ${SCORE_LABEL[level]}`;
 
@@ -576,11 +623,26 @@
             userInteracted = true;
             stopDemo();
         }, { once: true });
+        return stopDemo;
     }
 
     function init() {
         const root = document.getElementById('skin-spectrum-console');
-        if (root) buildConsole(root);
+        if (!root) return;
+        const defaults = SHADES;
+        let stop = null, drawn = '';
+        const draw = () => {
+            const saved = window.HERBAN && HERBAN.config && HERBAN.config.shades;
+            const next = saved && saved.length ? saved : defaults;
+            const key = JSON.stringify(next);
+            if (key === drawn) return;
+            drawn = key;
+            SHADES = next;
+            if (stop) stop();
+            stop = buildConsole(root);
+        };
+        document.addEventListener('herban:config', draw);
+        draw();
     }
 
     if (document.readyState === 'loading') {

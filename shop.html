@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Shop • Herban Alchemy</title>
+    <script src="assets/herban-core.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="assets/card-layout.css">
@@ -73,7 +74,7 @@
     <nav class="bg-white border-b sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
             <a href="index.html" class="flex items-center gap-x-3">
-                <img src="assets/herban.jpg" class="h-8 w-8 rounded-full border" alt="Logo">
+                <img src="assets/herban-logo.jpg" class="h-8 w-8 rounded-full border" alt="Logo">
                 <div>
                     <div class="text-xl font-black tracking-tighter">HERBAN</div>
                     <div class="text-[8px] text-[#C5A26F] -mt-1 tracking-[1.5px]">ALCHEMY</div>
@@ -127,25 +128,25 @@
     <div class="max-w-7xl mx-auto px-4 md:px-6 pt-8 md:pt-10 pb-5 md:pb-6">
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-y-3 md:gap-y-4">
             <div>
-                <div class="text-xs uppercase tracking-[3px] text-[#C5A26F] font-semibold">HERBAN ALCHEMY</div>
-                <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-[-3px]">Shop</h1>
-                <p class="text-sm text-gray-500 mt-1 font-light">UR-ban</p>
+                <div class="text-xs uppercase tracking-[3px] text-[#C5A26F] font-semibold" data-e="shop.herban-alchemy">HERBAN ALCHEMY</div>
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-[-3px]" data-e="shop.shop">Shop</h1>
+                <p class="text-sm text-gray-500 mt-1 font-light" data-e="shop.ur-ban">UR-ban</p>
             </div>
-            <div class="text-gray-500 max-w-sm text-xs sm:text-sm leading-relaxed">Limited drops, signature glazes &amp; oils, plus raw shea and mango butter — all organized for melanated skin.</div>
+            <div class="text-gray-500 max-w-sm text-xs sm:text-sm leading-relaxed" data-e="shop.limited-drops-signature-glazes-oils-plus-raw-she">Limited drops, signature glazes &amp; oils, plus raw shea and mango butter — all organized for every skin tone.</div>
         </div>
     </div>
 
     <!-- Filters -->
     <div class="max-w-7xl mx-auto px-4 md:px-6 pb-5 border-b pb-6 sticky top-[72px] z-40 bg-white/95 backdrop-blur-sm">
         <div class="filter-scroll items-center gap-y-2 text-sm py-3">
-            <div class="font-medium mr-1 md:mr-2 text-xs md:text-sm flex-shrink-0">Browse:</div>
-            <button data-filter="all" onclick="filterProducts('all')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full bg-[#111] text-white text-[10px] md:text-xs font-medium">ALL</button>
-            <button data-filter="limited" onclick="filterProducts('limited')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50">LIMITED EDITION</button>
-            <button data-filter="glaze" onclick="filterProducts('glaze')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50">BODY GLAZE</button>
-            <button data-filter="oil" onclick="filterProducts('oil')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50">BODY OIL</button>
-            <button data-filter="raw" onclick="filterProducts('raw')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50">RAW INGREDIENTS</button>
-            <button data-filter="carrier" onclick="filterProducts('carrier')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50">CARRIER OILS</button>
-            <button data-filter="men" onclick="filterProducts('men')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50">FOR HIM</button>
+            <div class="font-medium mr-1 md:mr-2 text-xs md:text-sm flex-shrink-0" data-e="shop.browse">Browse:</div>
+            <button data-filter="all" onclick="filterProducts('all')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full bg-[#111] text-white text-[10px] md:text-xs font-medium" data-e="shop.all">ALL</button>
+            <button data-filter="limited" onclick="filterProducts('limited')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50" data-e="shop.limited-edition">LIMITED EDITION</button>
+            <button data-filter="glaze" onclick="filterProducts('glaze')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50" data-e="shop.body-glaze">BODY GLAZE</button>
+            <button data-filter="oil" onclick="filterProducts('oil')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50" data-e="shop.body-oil">BODY OIL</button>
+            <button data-filter="raw" onclick="filterProducts('raw')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50" data-e="shop.raw-ingredients">RAW INGREDIENTS</button>
+            <button data-filter="carrier" onclick="filterProducts('carrier')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50" data-e="shop.carrier-oils">CARRIER OILS</button>
+            <button data-filter="men" onclick="filterProducts('men')" class="filter-btn px-3 md:px-4 py-1.5 rounded-full border text-[10px] md:text-xs font-medium hover:bg-gray-50" data-e="shop.for-him">FOR HIM</button>
         </div>
     </div>
 
@@ -213,7 +214,7 @@
                 anchor: 'atlanta-collection',
                 eyebrow: 'LIMITED EDITION',
                 title: 'Atlanta Collection',
-                subtitle: 'Three exclusive Body Butter Glaze scents — handcrafted in Atlanta.',
+                subtitle: 'Exclusive Body Butter Glaze scents — handcrafted in Atlanta.',
             },
             {
                 key: 'men',
@@ -226,7 +227,7 @@
                 key: 'glaze',
                 eyebrow: 'SIGNATURE FORMULA',
                 title: 'Luxury Body Butter Glaze',
-                subtitle: 'Our whipped hero. 12 core scents — deep hydration, zero ashy residue.',
+                subtitle: 'Our whipped hero — deep hydration, zero ashy residue.',
             },
             {
                 key: 'oil',
@@ -250,246 +251,14 @@
             },
         ];
 
-        let products = [
-            { id: 101, category: 'limited', type: 'butter', name: 'Luxury Body Butter Glaze', displayName: 'Sweet Auburn', price: 38, size: '8 oz', badge: 'LIMITED', description: 'Warm. Rich. Timeless. Inspired by heritage, culture & community.', image: 'assets/atlanta-collection/sweet-auburn-le-card.jpg', images: ['assets/atlanta-collection/sweet-auburn-le-card.jpg', 'assets/atlanta-collection/sweet-auburn-photo-enhanced.jpg'], scents: ['Sweet Auburn'], singleScent: true },
-            { id: 102, category: 'limited', type: 'butter', name: 'Luxury Body Butter Glaze', displayName: 'Peachtree', price: 38, size: '8 oz', badge: 'LIMITED', description: 'Fresh. Vibrant. Iconic. A tribute to sunshine, growth & southern charm.', image: 'assets/atlanta-collection/peachtree-le-card.jpg', images: ['assets/atlanta-collection/peachtree-le-card.jpg', 'assets/atlanta-collection/peachtree-photo-enhanced.jpg'], scents: ['Peachtree'], singleScent: true },
-            { id: 103, category: 'limited', type: 'butter', name: 'Luxury Body Butter Glaze', displayName: 'Lenox', price: 38, size: '8 oz', badge: 'LIMITED', description: 'Bold. Luxe. Unapologetic. Inspired by style, ambition & the new ATL.', image: 'assets/atlanta-collection/lenox-le-card.jpg', images: ['assets/atlanta-collection/lenox-le-card.jpg', 'assets/atlanta-collection/lenox-photo-enhanced.jpg'], scents: ['Lenox'], singleScent: true },
-            {
-                id: 301,
-                category: 'men',
-                type: 'men_cleanser',
-                name: 'Men\'s Face Cleanser',
-                price: 32,
-                size: '4 oz',
-                badge: 'FOR HIM',
-                description: 'Deep cleanses, refines pores, and balances the skin without stripping. Packed exclusively with nourishing argan and rosehip oils in our signature black squeeze bottle.',
-                image: 'assets/men_face_cleanser.jfif',
-                scents: ['Mango Dream', 'Vanilla Orchid', 'Citrus Zest', 'Lavender Haze', 'Amber Spice', 'Rose Petal', 'Coconut Kiss', 'Eucalyptus Fresh', 'Jasmine Nights', 'Sandalwood Warm', 'Grapefruit Glow', 'Patchouli Earth'],
-            },
-            {
-                id: 302,
-                category: 'men',
-                type: 'men_glaze',
-                name: 'Men\'s Body Glaze',
-                price: 38,
-                size: '4 oz',
-                badge: 'FOR HIM',
-                description: 'Our ultra-hydrating whipped body butter glaze. Formulated exclusively with argan and rosehip oils in a sleek black jar to leave skin smooth, conditioned, and glowing all day.',
-                image: 'assets/men_body_glaze.jfif',
-                scents: ['Mango Dream', 'Vanilla Orchid', 'Citrus Zest', 'Lavender Haze', 'Amber Spice', 'Rose Petal', 'Coconut Kiss', 'Eucalyptus Fresh', 'Jasmine Nights', 'Sandalwood Warm', 'Grapefruit Glow', 'Patchouli Earth'],
-            },
-            {
-                id: 1,
-                category: 'glaze',
-                type: 'butter',
-                name: 'Luxury Body Butter Glaze',
-                price: 38,
-                size: '8 oz',
-                description: 'Our signature whipped body butter. Deeply hydrates while leaving skin silky, never greasy.',
-                image: 'assets/amber_spice_butter.jpg',
-                scents: ['Mango Dream', 'Vanilla Orchid', 'Citrus Zest', 'Lavender Haze', 'Amber Spice', 'Rose Petal', 'Coconut Kiss', 'Eucalyptus Fresh', 'Jasmine Nights', 'Sandalwood Warm', 'Grapefruit Glow', 'Patchouli Earth'],
-            },
-            {
-                id: 2,
-                category: 'oil',
-                type: 'oil',
-                name: 'Full Body Fragrance Oil',
-                price: 32,
-                size: '2 oz',
-                description: 'Lightweight, fast-absorbing body oil. Perfect for layering or wearing alone.',
-                image: 'assets/mango_dream_oil.jpg',
-                scents: ['Mango Dream', 'Vanilla Orchid', 'Citrus Zest', 'Amber Spice', 'Rose Petal', 'Coconut Kiss', 'Sandalwood Warm', 'Grapefruit Glow', 'Ylang Ylang', 'Tonka Bean', 'Fig Leaf', 'Oud & Saffron', 'Blue Lotus', 'White Tea', 'Lavender Haze'],
-            },
-            {
-                id: 201,
-                category: 'raw',
-                type: 'raw',
-                name: 'Raw White Shea Butter',
-                price: 34,
-                size: '16 oz (1 lb)',
-                packaging: 'Signature black bag · 4 pre-portioned 4 oz blocks — easy to melt, measure, and customize at home.',
-                description: 'Natural, unrefined, pure white shea. Rich in vitamins A, E & F for skin, hair, nails, and DIY formulas.',
-                image: 'assets/raw-white-shea-le-card.jpg',
-                images: ['assets/raw-white-shea-le-card.jpg', 'assets/raw-white-shea-photo-enhanced.jpg'],
-                scents: [],
-            },
-            {
-                id: 202,
-                category: 'raw',
-                type: 'raw',
-                name: 'Raw Mango Butter',
-                price: 36,
-                size: '16 oz (1 lb)',
-                packaging: 'Signature black bag · 4 pre-portioned 4 oz blocks — the same nourishing base we use in our glazes.',
-                description: 'Creamy, vitamin-rich raw mango butter — unrefined and ready for your own blends or deep moisture rituals.',
-                image: 'assets/raw-mango-butter-le-card.jpg',
-                images: ['assets/raw-mango-butter-le-card.jpg', 'assets/raw-mango-butter-photo-enhanced.jpg'],
-                scents: [],
-            },
-            {
-                id: 401,
-                category: 'carrier',
-                type: 'carrier_oil',
-                name: 'Jamaican Black Castor Oil',
-                price: 18,
-                size: '50 ml',
-                description: 'Pure, raw cold-pressed Jamaican Black Castor Oil. Famous for locking in hydration, sealing moisture, and promoting healthy hair growth.',
-                image: 'assets/carrier_black_castor.png',
-                scents: [],
-            },
-            {
-                id: 402,
-                category: 'carrier',
-                type: 'carrier_oil',
-                name: 'Aloe Vera Oil',
-                price: 16,
-                size: '50 ml',
-                description: 'Soothing, lightweight infusion of Aloe Vera. Promotes skin elasticity, cools irritation, and adds a natural dewy glow.',
-                image: 'assets/carrier_aloe.png',
-                scents: [],
-            },
-            {
-                id: 403,
-                category: 'carrier',
-                type: 'carrier_oil',
-                name: 'Argan Oil',
-                price: 22,
-                size: '50 ml',
-                description: 'Pure, organic liquid gold. Loaded with fatty acids and vitamin E to nourish dry patches, soften hair, and protect skin.',
-                image: 'assets/carrier_argan.png',
-                scents: [],
-            },
-            {
-                id: 404,
-                category: 'carrier',
-                type: 'carrier_oil',
-                name: 'Avocado Oil',
-                price: 16,
-                size: '50 ml',
-                description: 'Ultra-rich and deeply absorbing Avocado oil. Enhances collagen synthesis, heals dry cracked skin, and conditions hair shafts.',
-                image: 'assets/carrier_avocado.png',
-                scents: [],
-            },
-            {
-                id: 405,
-                category: 'carrier',
-                type: 'carrier_oil',
-                name: 'Castor Oil',
-                price: 14,
-                size: '50 ml',
-                description: 'Cold-pressed natural Castor Oil. Creates an incredible protective barrier, seals split ends, and nourishes lashes and brows.',
-                image: 'assets/carrier_castor.png',
-                scents: [],
-            },
-            {
-                id: 406,
-                category: 'carrier',
-                type: 'carrier_oil',
-                name: 'Shea Nut Oil',
-                price: 18,
-                size: '50 ml',
-                description: 'Fractionated Shea Nut liquid oil. Easy-to-apply moisture that keeps all the benefits of raw shea butter without the solid melt time.',
-                image: 'assets/carrier_shea_nut.png',
-                scents: [],
-            },
-            {
-                id: 407,
-                category: 'carrier',
-                type: 'carrier_oil',
-                name: 'Tocopherol (Vitamin E)',
-                price: 20,
-                size: '50 ml',
-                description: 'Pure, highly concentrated Tocopherol Vitamin E oil. A powerful antioxidant that repairs damaged skin cells and strengthens skin elasticity.',
-                image: 'assets/carrier_vitamin_e.png',
-                scents: [],
-            },
-        ];
+        let products = HERBAN.products();
 
         let currentProduct = null;
         let currentScent = '';
         let activeFilter = 'all';
 
-        const butterImages = {
-            'Mango Dream': 'assets/mango_dream_butter.jpg',
-            'Vanilla Orchid': 'assets/vanilla_orchid_butter.jpg',
-            'Citrus Zest': 'assets/citrus_zest_butter.jpg',
-            'Lavender Haze': 'assets/lavender_haze_butter.jpg',
-            'Amber Spice': 'assets/amber_spice_butter.jpg',
-            'Rose Petal': 'assets/rose_petal_butter.jpg',
-            'Coconut Kiss': 'assets/coconut_kiss_butter.jpg',
-            'Eucalyptus Fresh': 'assets/eucalyptus_fresh_butter.jpg',
-            'Jasmine Nights': 'assets/jasmine_nights_butter.jpg',
-            'Sandalwood Warm': 'assets/sandalwood_warm_butter.jpg',
-            'Grapefruit Glow': 'assets/grapefruit_glow_butter.jpg',
-            'Patchouli Earth': 'assets/patchouli_earth_butter.jpg',
-            'Sweet Auburn': 'assets/atlanta-collection/sweet-auburn-photo-enhanced.jpg',
-            'Peachtree': 'assets/atlanta-collection/peachtree-photo-enhanced.jpg',
-            'Lenox': 'assets/atlanta-collection/lenox-photo-enhanced.jpg',
-        };
-        const oilImages = {
-            'Mango Dream': 'assets/mango_dream_oil.jpg',
-            'Vanilla Orchid': 'assets/vanilla_orchid_oil.jpg',
-            'Citrus Zest': 'assets/citrus_zest_oil.jpg',
-            'Amber Spice': 'assets/amber_spice_oil.jpg',
-            'Rose Petal': 'assets/rose_petal_oil.jpg',
-            'Coconut Kiss': 'assets/coconut_kiss_oil.jpg',
-            'Sandalwood Warm': 'assets/sandalwood_warm_oil.jpg',
-            'Grapefruit Glow': 'assets/grapefruit_glow_oil.jpg',
-            'Ylang Ylang': 'assets/ylang_ylang_oil.jpg',
-            'Tonka Bean': 'assets/tonka_bean_oil.jpg',
-            'Fig Leaf': 'assets/fig_leaf_oil.jpg',
-            'Oud & Saffron': 'assets/oud_saffron_oil.jpg',
-            'Blue Lotus': 'assets/blue_lotus_oil.jpg',
-            'White Tea': 'assets/white_tea_oil.jpg',
-            'Lavender Haze': 'assets/lavender_haze_oil.jpg',
-        };
-
-        const menGlazeImages = {
-            'Mango Dream': 'assets/men_glaze_mango_dream.jpg',
-            'Vanilla Orchid': 'assets/men_glaze_vanilla_orchid.jpg',
-            'Citrus Zest': 'assets/men_glaze_citrus_zest.jpg',
-            'Lavender Haze': 'assets/men_glaze_lavender_haze.jpg',
-            'Amber Spice': 'assets/men_glaze_amber_spice.jpg',
-            'Rose Petal': 'assets/men_glaze_rose_petal.jpg',
-            'Coconut Kiss': 'assets/men_glaze_coconut_kiss.jpg',
-            'Eucalyptus Fresh': 'assets/men_glaze_eucalyptus_fresh.jpg',
-            'Jasmine Nights': 'assets/men_glaze_jasmine_nights.jpg',
-            'Sandalwood Warm': 'assets/men_glaze_sandalwood_warm.jpg',
-            'Grapefruit Glow': 'assets/men_glaze_grapefruit_glow.jpg',
-            'Patchouli Earth': 'assets/men_glaze_patchouli_earth.jpg',
-        };
-
-        const menCleanserImages = {
-            'Mango Dream': 'assets/men_cleanser_mango_dream.jpg',
-            'Vanilla Orchid': 'assets/men_cleanser_vanilla_orchid.jpg',
-            'Citrus Zest': 'assets/men_cleanser_citrus_zest.jpg',
-            'Lavender Haze': 'assets/men_cleanser_lavender_haze.jpg',
-            'Amber Spice': 'assets/men_cleanser_amber_spice.jpg',
-            'Rose Petal': 'assets/men_cleanser_rose_petal.jpg',
-            'Coconut Kiss': 'assets/men_cleanser_coconut_kiss.jpg',
-            'Eucalyptus Fresh': 'assets/men_cleanser_eucalyptus_fresh.jpg',
-            'Jasmine Nights': 'assets/men_cleanser_jasmine_nights.jpg',
-            'Sandalwood Warm': 'assets/men_cleanser_sandalwood_warm.jpg',
-            'Grapefruit Glow': 'assets/men_cleanser_grapefruit_glow.jpg',
-            'Patchouli Earth': 'assets/men_cleanser_patchouli_earth.jpg',
-        };
-
-        function getProductImages(product) {
-            if (product.images && product.images.length) return product.images;
-            return [product.image];
-        }
-
-        function getProductImage(product, scent) {
-            if (product.images && product.images.length) return product.images[0];
-            if (product.type === 'raw') return product.image;
-            if (product.category === 'limited') return product.image;
-            let map = butterImages;
-            if (product.type === 'butter') map = butterImages;
-            else if (product.type === 'oil') map = oilImages;
-            else if (product.type === 'men_glaze') map = menGlazeImages;
-            else if (product.type === 'men_cleanser') map = menCleanserImages;
-            return (scent && map[scent]) ? map[scent] : product.image;
-        }
+        const getProductImages = product => HERBAN.productImages(product);
+        const getProductImage = (product, scent) => HERBAN.productImage(product, scent);
 
         function getCardTitle(product) {
             if (product.displayName) return `${product.displayName} — ${product.name}`;
@@ -501,8 +270,10 @@
             const images = getProductImages(product);
             const hasGallery = images.length > 1;
             const scentLabel = product.scents.length > 1 ? `${product.scents.length} SCENTS` : (product.scents[0] || 'ONE SIZE');
-            const badgeText = product.badge || (product.category === 'raw' ? 'RAW' : product.type === 'oil' ? 'OIL' : 'GLAZE');
-            const btnPrimary = product.scents.length <= 1 && !product.scents[0]
+            const badgeText = product.badge || (({ raw: 'RAW', oil: 'OIL', carrier: 'PURE OIL' })[product.category] || 'GLAZE');
+            const btnPrimary = product.soldOut
+                ? '<button disabled class="flex-1 bg-gray-300 text-white py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold">SOLD OUT</button>'
+                : product.scents.length <= 1 && !product.scents[0]
                 ? `<button onclick="quickAddProduct(${product.id}, event)" class="flex-1 bg-[#111111] text-white py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold">ADD TO BAG</button>`
                 : `<button onclick="openProductModal(${product.id})" class="flex-1 bg-white border border-[#111] hover:bg-[#111] hover:text-white transition py-2 sm:py-2.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold">${product.singleScent ? 'VIEW' : 'SCENTS'}</button>
                    <button onclick="quickAddProduct(${product.id}, event)" class="px-2 sm:px-5 bg-[#111111] text-white rounded-xl sm:rounded-2xl text-xs sm:text-sm font-semibold">ADD</button>`;
@@ -518,16 +289,16 @@
                             <img src="${images[0]}" class="gallery-main" alt="${title}">
                         </div>
                         <div class="gallery-thumbs-row">
-                            <span class="gallery-view-hint text-[9px] uppercase tracking-widest text-gray-400 shrink-0">Campaign</span>
+                            <span class="gallery-view-hint text-[9px] uppercase tracking-widest text-gray-400 shrink-0">Photos</span>
                             ${thumbs}
                         </div>
                     </div>` : `
                     <div class="ha-card-frame">
-                        <img src="${product.image}" class="ha-card-img" alt="${title}">
+                        <img src="${getProductImage(product, product.scents[0])}" class="ha-card-img" alt="${title}">
                     </div>`;
 
             return `
-                <div class="product-card ha-card bg-white border border-gray-150 rounded-2xl shadow-sm hover:shadow-md">
+                <div data-pid="${product.id}" class="product-card ha-card bg-white border border-gray-150 rounded-2xl shadow-sm hover:shadow-md">
                     <div class="ha-card-media">
                         ${imageBlock}
                     </div>
@@ -538,9 +309,9 @@
                         </div>
                         <div class="font-semibold text-sm sm:text-lg leading-snug">${product.displayName || product.name}</div>
                         ${product.displayName ? `<div class="text-[10px] sm:text-xs text-gray-400 mt-0.5">${product.name}</div>` : ''}
-                        <div class="text-[11px] sm:text-sm text-gray-500 mt-1">${product.size} • $${product.price}</div>
+                        <div class="text-[11px] sm:text-sm text-gray-500 mt-1">${product.size} • ${HERBAN.money(product.price)}</div>
                         <div class="text-xs mt-2 text-gray-600 line-clamp-2 hidden sm:block">${product.description}</div>
-                        ${product.packaging ? `<div class="text-[9px] sm:text-[10px] mt-1.5 text-[#C5A26F] font-medium tracking-wide">4 × 4 OZ BLOCKS</div>` : ''}
+                        
                         <div class="flex gap-1.5 sm:gap-2 mt-4">${btnPrimary}</div>
                     </div>
                 </div>`;
@@ -564,9 +335,9 @@
                 sectionEl.className = 'mb-14 md:mb-20 scroll-mt-28';
                 sectionEl.innerHTML = `
                     <div class="mb-6 md:mb-8 border-b border-gray-100 pb-5">
-                        <div class="text-[10px] tracking-[0.25em] text-[#C5A26F] font-semibold">${section.eyebrow}</div>
-                        <h2 class="text-2xl md:text-4xl font-black tracking-tight mt-1">${section.title}</h2>
-                        <p class="text-sm text-gray-500 mt-2 max-w-2xl">${section.subtitle}</p>
+                        <div class="text-[10px] tracking-[0.25em] text-[#C5A26F] font-semibold" data-e="shop.${section.key}.eyebrow">${section.eyebrow}</div>
+                        <h2 class="text-2xl md:text-4xl font-black tracking-tight mt-1" data-e="shop.${section.key}.title">${section.title}</h2>
+                        <p class="text-sm text-gray-500 mt-2 max-w-2xl" data-e="shop.${section.key}.subtitle">${section.subtitle}</p>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6 section-grid"></div>
                 `;
@@ -580,6 +351,7 @@
             });
 
             initProductGalleries(container);
+            HERBAN.applyContent(container);
 
             if (!container.children.length) {
                 container.innerHTML = '<p class="text-gray-500 text-center py-16">No products in this category yet.</p>';
@@ -594,6 +366,12 @@
                 btn.classList.toggle('border', !isActive);
             });
             renderProducts(type);
+        }
+
+        function setModalImg(src, label) {
+            const img = document.getElementById('modal-img');
+            img.alt = label;
+            img.src = src;
         }
 
         function openProductModal(productId) {
@@ -612,7 +390,7 @@
                 modalGallery.setAttribute('data-images', JSON.stringify(images));
                 document.getElementById('modal-img').src = images[0];
                 thumbsHost.innerHTML = `
-                    <span class="gallery-view-hint text-[9px] uppercase tracking-widest text-gray-400 shrink-0">Campaign</span>
+                    <span class="gallery-view-hint text-[9px] uppercase tracking-widest text-gray-400 shrink-0">Photos</span>
                     ${images.map((src, i) => `
                     <button type="button" class="gallery-thumb shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-gray-200 ${i === 0 ? 'ring-2 ring-[#C5A26F] opacity-100' : 'opacity-55'}" data-index="${i}">
                         <img src="${src}" alt="" class="w-full h-full object-cover">
@@ -622,16 +400,16 @@
                 modalGallery.dataset.galleryReady = '';
                 modalGallery.removeAttribute('data-images');
                 thumbsHost.innerHTML = '';
-                document.getElementById('modal-img').src = getProductImage(product, currentScent);
+                setModalImg(getProductImage(product, currentScent), currentScent || product.name);
             }
 
             document.getElementById('modal-name').innerHTML = product.displayName || product.name;
             document.getElementById('modal-scent').textContent = product.displayName ? product.name : (currentScent || '');
-            document.getElementById('modal-price').innerHTML = `$${product.price}`;
+            document.getElementById('modal-price').textContent = HERBAN.money(product.price);
             document.getElementById('modal-size').textContent = product.size ? ` / ${product.size}` : '';
 
             const badges = document.getElementById('modal-badges');
-            let badgeHtml = '<span class="px-3 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-700 rounded">FOR MELANATED SKIN</span>';
+            let badgeHtml = '<span class="px-3 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-700 rounded">FOR EVERY SKIN TONE</span>';
             if (product.badge === 'LIMITED') badgeHtml += '<span class="px-3 py-0.5 text-xs font-bold bg-[#C5A26F]/20 text-[#8a6d3f] rounded">LIMITED EDITION</span>';
             if (product.type === 'raw') badgeHtml += '<span class="px-3 py-0.5 text-xs font-bold bg-gray-100 text-gray-700 rounded">RAW INGREDIENT</span>';
             badges.innerHTML = badgeHtml;
@@ -659,8 +437,9 @@
                         scentsContainer.querySelectorAll('.scent-option').forEach(c => c.classList.remove('active', 'border-[#111]', 'bg-[#111]', 'text-white'));
                         chip.classList.add('active', 'border-[#111]', 'bg-[#111]', 'text-white');
                         currentScent = scent;
-                        if (!product.images || product.images.length < 2) {
-                            document.getElementById('modal-img').src = getProductImage(product, scent);
+                        document.getElementById('modal-scent').textContent = product.displayName ? product.name : scent;
+                        if (HERBAN.productImages(product).length < 2 || (product.scentImages && product.scentImages[scent])) {
+                            setModalImg(getProductImage(product, scent), scent);
                         }
                     };
                     scentsContainer.appendChild(chip);
@@ -679,9 +458,9 @@
         }
 
         function addCurrentToCart() {
-            if (!currentProduct) return;
+            if (!currentProduct || currentProduct.soldOut) return;
             const scent = currentProduct.scents.length ? currentScent : '';
-            addToCart(currentProduct.name, currentProduct.type, currentProduct.price, scent, getProductImage(currentProduct, scent));
+            addToCart(currentProduct.name, currentProduct.type, currentProduct.price, scent, getProductImage(currentProduct, scent), currentProduct.id);
             closeModal();
         }
 
@@ -690,32 +469,14 @@
             const product = products.find(p => p.id === productId);
             if (!product) return;
             const scent = product.scents[0] || '';
-            addToCart(product.name, product.type, product.price, scent, getProductImage(product, scent));
+            addToCart(product.name, product.type, product.price, scent, getProductImage(product, scent), product.id);
         }
 
-        function resolveShopCartImage(type, scent, name, imageOverride = '') {
-            if (window.HERBAN_CART_IMAGES) {
-                return window.HERBAN_CART_IMAGES.resolveCartImage(type, scent, name, imageOverride);
-            }
-            if (imageOverride) return imageOverride;
-            const imgMap = type === 'butter' ? butterImages : oilImages;
-            if (type === 'raw') return name.includes('Mango') ? 'assets/raw-mango-butter-le-card.jpg' : 'assets/raw-white-shea-le-card.jpg';
-            if (type === 'carrier_oil') return 'assets/carrier_oil_base.png';
-            if (scent && imgMap[scent]) return imgMap[scent];
-            return type === 'butter' ? 'assets/amber_spice_butter.jpg' : 'assets/mango_dream_oil.jpg';
-        }
-
-        function addToCart(name, type, price, scent = '', imageOverride = '') {
+        function addToCart(name, type, price, scent = '', image = '', pid = null) {
             let cart = JSON.parse(localStorage.getItem('herbanCart') || '[]');
-            const existing = cart.findIndex(item => item.name === name && item.scent === scent);
-            const image = resolveShopCartImage(type, scent, name, imageOverride);
-
-            if (existing > -1) {
-                cart[existing].qty += 1;
-                cart[existing].image = image;
-            } else {
-                cart.push({ id: Date.now(), name, type, price, scent, image, qty: 1 });
-            }
+            const existing = cart.find(item => item.name === name && item.scent === scent && (item.pid == null || item.pid === pid));
+            if (existing) Object.assign(existing, { qty: existing.qty + 1, image, price, pid });
+            else cart.push({ id: Date.now(), pid, name, type, price, scent, image, qty: 1 });
 
             localStorage.setItem('herbanCart', JSON.stringify(cart));
             updateCartCount();
@@ -739,33 +500,29 @@
             window.location.href = 'index.html?cart_open=true';
         }
 
-        async function fetchDynamicProducts() {
-            try {
-                const res = await fetch('/api/config');
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.products && data.products.length) {
-                        products.length = 0;
-                        products.push(...data.products);
-                    }
-                }
-            } catch (err) {
-                console.warn('Static fallback: Failed to load products from server.', err);
-            }
-        }
+        const hashToFilter = { 'atlanta-collection': 'limited', 'raw-ingredients': 'raw', 'carrier-oils': 'carrier', 'limited-edition': 'limited', 'body-glaze': 'glaze', 'body-oil': 'oil', men: 'men' };
+        let started = false;
 
-        async function initializeShop() {
-            await fetchDynamicProducts();
-            const hash = (window.location.hash || '').replace('#', '');
-            const hashToFilter = { 'atlanta-collection': 'limited', 'raw-ingredients': 'raw', 'carrier-oils': 'carrier' };
-            const initial = hashToFilter[hash] || 'all';
-            filterProducts(initial);
+        function initializeShop() {
+            products = HERBAN.products();
             updateCartCount();
-            if (hash) {
-                setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }), 300);
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.style.display = b.dataset.filter === 'all' || products.some(p => p.category === b.dataset.filter) ? '' : 'none';
+            });
+            if (!products.length) {
+                if (HERBAN.offline) document.getElementById('shop-sections').innerHTML = '<p class="text-gray-500 text-center py-16">The shop is having trouble loading. Please refresh in a moment.</p>';
+                return;
             }
+            if (started) return renderProducts(activeFilter);
+            started = true;
+            const hash = location.hash.slice(1);
+            const wanted = hashToFilter[hash] || 'all';
+            filterProducts(products.some(p => p.category === wanted) ? wanted : 'all');
+            const pid = Number(new URLSearchParams(location.search).get('product'));
+            if (pid) openProductModal(pid);
         }
-
+        document.addEventListener('herban:config', initializeShop);
+        window.addEventListener('hashchange', () => filterProducts(hashToFilter[location.hash.slice(1)] || 'all'));
         window.onload = initializeShop;
 
         // Mobile Menu Toggle (shared with index)
@@ -799,34 +556,34 @@
     <footer class="border-t bg-white py-10 md:py-20" style="padding-bottom: max(2.5rem, env(safe-area-inset-bottom, 2.5rem))">
         <div class="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-8 md:gap-x-10 gap-y-10 md:gap-y-16 text-sm">
             <div>
-                <div class="font-black tracking-tighter text-xl mb-5">HERBAN ALCHEMY</div>
-                <div class="text-xs text-gray-500">Luxury body care for melanated skin.</div>
+                <div class="font-black tracking-tighter text-xl mb-5" data-e="all.herban-alchemy">HERBAN ALCHEMY</div>
+                <div class="text-xs text-gray-500" data-e="all.luxury-body-care-for-every-skin-tone">Luxury body care for every skin tone.</div>
             </div>
             <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="shop.html" class="hover:text-[#C5A26F]">Shop</a></div>
-                <div><a href="ingredients.html" class="hover:text-[#C5A26F]">Ingredients</a></div>
-                <div><a href="about.html" class="hover:text-[#C5A26F]">Our Story</a></div>
-                <div><a href="journal.html" class="hover:text-[#C5A26F]">Journal</a></div>
+                <div><a href="shop.html" class="hover:text-[#C5A26F]" data-e="all.shop">Shop</a></div>
+                <div><a href="ingredients.html" class="hover:text-[#C5A26F]" data-e="all.ingredients">Ingredients</a></div>
+                <div><a href="about.html" class="hover:text-[#C5A26F]" data-e="all.our-story">Our Story</a></div>
+                <div><a href="journal.html" class="hover:text-[#C5A26F]" data-e="all.journal">Journal</a></div>
             </div>
             <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]">Find Your Scent</a></div>
-                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]">Shipping &amp; Returns</a></div>
-                <div><a href="contact.html" class="hover:text-[#C5A26F]">Contact</a></div>
-                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]">Chat with us</a></div>
+                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]" data-e="all.find-your-scent">Find Your Scent</a></div>
+                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]" data-e="all.shipping-returns">Shipping &amp; Returns</a></div>
+                <div><a href="contact.html" class="hover:text-[#C5A26F]" data-e="all.contact">Contact</a></div>
+                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]" data-e="all.chat-with-us">Chat with us</a></div>
             </div>
             <div>
-                <div class="font-medium mb-2">Stay in the glow.</div>
+                <div class="font-medium mb-2" data-e="all.stay-in-the-glow">Stay in the glow.</div>
                 <div class="flex flex-col sm:flex-row mb-4 gap-2">
                     <input type="email" placeholder="Your email" class="flex-1 border border-gray-300 px-3 py-2 text-sm rounded-lg sm:rounded-l-lg sm:rounded-r-none focus:outline-none">
-                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap">JOIN</button>
+                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap" data-e="all.join">JOIN</button>
                 </div>
                 <div class="flex items-center gap-x-3 text-lg">
                     <a href="https://www.instagram.com/herban_alchemynaturalskincare" target="_blank" class="hover:text-[#C5A26F]"><i class="fa-brands fa-instagram"></i></a>
                 </div>
-                <div class="text-[10px] text-gray-400 mt-5">© Herban Alchemy 2026. All rights reserved.</div>
+                <div class="text-[10px] text-gray-400 mt-5" data-e="all.herban-alchemy-2026-all-rights-reserved">© Herban Alchemy 2026. All rights reserved.</div>
                 <div class="text-[10px] text-gray-400 mt-1.5 flex items-center gap-x-1 font-medium tracking-wide">
                     Powered by 
-                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5">
+                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5" data-e="all.lumen-labs-atl">
                         Lumen Labs ATL 🧴
                     </a>
                 </div>

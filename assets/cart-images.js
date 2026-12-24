@@ -72,6 +72,8 @@
     };
 
     function resolveCartImage(type, scent, name = '', imageOverride = '') {
+        const product = window.HERBAN && HERBAN.findProduct({ name, scent });
+        if (product) return HERBAN.productImage(product, scent);
         if (type === 'men_cleanser' || (name && (name.includes("Men's Face Cleanser") || name.includes("Men's Cleanser"))) || (scent && (scent.includes("Men's Face Cleanser") || scent.includes("Men's Cleanser")))) {
             if (scent && menCleanserImages[scent]) return menCleanserImages[scent];
             return 'assets/men_face_cleanser.jfif';
@@ -106,6 +108,8 @@
 
     function getCartImage(item) {
         if (!item) return 'assets/herban.jpg';
+        const product = window.HERBAN && HERBAN.findProduct(item);
+        if (product) return HERBAN.productImage(product, item.scent);
         return resolveCartImage(item.type, item.scent, item.name || '');
     }
 

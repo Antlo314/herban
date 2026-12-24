@@ -40,7 +40,7 @@
 
     // Load dynamic configuration from API
     async function loadConfig() {
-        const origins = ['', 'http://localhost:3000'];
+        const origins = [''];
         let configLoaded = false;
         
         for (const origin of origins) {
@@ -73,7 +73,7 @@
                     }
                     
                     window.HERBAN_BACKEND_ORIGIN = origin;
-                    window.currentConfig = currentConfig; // Expose globally for cart/product lookups
+                    HERBAN.setConfig(currentConfig); // photos, wording, contact and product lookups
                     console.log(`[Herban Engine] Dynamic configuration loaded successfully from ${origin || 'relative path'}.`);
                     configLoaded = true;
                 }
@@ -84,16 +84,17 @@
 
         if (!configLoaded) {
             console.warn('[Herban Engine] Failed to fetch server config. Running in offline/static fallback mode.');
+            HERBAN.failed();
         }
 
         // Initialize elements
         applyBanner();
         applyPlacements();
-        applyDynamicPrices();
         routeAccountButton();
         applyThemeStyles();
         applyThemeImages();
         applyBrandSettings();
+        connectForms();
         if (currentConfig.chatbot && currentConfig.chatbot.enabled) {
             injectChatbotWidget();
         }
@@ -110,40 +111,6 @@
         }
     }
 
-    // Scan the DOM heuristically to synchronize pricing from config.json with static HTML cards
-    function applyDynamicPrices() {
-        if (!currentConfig.products) return;
-
-        // Try direct selector mapping
-        document.querySelectorAll('[data-product-price]').forEach(el => {
-            const id = parseInt(el.getAttribute('data-product-price'));
-            const prod = currentConfig.products.find(p => p.id === id);
-            if (prod) el.textContent = `$${prod.price}`;
-        });
-
-        // Scan page elements that execute cart additions
-        document.querySelectorAll('[onclick]').forEach(el => {
-            const clickAttr = el.getAttribute('onclick') || '';
-            const match = clickAttr.match(/(?:addAtlantaToCart|addMenToCart|addToCart)\s*\(\s*['"]([^'"]+)['"]/);
-            if (match) {
-                const productName = match[1];
-                const prod = currentConfig.products.find(p => p.name === productName || (p.displayName && productName.includes(p.displayName)));
-                if (prod) {
-                    // Search parent container for price indicators (e.g. starts with $)
-                    const card = el.closest('.ha-card') || el.closest('article') || el.parentElement;
-                    if (card) {
-                        card.querySelectorAll('span, div').forEach(child => {
-                            const content = child.textContent.trim();
-                            if (content.startsWith('$') && !isNaN(content.slice(1).split(' ')[0])) {
-                                child.textContent = `$${prod.price}`;
-                            }
-                        });
-                    }
-                }
-            }
-        });
-    }
-
     // Dynamic Announcement Banner
     function applyBanner() {
         const bannerConfig = currentConfig.banner;
@@ -154,7 +121,7 @@
         const potentialTopBar = document.querySelector('.bg-\\[\\#111111\\].text-white');
         if (potentialTopBar) topBar = potentialTopBar;
 
-        if (topBar) {
+        if (topBar && document.getElementById('banner-text')) {
             if (!bannerConfig.enabled) {
                 topBar.style.display = 'none';
             } else {
@@ -163,10 +130,10 @@
                 topBar.style.color = bannerConfig.textColor || '#ffffff';
                 
                 // Find banner span to update text
-                const textSpan = topBar.querySelector('.flex.items-center span');
+                const textSpan = document.getElementById('banner-text');
                 if (textSpan) {
                     if (bannerConfig.link) {
-                        textSpan.innerHTML = `<a href="${bannerConfig.link}" class="hover:underline">${bannerConfig.text}</a>`;
+                        textSpan.innerHTML = `<a href="${HERBAN.esc(bannerConfig.link)}" class="hover:underline">${HERBAN.esc(bannerConfig.text)}</a>`;
                     } else {
                         textSpan.textContent = bannerConfig.text;
                     }
@@ -185,6 +152,9 @@
                 carrierOils: '#carrier-oils',
                 rawIngredients: '#raw-ingredients',
                 scentQuiz: '#quiz',
+                shades: '#every-shade',
+                limited: '#atlanta-collection',
+                scents: '#signature-scents',
                 benefits: '#trust-bar' // fallback search
             };
 
@@ -591,47 +561,10 @@
 
     // Dynamic copywriting and footer customizations
     function applyBrandSettings() {
-        // 1. Hero Content Copy
-        if (currentConfig.hero) {
-            const hero = currentConfig.hero;
-            const badge = document.getElementById('hero-badge');
-            if (badge && hero.badge) badge.textContent = hero.badge;
-
-            const title = document.getElementById('hero-title');
-            if (title && hero.title) title.innerHTML = hero.title;
-
-            const subtitle = document.getElementById('hero-subtitle');
-            if (subtitle && hero.subtitle) subtitle.textContent = hero.subtitle;
-
-            const desc = document.getElementById('hero-description');
-            if (desc && hero.description) {
-                const highlight = hero.highlightText ? `<span class="block mt-1 text-[#C5A26F] font-semibold">${hero.highlightText}</span>` : '';
-                desc.innerHTML = hero.description + ' ' + highlight;
-            }
-
-            const btnPrimary = document.getElementById('hero-btn-primary');
-            if (btnPrimary && hero.primaryBtnText) btnPrimary.textContent = hero.primaryBtnText;
-
-            const btnSecondary = document.getElementById('hero-btn-secondary');
-            if (btnSecondary && hero.secondaryBtnText) btnSecondary.textContent = hero.secondaryBtnText;
-        }
-
         // 2. Footer Copy
         if (currentConfig.footer) {
             const footer = currentConfig.footer;
             
-            document.querySelectorAll('footer p, footer div').forEach(el => {
-                if (el.textContent.includes('Luxury body care for melanated skin.') && el.children.length === 0) {
-                    el.textContent = footer.description;
-                }
-            });
-
-            document.querySelectorAll('footer p, footer div').forEach(el => {
-                if (el.textContent.includes('©') && el.textContent.includes('Herban Alchemy') && el.children.length === 0) {
-                    el.textContent = footer.copyright;
-                }
-            });
-
             // Render dynamic socials in footer
             const socialContainer = document.querySelector('footer .flex.items-center.gap-x-3.text-lg') || 
                                       document.querySelector('footer .fa-instagram')?.parentElement?.parentElement;
@@ -648,7 +581,7 @@
                 };
                 
                 for (const [key, value] of Object.entries(footer.socials)) {
-                    if (value && value.trim() !== '') {
+                    if (/^https?:\/\//.test((value || '').trim())) {
                         const a = document.createElement('a');
                         a.href = value.trim();
                         a.target = '_blank';
@@ -704,15 +637,50 @@
                 }
             }
             
-            document.querySelectorAll('body p, body div, body a').forEach(el => {
-                if (el.textContent.includes('glow@herbanalchemy.com') && el.children.length === 0) {
-                    el.textContent = footer.contactEmail;
-                }
-                if (el.href && el.href.includes('mailto:glow@herbanalchemy.com')) {
-                    el.href = `mailto:${footer.contactEmail}`;
-                }
-            });
         }
+    }
+
+    // Contact form and the footer "JOIN" box: both land in the admin inbox
+    function connectForms() {
+        const send = async (button, body, done) => {
+            const label = button.textContent;
+            button.disabled = true;
+            button.textContent = 'SENDING…';
+            try {
+                const res = await fetch('/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                if (!res.ok) throw new Error((await res.json()).error);
+                done();
+            } catch (err) {
+                button.textContent = label;
+                button.disabled = false;
+                alert('That did not send. Please try again.');
+            }
+        };
+        document.querySelectorAll('footer input[type="email"]').forEach(input => {
+            const button = input.parentElement.querySelector('button');
+            if (!button || button.dataset.on) return;
+            button.dataset.on = '1';
+            button.addEventListener('click', e => {
+                e.preventDefault();
+                if (!input.value || !input.checkValidity()) return input.reportValidity() || input.focus();
+                send(button, { email: input.value, variantId: 'footer', variantTitle: 'Footer signup' }, () => { input.value = ''; button.textContent = 'JOINED ✓'; });
+            });
+        });
+        const box = document.querySelector('form textarea.luxury-input');
+        const form = box && box.form;
+        if (!form || form.dataset.on) return;
+        form.dataset.on = '1';
+        box.required = true;
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            const [first, last] = form.querySelectorAll('input[type="text"]');
+            const button = form.querySelector('button[type="submit"]');
+            send(button, {
+                email: form.querySelector('input[type="email"]').value, message: box.value,
+                name: [first, last].map(x => x ? x.value.trim() : '').join(' ').trim(),
+                subject: form.querySelector('select') ? form.querySelector('select').value : '', variantId: 'message', variantTitle: 'Contact form'
+            }, () => { form.reset(); button.textContent = 'MESSAGE SENT ✓'; });
+        });
     }
 
     // Intercept checkout to route to Stripe Checkout dynamically

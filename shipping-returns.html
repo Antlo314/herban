@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Shipping &amp; Returns • Herban Alchemy</title>
+    <script src="assets/herban-core.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -64,13 +65,13 @@
     <!-- Top Bar -->
     <div class="bg-[#111111] text-white text-xs py-2 px-4">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-x-4">
+            <div class="flex items-center gap-x-4" data-e="shipping-returns.free-shipping-on-orders-over-65">
                 <span class="hidden md:inline">FREE shipping on orders over $65</span>
             </div>
             <div class="flex items-center gap-x-4 text-[10px]">
-                <a href="#" class="hover:underline">TRACK ORDER</a>
+                <a href="#" class="hover:underline" data-e="shipping-returns.track-order">TRACK ORDER</a>
                 <span>|</span>
-                <a href="contact.html#chat" class="hover:underline">LIVE CHAT</a>
+                <a href="contact.html#chat" class="hover:underline" data-e="shipping-returns.live-chat">LIVE CHAT</a>
             </div>
         </div>
     </div>
@@ -82,7 +83,7 @@
                 <!-- Logo -->
                 <div class="flex items-center">
                     <a href="index.html" class="flex items-center gap-x-3">
-                        <img src="assets/herban.jpg" alt="Herban Alchemy Logo" class="h-9 w-9 object-contain rounded-full border border-gray-200" onerror="this.style.display='none'">
+                        <img src="assets/herban-logo.jpg" alt="Herban Alchemy Logo" class="h-9 w-9 object-contain rounded-full border border-gray-200" onerror="this.style.display='none'">
                         <div>
                             <div class="herban-logo text-2xl tracking-tighter font-black">HERBAN</div>
                             <div class="text-[9px] text-[#C5A26F] -mt-1.5 font-medium tracking-[2px]">ALCHEMY</div>
@@ -158,9 +159,9 @@
     <!-- Page Header -->
     <div class="bg-[#F9F7F4] py-16">
         <div class="max-w-4xl mx-auto px-6 text-center">
-            <div class="uppercase text-xs tracking-[3px] text-[#C5A26F] font-semibold mb-2">POLICIES</div>
-            <h1 class="text-6xl font-black tracking-[-2.5px]">Shipping &amp; Returns</h1>
-            <p class="mt-4 text-xl text-gray-600 max-w-md mx-auto">Clear, fair, and designed to make your glow journey effortless.</p>
+            <div class="uppercase text-xs tracking-[3px] text-[#C5A26F] font-semibold mb-2" data-e="shipping-returns.policies">POLICIES</div>
+            <h1 class="text-6xl font-black tracking-[-2.5px]" data-e="shipping-returns.shipping-returns">Shipping &amp; Returns</h1>
+            <p class="mt-4 text-xl text-gray-600 max-w-md mx-auto" data-e="shipping-returns.clear-fair-and-designed-to-make-your-glow-journe">Clear, fair, and designed to make your glow journey effortless.</p>
         </div>
     </div>
 
@@ -169,67 +170,67 @@
             
             <!-- Shipping -->
             <div id="shipping" class="policy-section mb-16">
-                <h2 class="text-3xl font-semibold tracking-tight text-[#111] mb-6">Shipping Policy</h2>
+                <h2 class="text-3xl font-semibold tracking-tight text-[#111] mb-6" data-e="shipping-returns.shipping-policy">Shipping Policy</h2>
                 
                 <div class="space-y-8">
                     <div>
-                        <h3 class="font-semibold text-xl mb-3">Domestic Shipping (United States)</h3>
+                        <h3 class="font-semibold text-xl mb-3" data-e="shipping-returns.domestic-shipping-united-states">Domestic Shipping (United States)</h3>
                         <ul class="list-disc pl-5 space-y-2 text-sm">
-                            <li>Standard Shipping: 3–7 business days • $8 (Free on orders $65+)</li>
-                            <li>Expedited Shipping: 2–3 business days • $15</li>
-                            <li>Next Day Delivery: Order by 12pm EST • $25 (available in select areas)</li>
+                            <li data-e="shipping-returns.standard-shipping-3-7-business-days-8-free-on-or">Standard Shipping: 3–7 business days • $8 (Free on orders $65+)</li>
+                            <li data-e="shipping-returns.expedited-shipping-2-3-business-days-15">Expedited Shipping: 2–3 business days • $15</li>
+                            <li data-e="shipping-returns.next-day-delivery-order-by-12pm-est-25-available">Next Day Delivery: Order by 12pm EST • $25 (available in select areas)</li>
                         </ul>
                     </div>
 
                     <div>
-                        <h3 class="font-semibold text-xl mb-3">International Shipping</h3>
-                        <p class="text-sm mb-2">We ship to Canada, UK, EU, and select countries. Rates and delivery times vary by location (typically 7–14 business days).</p>
+                        <h3 class="font-semibold text-xl mb-3" data-e="shipping-returns.international-shipping">International Shipping</h3>
+                        <p class="text-sm mb-2" data-e="shipping-returns.we-ship-to-canada-uk-eu-and-select-countries-rat">We ship to Canada, UK, EU, and select countries. Rates and delivery times vary by location (typically 7–14 business days).</p>
                         <ul class="list-disc pl-5 space-y-1 text-sm">
-                            <li>Canada: Starting at $18 USD</li>
-                            <li>UK / EU: Starting at $22 USD</li>
-                            <li>Rest of World: Starting at $28 USD</li>
+                            <li data-e="shipping-returns.canada-starting-at-18-usd">Canada: Starting at $18 USD</li>
+                            <li data-e="shipping-returns.uk-eu-starting-at-22-usd">UK / EU: Starting at $22 USD</li>
+                            <li data-e="shipping-returns.rest-of-world-starting-at-28-usd">Rest of World: Starting at $28 USD</li>
                         </ul>
-                        <p class="text-xs text-gray-500 mt-2">Duties and taxes may apply and are the responsibility of the customer.</p>
+                        <p class="text-xs text-gray-500 mt-2" data-e="shipping-returns.duties-and-taxes-may-apply-and-are-the-responsib">Duties and taxes may apply and are the responsibility of the customer.</p>
                     </div>
 
                     <div>
-                        <h3 class="font-semibold text-xl mb-3">Processing Time</h3>
-                        <p class="text-sm">All orders are processed within 1–2 business days (excluding weekends and holidays). You will receive a shipping confirmation email with tracking once your order has shipped.</p>
+                        <h3 class="font-semibold text-xl mb-3" data-e="shipping-returns.processing-time">Processing Time</h3>
+                        <p class="text-sm" data-e="shipping-returns.all-orders-are-processed-within-1-2-business-day">All orders are processed within 1–2 business days (excluding weekends and holidays). You will receive a shipping confirmation email with tracking once your order has shipped.</p>
                     </div>
                 </div>
             </div>
 
             <!-- Returns -->
             <div id="returns" class="policy-section mb-16">
-                <h2 class="text-3xl font-semibold tracking-tight text-[#111] mb-6">Returns &amp; Exchanges</h2>
+                <h2 class="text-3xl font-semibold tracking-tight text-[#111] mb-6" data-e="shipping-returns.returns-exchanges">Returns &amp; Exchanges</h2>
                 
                 <div class="space-y-8">
                     <div>
-                        <h3 class="font-semibold text-xl mb-3">30-Day Satisfaction Guarantee</h3>
-                        <p class="text-sm">We want you to love your rituals. If you're not completely satisfied, you may return or exchange unopened products within 30 days of delivery.</p>
+                        <h3 class="font-semibold text-xl mb-3" data-e="shipping-returns.30-day-satisfaction-guarantee">30-Day Satisfaction Guarantee</h3>
+                        <p class="text-sm" data-e="shipping-returns.we-want-you-to-love-your-rituals-if-you-re-not-c">We want you to love your rituals. If you're not completely satisfied, you may return or exchange unopened products within 30 days of delivery.</p>
                     </div>
 
                     <div>
-                        <h3 class="font-semibold text-xl mb-3">Return Process</h3>
+                        <h3 class="font-semibold text-xl mb-3" data-e="shipping-returns.return-process">Return Process</h3>
                         <ol class="list-decimal pl-5 space-y-2 text-sm">
-                            <li>Email <a href="mailto:hello@herbanalchemy.com" class="text-[#C5A26F] underline">hello@herbanalchemy.com</a> with your order number and reason.</li>
-                            <li>We will send you a prepaid return label (US only) or instructions.</li>
-                            <li>Return the product(s) in original packaging.</li>
-                            <li>Once received and inspected, we will issue a refund to your original payment method within 5–7 business days.</li>
+                            <li>Email <a href="mailto:glow@herbanalchemy.com" data-contact="email" class="text-[#C5A26F] underline">glow@herbanalchemy.com</a> with your order number and reason.</li>
+                            <li data-e="shipping-returns.we-will-send-you-a-prepaid-return-label-us-only-">We will send you a prepaid return label (US only) or instructions.</li>
+                            <li data-e="shipping-returns.return-the-product-s-in-original-packaging">Return the product(s) in original packaging.</li>
+                            <li data-e="shipping-returns.once-received-and-inspected-we-will-issue-a-refu">Once received and inspected, we will issue a refund to your original payment method within 5–7 business days.</li>
                         </ol>
                     </div>
 
                     <div>
-                        <h3 class="font-semibold text-xl mb-3">Exchanges</h3>
-                        <p class="text-sm">We’re happy to exchange for a different scent or product of equal value. Just let us know in your return request.</p>
+                        <h3 class="font-semibold text-xl mb-3" data-e="shipping-returns.exchanges">Exchanges</h3>
+                        <p class="text-sm" data-e="shipping-returns.we-re-happy-to-exchange-for-a-different-scent-or">We’re happy to exchange for a different scent or product of equal value. Just let us know in your return request.</p>
                     </div>
 
                     <div class="bg-[#F9F7F4] p-6 rounded-2xl text-sm">
-                        <strong class="block mb-2">What cannot be returned:</strong>
+                        <strong class="block mb-2" data-e="shipping-returns.what-cannot-be-returned">What cannot be returned:</strong>
                         <ul class="list-disc pl-5 space-y-1">
-                            <li>Opened or used products (for hygiene reasons)</li>
-                            <li>Gift cards</li>
-                            <li>Products purchased during final sale events</li>
+                            <li data-e="shipping-returns.opened-or-used-products-for-hygiene-reasons">Opened or used products (for hygiene reasons)</li>
+                            <li data-e="shipping-returns.gift-cards">Gift cards</li>
+                            <li data-e="shipping-returns.products-purchased-during-final-sale-events">Products purchased during final sale events</li>
                         </ul>
                     </div>
                 </div>
@@ -237,17 +238,17 @@
 
             <!-- Refunds -->
             <div class="policy-section">
-                <h2 class="text-3xl font-semibold tracking-tight text-[#111] mb-6">Refunds</h2>
+                <h2 class="text-3xl font-semibold tracking-tight text-[#111] mb-6" data-e="shipping-returns.refunds">Refunds</h2>
                 <div class="space-y-4 text-sm">
-                    <p>Refunds will be issued to the original form of payment. Please allow 3–5 business days for the refund to appear on your statement (longer for some credit cards or international orders).</p>
+                    <p data-e="shipping-returns.refunds-will-be-issued-to-the-original-form-of-p">Refunds will be issued to the original form of payment. Please allow 3–5 business days for the refund to appear on your statement (longer for some credit cards or international orders).</p>
                     
-                    <p>If your return is approved, you will receive a confirmation email.</p>
+                    <p data-e="shipping-returns.if-your-return-is-approved-you-will-receive-a-co">If your return is approved, you will receive a confirmation email.</p>
                 </div>
             </div>
 
             <div class="mt-12 pt-8 border-t text-xs text-gray-500">
-                <p>Have more questions? Visit our <a href="contact.html" class="text-[#C5A26F] underline">Contact page</a> or start a <a href="contact.html#chat" class="text-[#C5A26F] underline">Live Chat</a>.</p>
-                <p class="mt-1">This page is a placeholder. Final legal language will be reviewed by our team before launch.</p>
+                <p>Have more questions? Visit our <a href="contact.html" class="text-[#C5A26F] underline" data-e="shipping-returns.contact-page">Contact page</a> or start a <a href="contact.html#chat" class="text-[#C5A26F] underline" data-e="shipping-returns.live-chat">Live Chat</a>.</p>
+                <p class="mt-1" data-e="shipping-returns.this-page-is-a-placeholder-final-legal-language-">This page is a placeholder. Final legal language will be reviewed by our team before launch.</p>
             </div>
 
         </div>
@@ -257,35 +258,35 @@
     <footer class="border-t bg-white py-10 md:py-20" style="padding-bottom: max(2.5rem, env(safe-area-inset-bottom, 2.5rem))">
         <div class="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-8 md:gap-x-10 gap-y-10 md:gap-y-16 text-sm">
             <div>
-                <div class="font-black tracking-tighter text-xl mb-5">HERBAN ALCHEMY</div>
-                <div class="text-xs text-gray-500">Luxury body care for melanated skin.</div>
+                <div class="font-black tracking-tighter text-xl mb-5" data-e="all.herban-alchemy">HERBAN ALCHEMY</div>
+                <div class="text-xs text-gray-500" data-e="all.luxury-body-care-for-every-skin-tone">Luxury body care for every skin tone.</div>
             </div>
             <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="shop.html" class="hover:text-[#C5A26F]">Shop</a>
-                    <a href="shop.html#men" class="hover:text-[#C5A26F] text-[#C5A26F] font-semibold">For Him</a></div>
-                <div><a href="ingredients.html" class="hover:text-[#C5A26F]">Ingredients</a></div>
-                <div><a href="about.html" class="hover:text-[#C5A26F]">Our Story</a></div>
-                <div><a href="journal.html" class="hover:text-[#C5A26F]">Journal</a></div>
+                <div><a href="shop.html" class="hover:text-[#C5A26F]" data-e="all.shop">Shop</a>
+                    <a href="shop.html#men" class="hover:text-[#C5A26F] text-[#C5A26F] font-semibold" data-e="all.for-him">For Him</a></div>
+                <div><a href="ingredients.html" class="hover:text-[#C5A26F]" data-e="all.ingredients">Ingredients</a></div>
+                <div><a href="about.html" class="hover:text-[#C5A26F]" data-e="all.our-story">Our Story</a></div>
+                <div><a href="journal.html" class="hover:text-[#C5A26F]" data-e="all.journal">Journal</a></div>
             </div>
             <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]">Find Your Scent</a></div>
-                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]">Shipping &amp; Returns</a></div>
-                <div><a href="contact.html" class="hover:text-[#C5A26F]">Contact</a></div>
-                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]">Chat with us</a></div>
+                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]" data-e="all.find-your-scent">Find Your Scent</a></div>
+                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]" data-e="all.shipping-returns">Shipping &amp; Returns</a></div>
+                <div><a href="contact.html" class="hover:text-[#C5A26F]" data-e="all.contact">Contact</a></div>
+                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]" data-e="all.chat-with-us">Chat with us</a></div>
             </div>
             <div>
-                <div class="font-medium mb-2">Stay in the glow.</div>
+                <div class="font-medium mb-2" data-e="all.stay-in-the-glow">Stay in the glow.</div>
                 <div class="flex flex-col sm:flex-row mb-4 gap-2">
                     <input type="email" placeholder="Your email" class="flex-1 border border-gray-300 px-3 py-2 text-sm rounded-lg sm:rounded-l-lg sm:rounded-r-none focus:outline-none">
-                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap">JOIN</button>
+                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap" data-e="all.join">JOIN</button>
                 </div>
                 <div class="flex items-center gap-x-3 text-lg">
                     <a href="https://www.instagram.com/herban_alchemynaturalskincare" target="_blank" class="hover:text-[#C5A26F]"><i class="fa-brands fa-instagram"></i></a>
                 </div>
-                <div class="text-[10px] text-gray-400 mt-5">© Herban Alchemy 2026. All rights reserved.</div>
+                <div class="text-[10px] text-gray-400 mt-5" data-e="all.herban-alchemy-2026-all-rights-reserved">© Herban Alchemy 2026. All rights reserved.</div>
                 <div class="text-[10px] text-gray-400 mt-1.5 flex items-center gap-x-1 font-medium tracking-wide">
                     Powered by 
-                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5">
+                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5" data-e="all.lumen-labs-atl">
                         Lumen Labs ATL 🧴
                     </a>
                 </div>
@@ -426,14 +427,14 @@
                                     <span class="px-2.5 text-sm font-medium">${item.qty}</span>
                                     <button onclick="changeQty(${index}, 1)" class="px-2 py-px text-lg leading-none">+</button>
                                 </div>
-                                <div class="font-semibold">$${(item.price * item.qty).toFixed(0)}</div>
+                                <div class="font-semibold">${HERBAN.money(item.price * item.qty)}</div>
                             </div>
                         </div>
                         <button onclick="removeFromCart(${index})" class="text-gray-300 hover:text-red-500 text-xl leading-none self-start">×</button>
                     `;
                     itemsContainer.appendChild(el);
                 });
-                totalEl.textContent = '$' + total;
+                totalEl.textContent = HERBAN.money(total);
             }
             
             drawer.classList.remove('hidden');

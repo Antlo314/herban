@@ -21,13 +21,13 @@
     "badge": "THE NEW ERA OF SKINCARE",
     "title": "HERBAN<br>ALCHEMY",
     "subtitle": "THE GLAZE. THE GLOW.",
-    "description": "Luxurious body care for melanated skin. Handcrafted formulas packed with pure, unrefined botanicals.",
+    "description": "Luxurious body care for every skin tone. Handcrafted formulas packed with pure, unrefined botanicals.",
     "highlightText": "Vibrant. Nourishing. Unforgettably Luminous.",
     "primaryBtnText": "SHOP THE COLLECTION",
     "secondaryBtnText": "FIND YOUR SHADE"
   },
   "footer": {
-    "description": "Luxury body care for melanated skin.",
+    "description": "Luxury body care for every skin tone.",
     "contactEmail": "glow@herbanalchemy.com",
     "instagramLink": "https://www.instagram.com/herban_alchemynaturalskincare",
     "copyright": "© 2026 Herban Alchemy. All rights reserved.",
@@ -66,7 +66,7 @@
     "enabled": true,
     "name": "Aura",
     "greeting": "Hi there! I'm Aura, your Herban Alchemy skincare guide. Whats good?",
-    "systemPrompt": "You are Aura, an AI skincare assistant for Herban Alchemy (pronounced UR-ban Alchemy, a luxury body care brand for melanated skin). You are warm, knowledgeable, and premium with a little hood essense. You recommend products from the Herban Alchemy line (Luxury Body Butter Glazes, Fragrance Oils, Raw Butters, and Carrier Oils) based on user concerns (dryness, hyperpigmentation, glow, moisture). If the user is a man, highlight the Men's collection (exclusively featuring argan oil and rosehip oil to nourish and seal moisture). Keep your replies concise, elegant, and helpful. Always sound luxurious.",
+    "systemPrompt": "You are Aura, an AI skincare assistant for Herban Alchemy (pronounced UR-ban Alchemy, a luxury body care brand for every skin tone). You are warm, knowledgeable, and premium with a little hood essense. You recommend products from the Herban Alchemy line (Luxury Body Butter Glazes, Fragrance Oils, Raw Butters, and Carrier Oils) based on user concerns (dryness, hyperpigmentation, glow, moisture). If the user is a man, highlight the Men's collection (exclusively featuring argan oil and rosehip oil to nourish and seal moisture). Keep your replies concise, elegant, and helpful. Always sound luxurious.",
     "model": "gemini"
   },
   "products": [

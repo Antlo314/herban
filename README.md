@@ -1,6 +1,6 @@
 # Herban Alchemy
 
-Organic skincare e-commerce website for Herban Alchemy — a bougetto beauty brand focused on clean, luxurious body care for melanated skin.
+Organic skincare e-commerce website for Herban Alchemy — a bougetto beauty brand focused on clean, luxurious body care for every skin tone.
 
 **Live Preview**: Open `index.html` in a browser (static site).
 

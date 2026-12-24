@@ -6,7 +6,7 @@
 ## Brand Overview
 - **Full Name:** Herban Alchemy
 - **Tagline / Positioning:** Natural skincare. "A bougetto beauty brand"
-- **Focus:** All-natural, clean body products with proven effectiveness, specifically formulated "Next for melanated skin".
+- **Focus:** All-natural, clean body products with proven effectiveness, specifically formulated "Next for every skin tone".
 
 ## Target Audience
 - Black women, ages 18-75
@@ -25,11 +25,11 @@ Client quote: "I really have 2 main products for now which is the body butter gl
 
 Many other formulations exist but **not ready** for the site yet. Focus like Crowned Skin: main product(s) with many scent variations.
 
-Key ingredients (Cupuacu, Mango butter, Vitamin E) power the benefits: intense hydration, nourish & soften, healthy radiant glow for melanated skin.
+Key ingredients (Cupuacu, Mango butter, Vitamin E) power the benefits: intense hydration, nourish & soften, healthy radiant glow for every skin tone.
 
 ## Brand Values, Story & USPs
 - Clean ingredients with **proven effectiveness**
-- Tailored specifically for **melanated skin**
+- Tailored specifically for **every skin tone**
 - **Fair trade** sourcing — supports the farmers and women who produce the ingredients
 - **Charitable impact**: A portion of each sale goes to a charity that supports urban youth in obtaining entrepreneurial skills
 - Sustainable / natural / organic focus

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>The Journal • Herban Alchemy</title>
+    <script src="assets/herban-core.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -69,13 +70,13 @@
     <!-- Top Bar -->
     <div class="bg-[#111111] text-white text-xs py-2 px-4">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-x-4">
+            <div class="flex items-center gap-x-4" data-e="journal.free-shipping-on-orders-over-65">
                 <span class="hidden md:inline">FREE shipping on orders over $65</span>
             </div>
             <div class="flex items-center gap-x-4 text-[10px]">
-                <a href="#" class="hover:underline">TRACK ORDER</a>
+                <a href="#" class="hover:underline" data-e="journal.track-order">TRACK ORDER</a>
                 <span>|</span>
-                <a href="contact.html#chat" class="hover:underline">LIVE CHAT</a>
+                <a href="contact.html#chat" class="hover:underline" data-e="journal.live-chat">LIVE CHAT</a>
             </div>
         </div>
     </div>
@@ -87,7 +88,7 @@
                 <!-- Logo -->
                 <div class="flex items-center">
                     <a href="index.html" class="flex items-center gap-x-3">
-                        <img src="assets/herban.jpg" alt="Herban Alchemy Logo" class="h-9 w-9 object-contain rounded-full border border-gray-200" onerror="this.style.display='none'">
+                        <img src="assets/herban-logo.jpg" alt="Herban Alchemy Logo" class="h-9 w-9 object-contain rounded-full border border-gray-200" onerror="this.style.display='none'">
                         <div>
                             <div class="herban-logo text-2xl tracking-tighter font-black">HERBAN</div>
                             <div class="text-[9px] text-[#C5A26F] -mt-1.5 font-medium tracking-[2px]">ALCHEMY</div>
@@ -163,9 +164,9 @@
     <!-- Journal Header -->
     <div class="bg-[#F9F7F4] py-10 md:py-16">
         <div class="max-w-4xl mx-auto px-4 md:px-6 text-center">
-            <div class="uppercase text-xs tracking-[3px] text-[#C5A26F] font-semibold mb-2">STORIES FROM THE GLOW</div>
-            <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-[-2.5px]">The Journal</h1>
-            <p class="mt-3 md:mt-4 text-base sm:text-lg md:text-xl text-gray-600 max-w-md mx-auto">Rituals, ingredients, and the women behind the alchemy.</p>
+            <div class="uppercase text-xs tracking-[3px] text-[#C5A26F] font-semibold mb-2" data-e="journal.stories-from-the-glow">STORIES FROM THE GLOW</div>
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-[-2.5px]" data-e="journal.the-journal">The Journal</h1>
+            <p class="mt-3 md:mt-4 text-base sm:text-lg md:text-xl text-gray-600 max-w-md mx-auto" data-e="journal.rituals-ingredients-and-the-women-behind-the-alc">Rituals, ingredients, and the women behind the alchemy.</p>
         </div>
     </div>
 
@@ -174,21 +175,21 @@
         <div class="mb-8 md:mb-12">
             <div class="grid md:grid-cols-12 gap-8 items-center">
                 <div class="md:col-span-7">
-                    <div class="inline-block category-pill bg-[#C5A26F] text-white mb-4">RITUALS</div>
-                    <h2 class="text-4xl md:text-5xl font-bold tracking-[-1.5px] leading-tight mb-4">
+                    <div class="inline-block category-pill bg-[#C5A26F] text-white mb-4" data-e="journal.rituals">RITUALS</div>
+                    <h2 class="text-4xl md:text-5xl font-bold tracking-[-1.5px] leading-tight mb-4" data-e="journal.how-to-layer-your-body-care-for-maximum-glow">
                         How to Layer Your Body Care for Maximum Glow
                     </h2>
-                    <p class="text-lg text-gray-600 mb-6">The art of building a scent ritual that lasts from morning to night — and the science behind why it works on melanated skin.</p>
+                    <p class="text-lg text-gray-600 mb-6" data-e="journal.the-art-of-building-a-scent-ritual-that-lasts-fr">The art of building a scent ritual that lasts from morning to night — and the science behind why it works.</p>
                     
                     <div class="flex items-center gap-4">
                         <div class="flex items-center gap-3">
                             <div class="w-9 h-9 bg-gray-200 rounded-full"></div>
                             <div>
-                                <div class="text-sm font-medium">Kiara H., Founder</div>
-                                <div class="text-xs text-gray-500">March 2026 • Download PDF</div>
+                                <div class="text-sm font-medium" data-e="journal.kiara-h-founder">Kiara H., Founder</div>
+                                <div class="text-xs text-gray-500" data-e="journal.march-2026-download-pdf">March 2026 • Download PDF</div>
                             </div>
                         </div>
-                        <a href="journal_pdfs/how-to-layer-your-body-care-for-maximum-glow.pdf" class="ml-auto text-sm font-semibold text-[#C5A26F] hover:underline" target="_blank">Download PDF →</a>
+                        <a href="journal_pdfs/how-to-layer-your-body-care-for-maximum-glow.pdf" class="ml-auto text-sm font-semibold text-[#C5A26F] hover:underline" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                     </div>
                 </div>
                 <div class="md:col-span-5">
@@ -200,14 +201,14 @@
         <!-- Filters -->
         <div class="flex flex-wrap items-center justify-between gap-4 mb-8 border-b pb-4">
             <div class="flex flex-wrap gap-2">
-                <button class="px-5 py-1.5 text-xs rounded-full bg-[#111111] text-white">All</button>
-                <button class="px-5 py-1.5 text-xs rounded-full border hover:bg-gray-50">Ingredients</button>
-                <button class="px-5 py-1.5 text-xs rounded-full border hover:bg-gray-50">Rituals</button>
-                <button class="px-5 py-1.5 text-xs rounded-full border hover:bg-gray-50">Behind the Brand</button>
-                <button class="px-5 py-1.5 text-xs rounded-full border hover:bg-gray-50">Skin Science</button>
+                <button class="px-5 py-1.5 text-xs rounded-full bg-[#111111] text-white" data-e="journal.all">All</button>
+                <button class="px-5 py-1.5 text-xs rounded-full border hover:bg-gray-50" data-e="journal.ingredients">Ingredients</button>
+                <button class="px-5 py-1.5 text-xs rounded-full border hover:bg-gray-50" data-e="journal.rituals">Rituals</button>
+                <button class="px-5 py-1.5 text-xs rounded-full border hover:bg-gray-50" data-e="journal.behind-the-brand">Behind the Brand</button>
+                <button class="px-5 py-1.5 text-xs rounded-full border hover:bg-gray-50" data-e="journal.skin-science">Skin Science</button>
             </div>
             
-            <div class="text-sm text-gray-500">Showing 12 stories</div>
+            <div class="text-sm text-gray-500" data-e="journal.showing-12-stories">Showing 12 stories</div>
         </div>
 
         <!-- Article Grid - All 12 Herban Alchemy Journal Articles -->
@@ -216,144 +217,144 @@
             <!-- 1 Cupuaçu -->
             <div class="article-card group">
                 <img src="assets/herban1.jpg" alt="Cupuaçu Butter" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">INGREDIENTS</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">Why Cupuaçu is the Ultimate Hydrator for Deeper Skin Tones</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">The Amazonian superfruit that holds 400% its weight in water — and why it outperforms shea on melanated skin.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.ingredients">INGREDIENTS</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.why-cupua-u-is-the-ultimate-hydrator-for-deeper-">Why Cupuaçu is the Ultimate Hydrator for Deeper Skin Tones</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.the-amazonian-superfruit-that-holds-400-its-weig">The Amazonian superfruit that holds 400% its weight in water — and why it outperforms shea.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Feb 12, 2026 • 6 min read</span>
-                    <a href="journal_pdfs/why-cupuacu-is-the-ultimate-hydrator-for-deeper-skin-tones.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.feb-12-2026-6-min-read">Feb 12, 2026 • 6 min read</span>
+                    <a href="journal_pdfs/why-cupuacu-is-the-ultimate-hydrator-for-deeper-skin-tones.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 2 Ritual -->
             <div class="article-card group">
                 <img src="assets/mango_dream_butter.jpg" alt="Body Butter Glaze" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-pink-100 text-pink-600 mb-3 inline-block">RITUALS</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">The 3-Step Evening Glow Ritual That Changed Everything</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">How one simple layering technique transformed dry, dull skin into radiant, touchable softness.</p>
+                <div class="category-pill bg-pink-100 text-pink-600 mb-3 inline-block" data-e="journal.rituals">RITUALS</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.the-3-step-evening-glow-ritual-that-changed-ever">The 3-Step Evening Glow Ritual That Changed Everything</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.how-one-simple-layering-technique-transformed-dr">How one simple layering technique transformed dry, dull skin into radiant, touchable softness.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Jan 28, 2026 • 8 min read</span>
-                    <a href="journal_pdfs/the-3-step-evening-glow-ritual-that-changed-everything.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.jan-28-2026-8-min-read">Jan 28, 2026 • 8 min read</span>
+                    <a href="journal_pdfs/the-3-step-evening-glow-ritual-that-changed-everything.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 3 Fair Trade -->
             <div class="article-card group">
                 <img src="assets/herban.jpg" alt="Herban Alchemy Logo" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">BEHIND THE BRAND</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">Why We Pay Fair Trade Prices (And Why It Matters)</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">A conversation with the women farmers who grow our mango and cupuaçu — and the real impact of every jar sold.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.behind-the-brand">BEHIND THE BRAND</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.why-we-pay-fair-trade-prices-and-why-it-matters">Why We Pay Fair Trade Prices (And Why It Matters)</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.a-conversation-with-the-women-farmers-who-grow-o">A conversation with the women farmers who grow our mango and cupuaçu — and the real impact of every jar sold.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Jan 15, 2026 • 12 min read</span>
-                    <a href="journal_pdfs/why-we-pay-fair-trade-prices-and-why-it-matters.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.jan-15-2026-12-min-read">Jan 15, 2026 • 12 min read</span>
+                    <a href="journal_pdfs/why-we-pay-fair-trade-prices-and-why-it-matters.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 4 Mango Butter -->
             <div class="article-card group">
                 <img src="assets/herban2.jpg" alt="Mango Butter" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">SKIN SCIENCE</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">Mango Butter vs. Traditional Butters: The Melanated Skin Difference</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">Clinical insights on why mango butter delivers superior anti-aging and scar-fading results.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.skin-science">SKIN SCIENCE</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.mango-butter-vs-traditional-butters-the-real-dif">Mango Butter vs. Traditional Butters: The Real Difference</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.clinical-insights-on-why-mango-butter-delivers-s">Clinical insights on why mango butter delivers superior anti-aging and scar-fading results.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Dec 10, 2025 • 9 min read</span>
-                    <a href="journal_pdfs/mango-butter-vs-traditional-butters-the-melanated-skin-difference.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.dec-10-2025-9-min-read">Dec 10, 2025 • 9 min read</span>
+                    <a href="journal_pdfs/mango-butter-vs-traditional-butters-the-real-difference.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 5 Scent Layering -->
             <div class="article-card group">
                 <img src="assets/vanilla_orchid_butter.jpg" alt="Vanilla Orchid" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">RITUALS</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">Scent Layering 101: Create Your Signature Scent Story</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">How to combine our Body Glaze and Fragrance Oils for a personal fragrance that lasts all day.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.rituals">RITUALS</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.scent-layering-101-create-your-signature-scent-s">Scent Layering 101: Create Your Signature Scent Story</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.how-to-combine-our-body-glaze-and-fragrance-oils">How to combine our Body Glaze and Fragrance Oils for a personal fragrance that lasts all day.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Nov 22, 2025 • 5 min read</span>
-                    <a href="journal_pdfs/scent-layering-101-create-your-signature-scent-story.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.nov-22-2025-5-min-read">Nov 22, 2025 • 5 min read</span>
+                    <a href="journal_pdfs/scent-layering-101-create-your-signature-scent-story.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 6 12 Scents -->
             <div class="article-card group">
                 <img src="assets/rose_petal_butter.jpg" alt="Rose Petal" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">BEHIND THE BRAND</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">From Kitchen Experiments to 12 Signature Scents</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">The story of how Herban Alchemy went from small-batch experiments to a full collection for melanated skin.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.behind-the-brand">BEHIND THE BRAND</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.from-kitchen-experiments-to-12-signature-scents">From Kitchen Experiments to 12 Signature Scents</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.the-story-of-how-herban-alchemy-went-from-small-">The story of how Herban Alchemy went from small-batch experiments to a full collection for every skin tone.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Oct 5, 2025 • 15 min read</span>
-                    <a href="journal_pdfs/from-kitchen-experiments-to-12-signature-scents.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.oct-5-2025-15-min-read">Oct 5, 2025 • 15 min read</span>
+                    <a href="journal_pdfs/from-kitchen-experiments-to-12-signature-scents.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 7 Vitamin E -->
             <div class="article-card group">
                 <img src="assets/lavender_haze_butter.jpg" alt="Lavender Haze" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">INGREDIENTS</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">The Power of Vitamin E for Scar Healing on Melanated Skin</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">How this antioxidant powerhouse in our Glaze helps fade scars and even tone over time.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.ingredients">INGREDIENTS</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.the-power-of-vitamin-e-for-scar-healing">The Power of Vitamin E for Scar Healing</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.how-this-antioxidant-powerhouse-in-our-glaze-hel">How this antioxidant powerhouse in our Glaze helps fade scars and even tone over time.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Sep 2025 • 7 min read</span>
-                    <a href="journal_pdfs/the-power-of-vitamin-e-for-scar-healing-on-melanated-skin.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.sep-2025-7-min-read">Sep 2025 • 7 min read</span>
+                    <a href="journal_pdfs/the-power-of-vitamin-e-for-scar-healing.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 8 Morning Ritual -->
             <div class="article-card group">
                 <img src="assets/citrus_zest_butter.jpg" alt="Citrus Zest" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">RITUALS</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">Building a Morning Ritual for Radiant Skin</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">A simple 3-step morning practice to start your day with intention, hydration, and glow.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.rituals">RITUALS</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.building-a-morning-ritual-for-radiant-skin">Building a Morning Ritual for Radiant Skin</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.a-simple-3-step-morning-practice-to-start-your-d">A simple 3-step morning practice to start your day with intention, hydration, and glow.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Aug 2025 • 6 min read</span>
-                    <a href="journal_pdfs/building-a-morning-ritual-for-radiant-skin.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.aug-2025-6-min-read">Aug 2025 • 6 min read</span>
+                    <a href="journal_pdfs/building-a-morning-ritual-for-radiant-skin.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 9 Fair Trade Impact -->
             <div class="article-card group">
                 <img src="assets/amber_spice_butter.jpg" alt="Amber Spice" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">BEHIND THE BRAND</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">The Impact of Fair Trade on Women Farmers in Our Supply Chain</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">Real stories from the women who grow our ingredients and how your purchase supports them.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.behind-the-brand">BEHIND THE BRAND</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.the-impact-of-fair-trade-on-women-farmers-in-our">The Impact of Fair Trade on Women Farmers in Our Supply Chain</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.real-stories-from-the-women-who-grow-our-ingredi">Real stories from the women who grow our ingredients and how your purchase supports them.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Jul 2025 • 10 min read</span>
-                    <a href="journal_pdfs/the-impact-of-fair-trade-on-women-farmers-in-our-supply-chain.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.jul-2025-10-min-read">Jul 2025 • 10 min read</span>
+                    <a href="journal_pdfs/the-impact-of-fair-trade-on-women-farmers-in-our-supply-chain.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 10 Hyperpigmentation -->
             <div class="article-card group">
                 <img src="assets/grapefruit_glow_butter.jpg" alt="Grapefruit Glow" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">SKIN SCIENCE</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">Combating Hyperpigmentation with Natural Butters</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">How Mango Butter, Cupuaçu, and Vitamin E in our formulas help fade dark spots safely.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.skin-science">SKIN SCIENCE</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.combating-hyperpigmentation-with-natural-butters">Combating Hyperpigmentation with Natural Butters</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.how-mango-butter-cupua-u-and-vitamin-e-in-our-fo">How Mango Butter, Cupuaçu, and Vitamin E in our formulas help fade dark spots safely.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Jun 2025 • 8 min read</span>
-                    <a href="journal_pdfs/combating-hyperpigmentation-with-natural-butters.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.jun-2025-8-min-read">Jun 2025 • 8 min read</span>
+                    <a href="journal_pdfs/combating-hyperpigmentation-with-natural-butters.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 11 Psychology -->
             <div class="article-card group">
                 <img src="assets/jasmine_nights_butter.jpg" alt="Jasmine Nights" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">RITUALS</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">The Psychology of Scent and Its Effect on Skin Wellness</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">How the right fragrance can lower stress, reduce inflammation, and improve your skin from within.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.rituals">RITUALS</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.the-psychology-of-scent-and-its-effect-on-skin-w">The Psychology of Scent and Its Effect on Skin Wellness</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.how-the-right-fragrance-can-lower-stress-reduce-">How the right fragrance can lower stress, reduce inflammation, and improve your skin from within.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">May 2025 • 7 min read</span>
-                    <a href="journal_pdfs/the-psychology-of-scent-and-its-effect-on-skin-wellness.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.may-2025-7-min-read">May 2025 • 7 min read</span>
+                    <a href="journal_pdfs/the-psychology-of-scent-and-its-effect-on-skin-wellness.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
             <!-- 12 12 Scents -->
             <div class="article-card group">
                 <img src="assets/sandalwood_warm_butter.jpg" alt="Sandalwood Warm" class="w-full h-40 object-cover rounded-xl mb-3">
-                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block">BEHIND THE BRAND</div>
-                <h3 class="font-semibold text-xl leading-tight group-hover:underline">From Kitchen Experiments to 12 Signature Scents</h3>
-                <p class="text-sm text-gray-600 mt-2 line-clamp-2">The founder story of how small-batch tests became a full line for melanated skin.</p>
+                <div class="category-pill bg-[#C5A26F]/10 text-[#C5A26F] mb-3 inline-block" data-e="journal.behind-the-brand">BEHIND THE BRAND</div>
+                <h3 class="font-semibold text-xl leading-tight group-hover:underline" data-e="journal.from-kitchen-experiments-to-12-signature-scents">From Kitchen Experiments to 12 Signature Scents</h3>
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2" data-e="journal.the-founder-story-of-how-small-batch-tests-becam">The founder story of how small-batch tests became a full line for every skin tone.</p>
                 <div class="mt-4 flex items-center justify-between text-xs">
-                    <span class="text-gray-500">Apr 2025 • 11 min read</span>
-                    <a href="journal_pdfs/from-kitchen-experiments-to-12-signature-scents.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank">Download PDF →</a>
+                    <span class="text-gray-500" data-e="journal.apr-2025-11-min-read">Apr 2025 • 11 min read</span>
+                    <a href="journal_pdfs/from-kitchen-experiments-to-12-signature-scents.pdf" class="text-[#C5A26F] hover:underline font-medium" target="_blank" data-e="journal.download-pdf">Download PDF →</a>
                 </div>
             </div>
 
@@ -361,13 +362,13 @@
 
         <!-- Load More / Newsletter Tease -->
         <div class="mt-16 text-center">
-            <button class="px-8 py-3 border border-gray-300 hover:bg-gray-50 rounded-2xl text-sm font-medium" onclick="alert('All 12 stories are shown above. More coming soon!')">View all stories (12 total)</button>
+            <button class="px-8 py-3 border border-gray-300 hover:bg-gray-50 rounded-2xl text-sm font-medium" onclick="alert('All 12 stories are shown above. More coming soon!')" data-e="journal.view-all-stories-12-total">View all stories (12 total)</button>
             
             <div class="mt-12 max-w-md mx-auto">
-                <div class="text-sm font-medium mb-2">Never miss a ritual.</div>
+                <div class="text-sm font-medium mb-2" data-e="journal.never-miss-a-ritual">Never miss a ritual.</div>
                 <div class="flex">
                     <input type="email" placeholder="Your email for the journal" class="flex-1 border border-gray-300 rounded-l-2xl px-5 py-3 text-sm focus:outline-none">
-                    <button class="bg-[#111111] text-white px-6 rounded-r-2xl text-sm font-semibold">Subscribe</button>
+                    <button class="bg-[#111111] text-white px-6 rounded-r-2xl text-sm font-semibold" data-e="journal.subscribe">Subscribe</button>
                 </div>
             </div>
         </div>
@@ -377,35 +378,35 @@
     <footer class="border-t bg-white py-12 md:py-20">
         <div class="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-2 md:grid-cols-4 gap-x-8 md:gap-x-10 gap-y-12 md:gap-y-16 text-sm">
             <div>
-                <div class="font-black tracking-tighter text-xl mb-5">HERBAN ALCHEMY</div>
-                <div class="text-xs text-gray-500">Luxury body care for melanated skin.</div>
+                <div class="font-black tracking-tighter text-xl mb-5" data-e="all.herban-alchemy">HERBAN ALCHEMY</div>
+                <div class="text-xs text-gray-500" data-e="all.luxury-body-care-for-every-skin-tone">Luxury body care for every skin tone.</div>
             </div>
             <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="shop.html" class="hover:text-[#C5A26F]">Shop</a>
-                    <a href="shop.html#men" class="hover:text-[#C5A26F] text-[#C5A26F] font-semibold">For Him</a></div>
-                <div><a href="ingredients.html" class="hover:text-[#C5A26F]">Ingredients</a></div>
-                <div><a href="about.html" class="hover:text-[#C5A26F]">Our Story</a></div>
-                <div><a href="journal.html" class="hover:text-[#C5A26F]">Journal</a></div>
+                <div><a href="shop.html" class="hover:text-[#C5A26F]" data-e="all.shop">Shop</a>
+                    <a href="shop.html#men" class="hover:text-[#C5A26F] text-[#C5A26F] font-semibold" data-e="all.for-him">For Him</a></div>
+                <div><a href="ingredients.html" class="hover:text-[#C5A26F]" data-e="all.ingredients">Ingredients</a></div>
+                <div><a href="about.html" class="hover:text-[#C5A26F]" data-e="all.our-story">Our Story</a></div>
+                <div><a href="journal.html" class="hover:text-[#C5A26F]" data-e="all.journal">Journal</a></div>
             </div>
             <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]">Find Your Scent</a></div>
-                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]">Shipping &amp; Returns</a></div>
-                <div><a href="contact.html" class="hover:text-[#C5A26F]">Contact</a></div>
-                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]">Chat with us</a></div>
+                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]" data-e="all.find-your-scent">Find Your Scent</a></div>
+                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]" data-e="all.shipping-returns">Shipping &amp; Returns</a></div>
+                <div><a href="contact.html" class="hover:text-[#C5A26F]" data-e="all.contact">Contact</a></div>
+                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]" data-e="all.chat-with-us">Chat with us</a></div>
             </div>
             <div>
-                <div class="font-medium mb-2">Stay in the glow.</div>
+                <div class="font-medium mb-2" data-e="all.stay-in-the-glow">Stay in the glow.</div>
                 <div class="flex flex-col sm:flex-row mb-4 gap-2">
                     <input type="email" placeholder="Your email" class="flex-1 border border-gray-300 px-3 py-2 text-sm rounded-lg sm:rounded-l-lg sm:rounded-r-none focus:outline-none">
-                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap">JOIN</button>
+                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap" data-e="all.join">JOIN</button>
                 </div>
                 <div class="flex items-center gap-x-3 text-lg">
                     <a href="https://www.instagram.com/herban_alchemynaturalskincare" target="_blank" class="hover:text-[#C5A26F]"><i class="fa-brands fa-instagram"></i></a>
                 </div>
-                <div class="text-[10px] text-gray-400 mt-5">© Herban Alchemy 2026. All rights reserved.</div>
+                <div class="text-[10px] text-gray-400 mt-5" data-e="all.herban-alchemy-2026-all-rights-reserved">© Herban Alchemy 2026. All rights reserved.</div>
                 <div class="text-[10px] text-gray-400 mt-1.5 flex items-center gap-x-1 font-medium tracking-wide">
                     Powered by 
-                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5">
+                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5" data-e="all.lumen-labs-atl">
                         Lumen Labs ATL 🧴
                     </a>
                 </div>
@@ -534,14 +535,14 @@
                                     <span class="px-2.5 text-sm font-medium">${item.qty}</span>
                                     <button onclick="changeQty(${index}, 1)" class="px-2 py-px text-lg leading-none">+</button>
                                 </div>
-                                <div class="font-semibold">$${(item.price * item.qty).toFixed(0)}</div>
+                                <div class="font-semibold">${HERBAN.money(item.price * item.qty)}</div>
                             </div>
                         </div>
                         <button onclick="removeFromCart(${index})" class="text-gray-300 hover:text-red-500 text-xl leading-none self-start">×</button>
                     `;
                     itemsContainer.appendChild(el);
                 });
-                totalEl.textContent = '$' + total;
+                totalEl.textContent = HERBAN.money(total);
             }
             
             drawer.classList.remove('hidden');

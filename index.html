@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Herban Alchemy • Luxury Body Care for Melanated Skin</title>
-    <link rel="preload" as="image" href="assets/models/model-mobile-hero.jpg">
+    <title>Herban Alchemy • Luxury Body Care for Every Skin Tone</title>
+    <script src="assets/herban-core.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="assets/card-layout.css">
@@ -381,19 +381,21 @@
             opacity: 1;
             translate: 0 0;
         }
+    
+        section[data-empty] { display: none !important; }
     </style>
 </head>
 <body class="bg-white text-[#111111] w-full max-w-[100vw] overflow-x-hidden">
     <!-- Top Bar -->
     <div class="bg-[#111111] text-white text-xs py-2 px-4">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-x-4">
+            <div class="flex items-center gap-x-4" id="banner-text">
                 <span class="hidden md:inline">FREE shipping on orders over $65</span>
             </div>
             <div class="flex items-center gap-x-4 text-[10px]">
-                <a href="#" class="hover:underline">TRACK ORDER</a>
+                <a href="#" class="hover:underline" data-e="home.track-order">TRACK ORDER</a>
                 <span>|</span>
-                <a href="#" class="hover:underline">CHAT WITH US</a>
+                <a href="#" class="hover:underline" data-e="home.chat-with-us">CHAT WITH US</a>
             </div>
         </div>
     </div>
@@ -405,7 +407,7 @@
                 <!-- Logo -->
                 <div class="flex items-center">
                     <a href="index.html" class="flex items-center gap-x-3">
-                        <img src="assets/herban.jpg" alt="Herban Alchemy Logo" class="h-9 w-9 object-contain rounded-full border border-gray-200" onerror="this.style.display='none'">
+                        <img src="assets/herban-logo.jpg" alt="Herban Alchemy Logo" class="h-9 w-9 object-contain rounded-full border border-gray-200" onerror="this.style.display='none'">
                         <div>
                             <div class="herban-logo text-xl md:text-2xl tracking-tighter font-black">HERBAN</div>
                             <div class="text-[8px] md:text-[9px] text-[#C5A26F] -mt-1 md:-mt-1.5 font-medium tracking-[2px]">ALCHEMY</div>
@@ -479,10 +481,10 @@
     </div>
 
     <!-- Top tagline strip -->
-    <div class="border-b border-white/10 bg-[#0a0a0a] py-2.5 text-center">
+    <div class="border-b border-white/10 bg-[#0a0a0a] py-2.5 text-center" data-e="home.healed-hydrated-luminous-for-every-skin-tone">
         <span class="text-[9px] tracking-[0.35em] text-[#C5A26F] font-semibold">HEALED · HYDRATED · LUMINOUS</span>
         <span class="text-[9px] tracking-[0.35em] text-white/35 mx-3">·</span>
-        <span class="text-[9px] tracking-[0.35em] text-white/40">FOR MELANIN-RICH SKIN</span>
+        <span class="text-[9px] tracking-[0.35em] text-white/40">FOR EVERY SKIN TONE</span>
     </div>
 
     <!-- HERO — High impact Fenty-style split layout using bright lifestyle imagery leading the brand -->
@@ -492,7 +494,7 @@
         
         <!-- Scroll-driven cinematic hero video (frame position follows scroll) -->
         <div class="hero-media absolute inset-0 w-full h-full pointer-events-none z-0">
-            <video id="hero-video" muted playsinline preload="auto" poster="assets/hero_glaze_poster.jpg" aria-label="Whipped body butter glaze with floating mango, shea and magnolia">
+            <video id="hero-video" muted playsinline preload="none" style="display:none" poster="assets/hero_glaze_poster.jpg" aria-label="Whipped body butter glaze with floating mango, shea and magnolia">
                 <source src="assets/hero_glaze_scrub_web.mp4" type="video/mp4">
             </video>
             <div class="absolute inset-0 bg-gradient-to-t from-[#FAF7F2] via-transparent to-transparent md:bg-gradient-to-r md:from-[#FAF7F2]/60 md:via-transparent md:to-transparent"></div>
@@ -503,47 +505,43 @@
             <div class="hero-card max-w-xl bg-white/70 backdrop-blur-xl rounded-3xl p-6 sm:p-8 md:p-10 border border-white/80 shadow-2xl text-[#111111] transition-transform duration-500 hover:scale-[1.01]">
                 <!-- Small badge -->
                 <div class="inline-flex items-center gap-x-2 bg-[#111111] text-white px-4 py-1.5 rounded-full text-xs tracking-widest mb-4 border border-gray-800">
-                    <span id="hero-badge" class="font-bold">THE NEW ERA OF SKINCARE</span>
+                    <span id="hero-badge" class="font-bold" data-e="home.hero-badge">THE NEW ERA OF SKINCARE</span>
                 </div>
 
-                <h1 id="hero-title" class="text-4xl sm:text-5xl md:text-[60px] lg:text-[70px] leading-[0.92] font-black tracking-[-4px] mb-2 text-[#111111]">
+                <h1 id="hero-title" class="text-4xl sm:text-5xl md:text-[60px] lg:text-[70px] leading-[0.92] font-black tracking-[-4px] mb-2 text-[#111111]" data-e="home.hero-title">
                     HERBAN<br>ALCHEMY
                 </h1>
-                <p class="text-xs md:text-sm text-gray-500 font-bold tracking-widest uppercase mb-4">
+                <p class="text-xs md:text-sm text-gray-500 font-bold tracking-widest uppercase mb-4" data-e="home.ur-ban">
                     UR-ban
                 </p>
-                <p id="hero-subtitle" class="text-xl md:text-3xl font-black tracking-[-1.5px] mb-3 leading-tight text-gray-800">
+                <p id="hero-subtitle" class="text-xl md:text-3xl font-black tracking-[-1.5px] mb-3 leading-tight text-gray-800" data-e="home.hero-subtitle">
                     THE GLAZE. THE GLOW.
                 </p>
                 
-                <p id="hero-description" class="text-base md:text-lg text-gray-600 mb-6 leading-relaxed">
-                    Luxurious body care for melanated skin. Handcrafted formulas packed with pure, unrefined botanicals.
+                <p id="hero-description" class="text-base md:text-lg text-gray-600 mb-6 leading-relaxed" data-e="home.hero-description">
+                    Luxurious body care for every skin tone. Handcrafted formulas packed with pure, unrefined botanicals.
                     <span class="block mt-1 text-[#C5A26F] font-semibold">Vibrant. Nourishing. Unforgettably Luminous.</span>
                 </p>
 
                 <div class="flex flex-col sm:flex-row gap-3">
                     <a id="hero-btn-primary" href="shop.html" 
-                       class="vibrant-btn inline-flex items-center justify-center bg-[#111111] hover:bg-black text-white font-bold px-8 py-3.5 rounded-full text-sm tracking-wider transition-all active:scale-[0.985] shadow-lg">
+                       class="vibrant-btn inline-flex items-center justify-center bg-[#111111] hover:bg-black text-white font-bold px-8 py-3.5 rounded-full text-sm tracking-wider transition-all active:scale-[0.985] shadow-lg" data-e="home.hero-btn-primary">
                         SHOP THE COLLECTION
                     </a>
                     
                     <a id="hero-btn-secondary" href="#every-shade" 
-                       class="vibrant-btn inline-flex items-center justify-center border border-gray-300 hover:border-[#111111] bg-white/40 hover:bg-white text-[#111111] font-semibold px-6 py-3.5 rounded-full text-sm transition-all shadow-sm">
+                       class="vibrant-btn inline-flex items-center justify-center border border-gray-300 hover:border-[#111111] bg-white/40 hover:bg-white text-[#111111] font-semibold px-6 py-3.5 rounded-full text-sm transition-all shadow-sm" data-e="home.hero-btn-secondary">
                         FIND YOUR SHADE <i class="fa-solid fa-arrow-down ml-2"></i>
                     </a>
                 </div>
 
-                <div class="mt-6 pt-6 border-t border-gray-200/50 flex items-center gap-x-3 text-xs">
-                    <div class="flex -space-x-2">
-                        <img src="assets/herban1.jpg" alt="" class="w-7 h-7 rounded-full border-2 border-white object-cover">
-                        <img src="assets/herban2.jpg" alt="" class="w-7 h-7 rounded-full border-2 border-white object-cover">
-                    </div>
+                <div class="mt-6 pt-6 border-t border-gray-200/50 flex items-center gap-x-3 text-xs" data-e="home.join-12k-glowing-customers">
                     <span class="text-gray-500 text-xs tracking-wider">JOIN 12K+ GLOWING CUSTOMERS</span>
                 </div>
             </div>
         </div>
 
-        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center text-gray-400 text-[10px] tracking-widest pointer-events-none">
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center text-gray-400 text-[10px] tracking-widest pointer-events-none" data-e="home.explore">
             <span>EXPLORE</span>
             <i class="fa-solid fa-chevron-down mt-1 animate-bounce"></i>
         </div>
@@ -551,15 +549,15 @@
 
     <!-- Editorial marquee strip -->
     <div class="ha-marquee bg-white border-b border-gray-100 py-6 md:py-8" aria-hidden="true">
-        <div class="ha-marquee-track text-[#111111]">
+        <div class="ha-marquee-track text-[#111111]" data-e="home.the-glaze-the-glow-herban-alchemy-luxury-for-eve">
             <span>THE GLAZE</span><span class="ha-marquee-dot">✦</span>
             <span class="text-[#C5A26F] italic">THE GLOW</span><span class="ha-marquee-dot">✦</span>
             <span>HERBAN ALCHEMY</span><span class="ha-marquee-dot">✦</span>
-            <span class="text-[#C5A26F] italic">LUXURY FOR MELANATED SKIN</span><span class="ha-marquee-dot">✦</span>
+            <span class="text-[#C5A26F] italic">LUXURY FOR EVERY SHADE</span><span class="ha-marquee-dot">✦</span>
             <span>THE GLAZE</span><span class="ha-marquee-dot">✦</span>
             <span class="text-[#C5A26F] italic">THE GLOW</span><span class="ha-marquee-dot">✦</span>
             <span>HERBAN ALCHEMY</span><span class="ha-marquee-dot">✦</span>
-            <span class="text-[#C5A26F] italic">LUXURY FOR MELANATED SKIN</span><span class="ha-marquee-dot">✦</span>
+            <span class="text-[#C5A26F] italic">LUXURY FOR EVERY SHADE</span><span class="ha-marquee-dot">✦</span>
         </div>
     </div>
 
@@ -568,88 +566,27 @@
         <div class="absolute inset-0 opacity-10 pointer-events-none" style="background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(197,162,111,0.15) 0%, transparent 70%);"></div>
         <div class="max-w-7xl mx-auto px-6 relative z-10">
             <div class="text-center max-w-3xl mx-auto mb-14 md:mb-20" data-reveal>
-                <div class="inline-flex items-center gap-2 border border-[#C5A26F]/40 text-[#C5A26F] px-4 py-1 rounded-full text-[10px] md:text-xs tracking-[0.25em] font-semibold mb-5">
+                <div class="inline-flex items-center gap-2 border border-[#C5A26F]/40 text-[#C5A26F] px-4 py-1 rounded-full text-[10px] md:text-xs tracking-[0.25em] font-semibold mb-5" data-e="home.limited-edition-handcrafted-in-atlanta">
                     <i class="fa-solid fa-sparkles text-[10px]"></i>
                     LIMITED EDITION • HANDCRAFTED IN ATLANTA
                 </div>
-                <h2 class="heading-serif text-4xl md:text-6xl lg:text-7xl tracking-tight mb-4">
+                <h2 class="heading-serif text-4xl md:text-6xl lg:text-7xl tracking-tight mb-4" data-e="home.the-atlanta-collection">
                     The <span class="text-[#C5A26F]">Atlanta</span> Collection
                 </h2>
-                <p class="text-gray-600 text-base md:text-xl font-light leading-relaxed">
+                <p class="text-gray-600 text-base md:text-xl font-light leading-relaxed" data-e="home.atlanta-s-essence-nourished-radiant-iconic-three">
                     Atlanta's essence. Nourished. Radiant. Iconic. Three brand-new Luxury Body Butter Glaze scents — available for a limited time only.
                 </p>
-                <p class="text-gray-400 text-xs mt-3 tracking-wide">Real product photos appear in your cart after you add</p>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6 lg:gap-10" data-reveal-group>
-                <!-- Sweet Auburn -->
-                <article class="le-card ha-card le-card-wrap group rounded-2xl overflow-hidden transition-all duration-500 shadow-md">
-                    <div class="ha-card-media">
-                        <div class="ha-card-frame">
-                            <img src="assets/atlanta-collection/sweet-auburn-hf.jpg" alt="Sweet Auburn limited edition" class="ha-card-img" loading="eager">
-                        </div>
-                    </div>
-                    <div class="ha-card-body p-3 sm:p-5 md:p-6 bg-white border-t border-gray-100">
-                        <h3 class="heading-serif text-lg sm:text-2xl mb-0.5">Sweet Auburn</h3>
-                        <p class="text-[10px] sm:text-xs text-[#C5A26F] italic mb-3">Warm. Rich. Timeless.</p>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-y-1">
-                            <span class="text-[9px] tracking-[0.1em] text-gray-500 font-medium">8 OZ • GLOW</span>
-                            <span class="text-[#C5A26F] text-base sm:text-xl font-semibold">$38</span>
-                        </div>
-                        <button type="button" onclick="addAtlantaToCart('Sweet Auburn')" class="w-full bg-[#111111] text-white hover:bg-[#C5A26F] hover:text-white font-semibold py-2 sm:py-3.5 rounded-xl sm:rounded-full text-xs sm:text-sm tracking-wider transition-all">
-                            ADD TO CART
-                        </button>
-                    </div>
-                </article>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6 lg:gap-10" data-products="limited"></div>
 
-                <!-- Peachtree -->
-                <article class="le-card ha-card le-card-wrap group rounded-2xl overflow-hidden transition-all duration-500 md:-translate-y-4 shadow-md ring-1 ring-[#FF6B35]/30">
-                    <div class="ha-card-media">
-                        <div class="ha-card-frame">
-                            <img src="assets/atlanta-collection/peachtree-hf.jpg" alt="Peachtree limited edition" class="ha-card-img" loading="lazy">
-                        </div>
-                    </div>
-                    <div class="ha-card-body p-3 sm:p-5 md:p-6 bg-white border-t border-gray-100">
-                        <h3 class="heading-serif text-lg sm:text-2xl mb-0.5">Peachtree</h3>
-                        <p class="text-[10px] sm:text-xs text-[#FF9F6B] italic mb-3">Fresh. Vibrant. Iconic.</p>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-y-1">
-                            <span class="text-[9px] tracking-[0.1em] text-gray-500 font-medium">8 OZ • GLOW</span>
-                            <span class="text-[#FF9F6B] text-base sm:text-xl font-semibold">$38</span>
-                        </div>
-                        <button type="button" onclick="addAtlantaToCart('Peachtree')" class="w-full bg-[#111111] text-white hover:bg-[#C5A26F] hover:text-white font-semibold py-2 sm:py-3.5 rounded-xl sm:rounded-full text-xs sm:text-sm tracking-wider transition-all">
-                            ADD TO CART
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Lenox -->
-                <article class="le-card ha-card le-card-wrap group rounded-2xl overflow-hidden transition-all duration-500 shadow-md">
-                    <div class="ha-card-media">
-                        <div class="ha-card-frame">
-                            <img src="assets/atlanta-collection/lenox-hf.jpg" alt="Lenox limited edition" class="ha-card-img" loading="lazy">
-                        </div>
-                    </div>
-                    <div class="ha-card-body p-3 sm:p-5 md:p-6 bg-white border-t border-gray-100">
-                        <h3 class="heading-serif text-lg sm:text-2xl mb-0.5">Lenox</h3>
-                        <p class="text-[10px] sm:text-xs text-[#C5A26F] italic mb-3">Bold. Luxe. Unapologetic.</p>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-y-1">
-                            <span class="text-[9px] tracking-[0.1em] text-gray-500 font-medium">8 OZ • GLOW</span>
-                            <span class="text-[#C5A26F] text-base sm:text-xl font-semibold">$38</span>
-                        </div>
-                        <button type="button" onclick="addAtlantaToCart('Lenox')" class="w-full bg-[#111111] text-white hover:bg-[#C5A26F] hover:text-white font-semibold py-2 sm:py-3.5 rounded-xl sm:rounded-full text-xs sm:text-sm tracking-wider transition-all">
-                            ADD TO CART
-                        </button>
-                    </div>
-                </article>
-            </div>
-
-            <div class="mt-12 md:mt-16 flex flex-wrap items-center justify-center gap-6 md:gap-10 text-[10px] md:text-xs tracking-[0.2em] text-gray-500 font-medium">
+            <div class="mt-12 md:mt-16 flex flex-wrap items-center justify-center gap-6 md:gap-10 text-[10px] md:text-xs tracking-[0.2em] text-gray-500 font-medium" data-e="home.plant-based-intense-hydration-radiant-glow-clean">
                 <span class="flex items-center gap-2"><i class="fa-solid fa-leaf text-[#C5A26F]"></i> PLANT BASED</span>
                 <span class="flex items-center gap-2"><i class="fa-solid fa-droplet text-[#C5A26F]"></i> INTENSE HYDRATION</span>
                 <span class="flex items-center gap-2"><i class="fa-solid fa-star text-[#C5A26F]"></i> RADIANT GLOW</span>
                 <span class="flex items-center gap-2"><i class="fa-solid fa-heart text-[#C5A26F]"></i> CLEAN &amp; LUXURIOUS</span>
             </div>
-            <p class="text-center text-[#C5A26F]/80 text-sm mt-8 tracking-widest font-medium">FROM OUR CITY TO YOUR SKIN — LIVE. LOVE. GLOW. ATL</p>
+            <p class="text-center text-[#C5A26F]/80 text-sm mt-8 tracking-widest font-medium" data-e="home.from-our-city-to-your-skin-live-love-glow-atl">FROM OUR CITY TO YOUR SKIN — LIVE. LOVE. GLOW. ATL</p>
         </div>
     </section>
 
@@ -658,120 +595,29 @@
         <div class="max-w-7xl mx-auto px-6 relative z-10">
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 md:mb-12">
                 <div>
-                    <div class="text-xs tracking-[0.25em] text-[#C5A26F] font-semibold mb-2">PURE • UNREFINED • READY TO USE</div>
-                    <h2 class="text-3xl md:text-5xl font-black tracking-[-2px]">Raw Shea &amp; Mango Butter</h2>
-                    <p class="text-gray-600 mt-2 max-w-lg text-sm md:text-base">Packaged in our signature black bags — <strong class="text-[#111]">16 oz (1 lb)</strong> total, pre-portioned as <strong class="text-[#111]">four 4 oz blocks</strong> so melting and measuring stays effortless.</p>
-                    <p class="text-gray-400 text-xs mt-2">Packaging photos show in your cart when you add</p>
+                    <div class="text-xs tracking-[0.25em] text-[#C5A26F] font-semibold mb-2" data-e="home.pure-unrefined-ready-to-use">PURE • UNREFINED • READY TO USE</div>
+                    <h2 class="text-3xl md:text-5xl font-black tracking-[-2px]" data-e="home.raw-shea-mango-butter">Raw Shea &amp; Mango Butter</h2>
+                    <p class="text-gray-600 mt-2 max-w-lg text-sm md:text-base" data-e="home.packaged-in-our-signature-black-bags-16-oz-1-lb-">Packaged in our signature black bags — <strong class="text-[#111]">16 oz (1 lb)</strong> total, pre-portioned as <strong class="text-[#111]">four 4 oz blocks</strong> so melting and measuring stays effortless.</p>
                 </div>
-                <a href="shop.html#raw-ingredients" class="text-sm font-semibold hover:text-[#C5A26F] shrink-0">SHOP RAW <i class="fa-solid fa-arrow-right-long ml-1"></i></a>
+                <a href="shop.html#raw-ingredients" class="text-sm font-semibold hover:text-[#C5A26F] shrink-0" data-e="home.shop-raw">SHOP RAW <i class="fa-solid fa-arrow-right-long ml-1"></i></a>
             </div>
-            <div class="grid grid-cols-2 md:grid-cols-2 gap-3 md:gap-10 max-w-5xl mx-auto">
-                <article class="ha-card le-card-wrap group rounded-2xl overflow-hidden border border-gray-150 shadow-md bg-white">
-                    <div class="ha-card-media">
-                        <div class="ha-card-frame">
-                            <img src="assets/raw-white-shea-le-card.jpg" alt="Raw White Shea Butter" class="ha-card-img" loading="lazy">
-                        </div>
-                    </div>
-                    <div class="ha-card-body p-3 sm:p-5 md:p-6 bg-white border-t border-gray-100">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-y-1">
-                            <span class="text-[9px] tracking-[0.1em] text-gray-500 font-medium">16 OZ · 4 × 4 OZ</span>
-                            <span class="text-[#C5A26F] text-base sm:text-xl font-semibold">$34</span>
-                        </div>
-                        <button type="button" onclick="addRawToCart('Raw White Shea Butter', 34, 'assets/raw-white-shea-le-card.jpg')" class="w-full bg-[#111111] text-white hover:bg-[#C5A26F] hover:text-white font-semibold py-2 sm:py-3.5 rounded-xl sm:rounded-full text-xs sm:text-sm tracking-wider transition-all">
-                            ADD TO CART
-                        </button>
-                    </div>
-                </article>
-                <article class="ha-card le-card-wrap group rounded-2xl overflow-hidden border border-gray-150 shadow-md bg-white">
-                    <div class="ha-card-media">
-                        <div class="ha-card-frame">
-                            <img src="assets/raw-mango-butter-le-card.jpg" alt="Raw Mango Butter" class="ha-card-img" loading="lazy">
-                        </div>
-                    </div>
-                    <div class="ha-card-body p-3 sm:p-5 md:p-6 bg-white border-t border-gray-100">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-y-1">
-                            <span class="text-[9px] tracking-[0.1em] text-gray-500 font-medium">16 OZ · 4 × 4 OZ</span>
-                            <span class="text-[#FF9F6B] text-base sm:text-xl font-semibold">$36</span>
-                        </div>
-                        <button type="button" onclick="addRawToCart('Raw Mango Butter', 36, 'assets/raw-mango-butter-le-card.jpg')" class="w-full bg-[#111111] text-white hover:bg-[#C5A26F] hover:text-white font-semibold py-2 sm:py-3.5 rounded-xl sm:rounded-full text-xs sm:text-sm tracking-wider transition-all">
-                            ADD TO CART
-                        </button>
-                    </div>
-                </article>
-            </div>
+            <div class="grid grid-cols-2 gap-3 md:gap-10 max-w-5xl mx-auto" data-products="raw"></div>
         </div>
     </section>
- 
+
     <!-- Luxury Carrier Oils -->
     <section id="carrier-oils" class="bg-[#FAF7F2] py-20 md:py-28 border-b relative overflow-hidden">
         <div class="max-w-7xl mx-auto px-6 relative z-10">
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 md:mb-12">
                 <div>
-                    <div class="text-xs tracking-[0.25em] text-[#C5A26F] font-semibold mb-2">100% PURE • COLD PRESSED • BOTANICALS</div>
-                    <h2 class="text-3xl md:text-5xl font-black tracking-[-2px]">Luxury Carrier Oils</h2>
-                    <p class="text-gray-600 mt-2 max-w-lg text-sm md:text-base">Single-source organic oils packaged in premium <strong class="text-[#111]">50 ml dropper bottles</strong>. Perfect for locking in moisture, sealing hair shafts, or blending custom skin elixirs.</p>
+                    <div class="text-xs tracking-[0.25em] text-[#C5A26F] font-semibold mb-2" data-e="home.100-pure-cold-pressed-botanicals">100% PURE • COLD PRESSED • BOTANICALS</div>
+                    <h2 class="text-3xl md:text-5xl font-black tracking-[-2px]" data-e="home.luxury-carrier-oils">Luxury Carrier Oils</h2>
+                    <p class="text-gray-600 mt-2 max-w-lg text-sm md:text-base" data-e="home.single-source-organic-oils-packaged-in-premium-5">Single-source organic oils packaged in premium <strong class="text-[#111]">50 ml dropper bottles</strong>. Perfect for locking in moisture, sealing hair shafts, or blending custom skin elixirs.</p>
                 </div>
-                <a href="shop.html#carrier-oils" class="text-sm font-semibold hover:text-[#C5A26F] shrink-0">SHOP CARRIER OILS <i class="fa-solid fa-arrow-right-long ml-1"></i></a>
+                <a href="shop.html#carrier-oils" class="text-sm font-semibold hover:text-[#C5A26F] shrink-0" data-e="home.shop-carrier-oils">SHOP CARRIER OILS <i class="fa-solid fa-arrow-right-long ml-1"></i></a>
             </div>
             
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-8 max-w-5xl mx-auto">
-                <!-- Argan Oil Teaser -->
-                <article class="ha-card le-card-wrap group rounded-2xl overflow-hidden border border-gray-150 shadow-md bg-white">
-                    <div class="ha-card-media">
-                        <div class="ha-card-frame">
-                            <img src="assets/carrier_oil_base.png" alt="Argan Oil" class="ha-card-img" loading="lazy">
-                        </div>
-                    </div>
-                    <div class="ha-card-body p-3 sm:p-5 md:p-6 bg-white border-t border-gray-100">
-                        <h3 class="text-sm sm:text-lg font-bold text-[#111]">Argan Oil</h3>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mt-2 mb-3 gap-y-1">
-                            <span class="text-[9px] tracking-[0.1em] text-gray-500 font-medium">50 ML · PURE</span>
-                            <span class="text-[#C5A26F] text-base sm:text-xl font-semibold">$22</span>
-                        </div>
-                        <button type="button" onclick="window.location.href='shop.html#carrier-oils'" class="w-full bg-[#111111] text-white hover:bg-[#C5A26F] hover:text-white font-semibold py-2 sm:py-3 rounded-xl sm:rounded-full text-xs sm:text-sm tracking-wider transition-all">
-                            VIEW DETAILS
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Jamaican Black Castor Oil Teaser -->
-                <article class="ha-card le-card-wrap group rounded-2xl overflow-hidden border border-gray-150 shadow-md bg-white">
-                    <div class="ha-card-media">
-                        <div class="ha-card-frame">
-                            <img src="assets/carrier_oil_base.png" alt="Jamaican Black Castor Oil" class="ha-card-img" loading="lazy">
-                        </div>
-                    </div>
-                    <div class="ha-card-body p-3 sm:p-5 md:p-6 bg-white border-t border-gray-100">
-                        <h3 class="text-sm sm:text-lg font-bold text-[#111]">Black Castor Oil</h3>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mt-2 mb-3 gap-y-1">
-                            <span class="text-[9px] tracking-[0.1em] text-gray-500 font-medium">50 ML · DETOX</span>
-                            <span class="text-[#C5A26F] text-base sm:text-xl font-semibold">$18</span>
-                        </div>
-                        <button type="button" onclick="window.location.href='shop.html#carrier-oils'" class="w-full bg-[#111111] text-white hover:bg-[#C5A26F] hover:text-white font-semibold py-2 sm:py-3 rounded-xl sm:rounded-full text-xs sm:text-sm tracking-wider transition-all">
-                            VIEW DETAILS
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Vitamin E Teaser -->
-                <article class="ha-card le-card-wrap group rounded-2xl overflow-hidden border border-gray-150 shadow-md bg-white col-span-2 md:col-span-1 mx-auto md:mx-0 w-1/2 md:w-full">
-                    <div class="ha-card-media">
-                        <div class="ha-card-frame">
-                            <img src="assets/carrier_oil_base.png" alt="Tocopherol Vitamin E Oil" class="ha-card-img" loading="lazy">
-                        </div>
-                    </div>
-                    <div class="ha-card-body p-3 sm:p-5 md:p-6 bg-white border-t border-gray-100">
-                        <h3 class="text-sm sm:text-lg font-bold text-[#111] truncate">Tocopherol (Vit E)</h3>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mt-2 mb-3 gap-y-1">
-                            <span class="text-[9px] tracking-[0.1em] text-gray-500 font-medium">50 ML · REPAIR</span>
-                            <span class="text-[#C5A26F] text-base sm:text-xl font-semibold">$20</span>
-                        </div>
-                        <button type="button" onclick="window.location.href='shop.html#carrier-oils'" class="w-full bg-[#111111] text-white hover:bg-[#C5A26F] hover:text-white font-semibold py-2 sm:py-3 rounded-xl sm:rounded-full text-xs sm:text-sm tracking-wider transition-all">
-                            VIEW DETAILS
-                        </button>
-                    </div>
-                </article>
-            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-8 max-w-5xl mx-auto" data-products="carrier"></div>
         </div>
 
     <!-- Skin Spectrum Console — interactive tone × product intelligence -->
@@ -780,17 +626,17 @@
         <div class="tone-scanline" aria-hidden="true"></div>
         <div class="max-w-7xl mx-auto px-4 md:px-6 relative z-10">
             <div class="text-center max-w-2xl mx-auto mb-8 md:mb-12">
-                <div class="inline-flex items-center gap-2 border border-[#C5A26F]/40 text-[#C5A26F] px-3 py-1 rounded-full text-[10px] tracking-[0.25em] font-semibold mb-4">
+                <div class="inline-flex items-center gap-2 border border-[#C5A26F]/40 text-[#C5A26F] px-3 py-1 rounded-full text-[10px] tracking-[0.25em] font-semibold mb-4" data-e="home.live-skin-spectrum">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#C5A26F] animate-pulse"></span>
                     LIVE SKIN SPECTRUM
                 </div>
-                <h2 class="text-3xl md:text-5xl lg:text-6xl font-black tracking-[-2px] text-[#111111]">Every Shade.<br class="hidden sm:block"> One Ritual.</h2>
-                <p class="text-gray-600 mt-4 text-sm md:text-base leading-relaxed">
-                    Select your tone on the spectrum. Watch how each formula maps to melanin-rich skin — hydration, glow, and everyday comfort, calibrated in real time.
+                <h2 class="text-3xl md:text-5xl lg:text-6xl font-black tracking-[-2px] text-[#111111]" data-e="home.every-shade-one-ritual">Every Shade.<br class="hidden sm:block"> One Ritual.</h2>
+                <p class="text-gray-600 mt-4 text-sm md:text-base leading-relaxed" data-e="home.select-your-tone-on-the-spectrum-watch-how-each-">
+                    Select your tone on the spectrum. Watch how each formula maps to your skin — hydration, glow, and everyday comfort, calibrated in real time.
                 </p>
             </div>
             <div id="skin-spectrum-console" class="w-full"></div>
-            <p class="text-center text-[10px] text-gray-400 mt-8 max-w-lg mx-auto leading-relaxed">
+            <p class="text-center text-[10px] text-gray-400 mt-8 max-w-lg mx-auto leading-relaxed" data-e="home.cosmetic-guidance-only-not-medical-advice-indivi">
                 Cosmetic guidance only — not medical advice. Individual results vary.
             </p>
         </div>
@@ -800,13 +646,13 @@
     <div class="bg-white border-b py-2.5 md:py-3 overflow-x-hidden">
         <div class="max-w-7xl mx-auto px-4 md:px-6 w-full">
             <div class="flex flex-wrap items-center justify-center md:justify-between gap-x-3 md:gap-x-6 gap-y-1 text-[9px] md:text-xs font-medium tracking-widest text-center md:text-left break-words">
-                <div class="flex items-center gap-x-1 trust-bar-text">
+                <div class="flex items-center gap-x-1 trust-bar-text" data-e="home.clean-effective-for-every-skin-tone">
                     <i class="fa-solid fa-leaf text-[#C5A26F]"></i>
-                    <span>CLEAN • EFFECTIVE • FOR MELANATED SKIN</span>
+                    <span>CLEAN • EFFECTIVE • FOR EVERY SKIN TONE</span>
                 </div>
-                <div class="trust-bar-text">FAIR TRADE INGREDIENTS</div>
-                <div class="trust-bar-text hidden sm:block">PORTION OF EVERY SALE SUPPORTS URBAN YOUTH ENTREPRENEURSHIP</div>
-                <div class="hidden md:block">12 SCENTS • 2 HERO FORMULAS</div>
+                <div class="trust-bar-text" data-e="home.fair-trade-ingredients">FAIR TRADE INGREDIENTS</div>
+                <div class="trust-bar-text hidden sm:block" data-e="home.portion-of-every-sale-supports-urban-youth-entre">PORTION OF EVERY SALE SUPPORTS URBAN YOUTH ENTREPRENEURSHIP</div>
+                <div class="hidden md:block" data-e="home.handcrafted-in-atlanta">HANDCRAFTED IN ATLANTA</div>
             </div>
         </div>
     </div>
@@ -816,120 +662,41 @@
         <div class="max-w-7xl mx-auto px-6 relative z-10">
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 md:mb-12">
                 <div>
-                    <div class="text-xs tracking-[0.25em] text-[#C5A26F] font-semibold mb-2">EXCLUSIVE FORMULAS • FOR HIM</div>
-                    <h2 class="text-3xl md:text-5xl font-black tracking-[-2px]">The Men's Collection</h2>
-                    <p class="text-gray-600 mt-2 max-w-lg text-sm md:text-base">Featuring our sleek, signature <strong class="text-[#111]">black jars</strong>. Packed with <strong class="text-[#111]">argan oil and rosehip oil</strong> exclusively to repair, protect, and lock in the ultimate healthy sheen.</p>
+                    <div class="text-xs tracking-[0.25em] text-[#C5A26F] font-semibold mb-2" data-e="home.exclusive-formulas-for-him">EXCLUSIVE FORMULAS • FOR HIM</div>
+                    <h2 class="text-3xl md:text-5xl font-black tracking-[-2px]" data-e="home.the-men-s-collection">The Men's Collection</h2>
+                    <p class="text-gray-600 mt-2 max-w-lg text-sm md:text-base" data-e="home.featuring-our-sleek-signature-black-jars-packed-">Featuring our sleek, signature <strong class="text-[#111]">black jars</strong>. Packed with <strong class="text-[#111]">argan oil and rosehip oil</strong> exclusively to repair, protect, and lock in the ultimate healthy sheen.</p>
                 </div>
-                <a href="shop.html" class="text-sm font-semibold hover:text-[#C5A26F] shrink-0">VIEW MEN'S LINE <i class="fa-solid fa-arrow-right-long ml-1"></i></a>
+                <a href="shop.html" class="text-sm font-semibold hover:text-[#C5A26F] shrink-0" data-e="home.view-men-s-line">VIEW MEN'S LINE <i class="fa-solid fa-arrow-right-long ml-1"></i></a>
             </div>
             
-            <div class="grid grid-cols-2 md:grid-cols-2 gap-3 md:gap-10 max-w-5xl mx-auto">
-                <!-- Face Cleanser -->
-                <article class="ha-card le-card-wrap group rounded-2xl overflow-hidden border border-gray-150 shadow-md bg-white">
-                    <div class="ha-card-media">
-                        <div class="ha-card-frame">
-                            <img src="assets/men_face_cleanser.jfif" alt="Men's Face Cleanser" class="ha-card-img" loading="lazy">
-                        </div>
-                    </div>
-                    <div class="ha-card-body p-3 sm:p-5 md:p-6 bg-white border-t border-gray-100">
-                        <div class="ha-card-meta mb-2">
-                            <span class="ha-card-badge bg-[#111] text-white">ARGAN &amp; ROSEHIP</span>
-                        </div>
-                        <h3 class="text-base sm:text-2xl font-black tracking-tight text-[#111] line-clamp-1">Men's Face Cleanser</h3>
-                        <p class="text-[10px] text-[#C5A26F] font-medium uppercase tracking-wider mt-0.5">Sleek Black Jar</p>
-                        <p class="text-xs text-gray-500 mt-1.5 line-clamp-2 hidden sm:block">Deep cleanses, refines pores, and hydrates without stripping. Infused exclusively with argan and rosehip oil.</p>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mt-3 sm:mt-4 gap-y-1">
-                            <span class="text-[9px] tracking-[0.1em] text-gray-500 font-medium">4 OZ • DEEP CLEANSE</span>
-                            <span class="text-[#111] text-base sm:text-xl font-semibold">$32</span>
-                        </div>
-                        <button type="button" onclick="addMenToCart('Men\'s Face Cleanser', 32)" class="w-full mt-3 bg-[#111111] text-white hover:bg-[#C5A26F] hover:text-white font-semibold py-2 sm:py-3.5 rounded-xl sm:rounded-full text-xs sm:text-sm tracking-wider transition-all">
-                            ADD TO CART
-                        </button>
-                    </div>
-                </article>
-
-                <!-- Body Glaze -->
-                <article class="ha-card le-card-wrap group rounded-2xl overflow-hidden border border-gray-150 shadow-md bg-white">
-                    <div class="ha-card-media">
-                        <div class="ha-card-frame">
-                            <img src="assets/men_body_glaze.jfif" alt="Men's Body Glaze" class="ha-card-img" loading="lazy">
-                        </div>
-                    </div>
-                    <div class="ha-card-body p-3 sm:p-5 md:p-6 bg-white border-t border-gray-100">
-                        <div class="ha-card-meta mb-2">
-                            <span class="ha-card-badge bg-[#111] text-white">ARGAN &amp; ROSEHIP</span>
-                        </div>
-                        <h3 class="text-base sm:text-2xl font-black tracking-tight text-[#111] line-clamp-1">Men's Body Glaze</h3>
-                        <p class="text-[10px] text-[#C5A26F] font-medium uppercase tracking-wider mt-0.5">Sleek Black Jar</p>
-                        <p class="text-xs text-gray-500 mt-1.5 line-clamp-2 hidden sm:block">Intense hydration that absorbs quickly with no greasy residue. Formulated exclusively with argan and rosehip oil.</p>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mt-3 sm:mt-4 gap-y-1">
-                            <span class="text-[9px] tracking-[0.1em] text-gray-500 font-medium">4 OZ • ULTRA-HYDRATE</span>
-                            <span class="text-[#111] text-base sm:text-xl font-semibold">$38</span>
-                        </div>
-                        <button type="button" onclick="addMenToCart('Men\'s Body Glaze', 38)" class="w-full mt-3 bg-[#111111] text-white hover:bg-[#C5A26F] hover:text-white font-semibold py-2 sm:py-3.5 rounded-xl sm:rounded-full text-xs sm:text-sm tracking-wider transition-all">
-                            ADD TO CART
-                        </button>
-                    </div>
-                </article>
-            </div>
+            <div class="grid grid-cols-2 gap-3 md:gap-10 max-w-5xl mx-auto" data-products="men"></div>
         </div>
     </section>
 
     <!-- FENTY-STYLE "SKINCARE STARS" / SCENT HIGHLIGHTS -->
-    <section class="bg-[#F9F7F4] py-14 md:py-20">
+    <section id="signature-scents" class="bg-[#F9F7F4] py-14 md:py-20">
         <div class="max-w-7xl mx-auto px-4 md:px-6">
             <div class="flex items-center justify-between mb-5 md:mb-7">
-                <h2 class="text-3xl md:text-4xl font-black tracking-[-1.5px]">Signature Scents.<br>Instant Obsession.</h2>
-                <a href="shop.html" class="hidden sm:inline text-xs md:text-sm font-semibold flex items-center gap-1 hover:text-[#C5A26F]">BROWSE ALL <i class="fa-solid fa-chevron-right text-xs"></i></a>
+                <h2 class="text-3xl md:text-4xl font-black tracking-[-1.5px]" data-e="home.signature-scents-instant-obsession">Signature Scents.<br>Instant Obsession.</h2>
+                <a href="shop.html" class="hidden sm:inline text-xs md:text-sm font-semibold flex items-center gap-1 hover:text-[#C5A26F]" data-e="home.browse-all">BROWSE ALL <i class="fa-solid fa-chevron-right text-xs"></i></a>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4">
-                <div class="ha-scent-card ha-card bg-white rounded-2xl p-3 md:p-4 shadow-sm product-card cursor-pointer overflow-hidden" onclick="quickAddToCart('Mango Dream', 'butter')">
-                    <div class="ha-card-media rounded-xl overflow-hidden mb-3"><div class="ha-card-frame"><img src="assets/mango_dream_butter.jpg" alt="Mango Dream Body Butter Glaze" class="ha-card-img"></div></div>
-                    <div class="font-semibold text-sm md:text-base">Mango Dream</div>
-                    <div class="text-xs text-gray-500">Body Butter Glaze • 8oz</div>
-                    <div class="flex justify-between items-center mt-2 gap-2"><span class="font-semibold">$38</span><span class="text-emerald-600 text-[10px] font-medium">BESTSELLER</span></div>
-                </div>
-                <div class="ha-scent-card ha-card bg-white rounded-2xl p-3 md:p-4 shadow-sm product-card cursor-pointer overflow-hidden" onclick="quickAddToCart('Vanilla Orchid', 'butter')">
-                    <div class="ha-card-media rounded-xl overflow-hidden mb-3"><div class="ha-card-frame"><img src="assets/vanilla_orchid_butter.jpg" alt="Vanilla Orchid Body Butter Glaze" class="ha-card-img"></div></div>
-                    <div class="font-semibold text-sm md:text-base">Vanilla Orchid</div>
-                    <div class="text-xs text-gray-500">Body Butter Glaze • 8oz</div>
-                    <div class="flex justify-between items-center mt-2"><span class="font-semibold">$38</span></div>
-                </div>
-                <div class="ha-scent-card ha-card bg-white rounded-2xl p-3 md:p-4 shadow-sm product-card cursor-pointer overflow-hidden" onclick="quickAddToCart('Citrus Zest', 'oil')">
-                    <div class="ha-card-media rounded-xl overflow-hidden mb-3"><div class="ha-card-frame"><img src="assets/citrus_zest_oil.jpg" alt="Citrus Zest Full Body Oil" class="ha-card-img"></div></div>
-                    <div class="font-semibold text-sm md:text-base">Citrus Zest</div>
-                    <div class="text-xs text-gray-500">Full Body Oil • 2oz</div>
-                    <div class="flex justify-between items-center mt-2 gap-2"><span class="font-semibold">$32</span><span class="text-[10px] px-2 py-0.5 bg-pink-100 text-pink-700 rounded-full">NEW</span></div>
-                </div>
-                <div class="ha-scent-card ha-card bg-white rounded-2xl p-3 md:p-4 shadow-sm product-card cursor-pointer overflow-hidden" onclick="quickAddToCart('Amber Spice', 'oil')">
-                    <div class="ha-card-media rounded-xl overflow-hidden mb-3"><div class="ha-card-frame"><img src="assets/amber_spice_oil.jpg" alt="Amber Spice Full Body Oil" class="ha-card-img"></div></div>
-                    <div class="font-semibold text-sm md:text-base">Amber Spice</div>
-                    <div class="text-xs text-gray-500">Full Body Oil • 2oz</div>
-                    <div class="flex justify-between items-center mt-2"><span class="font-semibold">$32</span></div>
-                </div>
-                <div class="ha-scent-card ha-card bg-white rounded-2xl p-3 md:p-4 shadow-sm product-card cursor-pointer overflow-hidden col-span-2 md:col-span-1" onclick="quickAddToCart('Rose Petal', 'butter')">
-                    <div class="ha-card-media rounded-xl overflow-hidden mb-3"><div class="ha-card-frame"><img src="assets/rose_petal_butter.jpg" alt="Rose Petal Body Butter Glaze" class="ha-card-img"></div></div>
-                    <div class="font-semibold text-sm md:text-base">Rose Petal</div>
-                    <div class="text-xs text-gray-500">Body Butter Glaze • 8oz</div>
-                    <div class="flex justify-between items-center mt-2"><span class="font-semibold">$38</span></div>
-                </div>
-            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4" data-products="scents"></div>
         </div>
     </section>
 
     <!-- WHY HERBAN + FENTY ENERGY -->
     <section class="relative max-w-7xl mx-auto px-6 py-20 md:py-28 grid md:grid-cols-12 gap-x-8 items-center overflow-hidden">
         <div class="md:col-span-5 relative z-10" data-glow-reveal>
-            <div class="uppercase text-xs font-semibold tracking-[2px] text-[#C5A26F]">FOR MELANATED SKIN</div>
-            <h2 class="text-4xl sm:text-5xl md:text-6xl leading-none font-black tracking-[-3px] mt-2">Rich. Hydrated.<br>Glowing.</h2>
+            <div class="uppercase text-xs font-semibold tracking-[2px] text-[#C5A26F]" data-e="home.for-every-skin-tone">FOR EVERY SKIN TONE</div>
+            <h2 class="text-4xl sm:text-5xl md:text-6xl leading-none font-black tracking-[-3px] mt-2" data-e="home.rich-hydrated-glowing">Rich. Hydrated.<br>Glowing.</h2>
             
-            <div class="mt-6 max-w-sm text-lg">
-                Clean, powerful botanicals chosen specifically because they deliver visible results on deeper skin tones.
+            <div class="mt-6 max-w-sm text-lg" data-e="home.clean-powerful-botanicals-chosen-specifically-be">
+                Clean, powerful botanicals chosen specifically because they deliver visible results on every skin tone.
             </div>
             
             <div class="mt-8">
-                <a href="ingredients.html" class="inline-flex font-semibold items-center group">
+                <a href="ingredients.html" class="inline-flex font-semibold items-center group" data-e="home.meet-the-ingredients">
                     MEET THE INGREDIENTS 
                     <span class="group-hover:translate-x-1 transition ml-1.5">→</span>
                 </a>
@@ -940,18 +707,18 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white p-4 sm:p-6 rounded-3xl border">
                     <div class="text-[#C5A26F] text-xl mb-3"><i class="fa-solid fa-droplet"></i></div>
-                    <div class="font-semibold mb-1">Intense Hydration</div>
-                    <div class="text-sm text-gray-600">Cupuaçu butter holds 400% its weight in water. Your skin drinks it in.</div>
+                    <div class="font-semibold mb-1" data-e="home.intense-hydration">Intense Hydration</div>
+                    <div class="text-sm text-gray-600" data-e="home.cupua-u-butter-holds-400-its-weight-in-water-you">Cupuaçu butter holds 400% its weight in water. Your skin drinks it in.</div>
                 </div>
                 <div class="bg-white p-4 sm:p-6 rounded-3xl border">
                     <div class="text-[#C5A26F] text-xl mb-3"><i class="fa-solid fa-spa"></i></div>
-                    <div class="font-semibold mb-1">Nourish + Soften</div>
-                    <div class="text-sm text-gray-600">Mango butter + Vitamin E deliver antioxidants and repair for that lit-from-within glow.</div>
+                    <div class="font-semibold mb-1" data-e="home.nourish-soften">Nourish + Soften</div>
+                    <div class="text-sm text-gray-600" data-e="home.mango-butter-vitamin-e-deliver-antioxidants-and-">Mango butter + Vitamin E deliver antioxidants and repair for that lit-from-within glow.</div>
                 </div>
                 <div class="bg-white p-4 sm:p-6 rounded-3xl border">
                     <div class="text-[#C5A26F] text-xl mb-3"><i class="fa-solid fa-sun"></i></div>
-                    <div class="font-semibold mb-1">Healthy Radiant Glow</div>
-                    <div class="text-sm text-gray-600">Non-greasy. Fast absorbing. Leaves skin supple, never ashy.</div>
+                    <div class="font-semibold mb-1" data-e="home.healthy-radiant-glow">Healthy Radiant Glow</div>
+                    <div class="text-sm text-gray-600" data-e="home.non-greasy-fast-absorbing-leaves-skin-supple-nev">Non-greasy. Fast absorbing. Leaves skin supple, never ashy.</div>
                 </div>
             </div>
         </div>
@@ -960,34 +727,34 @@
     <!-- FIND YOUR SCENT QUIZ TEASER (Fenty Routine Energy) -->
     <section id="quiz" class="bg-[#111111] text-white py-10 md:py-14">
         <div class="max-w-4xl mx-auto px-6 text-center">
-            <div class="mx-auto w-fit px-5 py-1 bg-white/10 text-xs rounded-full tracking-widest mb-3">PERSONALIZED</div>
-            <h2 class="font-black tracking-[-2px]">Find your perfect scent ritual.</h2>
-            <p class="mt-3 max-w-md mx-auto text-white/80">Answer a few questions. Get matched to the right Body Glaze + Oil combo for your skin + vibe.</p>
+            <div class="mx-auto w-fit px-5 py-1 bg-white/10 text-xs rounded-full tracking-widest mb-3" data-e="home.personalized">PERSONALIZED</div>
+            <h2 class="font-black tracking-[-2px]" data-e="home.find-your-perfect-scent-ritual">Find your perfect scent ritual.</h2>
+            <p class="mt-3 max-w-md mx-auto text-white/80" data-e="home.answer-a-few-questions-get-matched-to-the-right-">Answer a few questions. Get matched to the right Body Glaze + Oil combo for your skin + vibe.</p>
             
             <a href="#" onclick="startQuiz(); return false;" 
-               class="mt-8 inline-flex items-center bg-white text-black px-8 py-3.5 rounded-full font-semibold text-sm hover:bg-[#C5A26F] hover:text-white transition min-h-[48px]">
+               class="mt-8 inline-flex items-center bg-white text-black px-8 py-3.5 rounded-full font-semibold text-sm hover:bg-[#C5A26F] hover:text-white transition min-h-[48px]" data-e="home.take-the-60-second-quiz">
                 TAKE THE 60-SECOND QUIZ <i class="ml-2 fa-solid fa-magic"></i>
             </a>
-            <div class="text-[10px] mt-2 text-white/50">Takes less than a minute • Instant results</div>
+            <div class="text-[10px] mt-2 text-white/50" data-e="home.takes-less-than-a-minute-instant-results">Takes less than a minute • Instant results</div>
         </div>
     </section>
 
     <!-- Impact / Values - Fenty Inclusive Tone -->
     <section class="max-w-7xl mx-auto px-6 py-12 md:py-16">
         <div class="max-w-3xl">
-            <h3 class="font-semibold text-sm tracking-[1.5px] text-[#C5A26F]">OUR PROMISE</h3>
-            <div class="text-4xl leading-tight font-semibold tracking-tight mt-3">
+            <h3 class="font-semibold text-sm tracking-[1.5px] text-[#C5A26F]" data-e="home.our-promise">OUR PROMISE</h3>
+            <div class="text-4xl leading-tight font-semibold tracking-tight mt-3" data-e="home.potent-botanicals-fair-trade-real-impact">
                 Potent botanicals. Fair trade. Real impact.
             </div>
         </div>
         
         <div class="grid md:grid-cols-2 gap-6 mt-9">
             <div class="border-l-2 border-[#C5A26F] pl-5">
-                <div class="text-lg">We source directly from women farmers and producers across the globe at fair trade prices.</div>
+                <div class="text-lg" data-e="home.we-source-directly-from-women-farmers-and-produc">We source directly from women farmers and producers across the globe at fair trade prices.</div>
             </div>
             <div>
                 A portion of every single sale goes to programs that teach urban youth entrepreneurial skills.
-                <div class="text-xs text-[#C5A26F] mt-4 font-semibold">BEAUTY THAT GIVES BACK • BUILT FOR US, BY US</div>
+                <div class="text-xs text-[#C5A26F] mt-4 font-semibold" data-e="home.beauty-that-gives-back-built-for-us-by-us">BEAUTY THAT GIVES BACK • BUILT FOR US, BY US</div>
             </div>
         </div>
     </section>
@@ -996,34 +763,34 @@
     <footer class="border-t bg-white py-10 md:py-20" style="padding-bottom: max(2.5rem, env(safe-area-inset-bottom, 2.5rem))">
         <div class="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-8 md:gap-x-10 gap-y-10 md:gap-y-16 text-sm">
             <div>
-                <div class="font-black tracking-tighter text-xl mb-5">HERBAN ALCHEMY</div>
-                <div class="text-xs text-gray-500">Luxury body care for melanated skin.</div>
+                <div class="font-black tracking-tighter text-xl mb-5" data-e="all.herban-alchemy">HERBAN ALCHEMY</div>
+                <div class="text-xs text-gray-500" data-e="all.luxury-body-care-for-every-skin-tone">Luxury body care for every skin tone.</div>
             </div>
             <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="shop.html" class="hover:text-[#C5A26F]">Shop</a></div>
-                <div><a href="ingredients.html" class="hover:text-[#C5A26F]">Ingredients</a></div>
-                <div><a href="about.html" class="hover:text-[#C5A26F]">Our Story</a></div>
-                <div><a href="journal.html" class="hover:text-[#C5A26F]">Journal</a></div>
+                <div><a href="shop.html" class="hover:text-[#C5A26F]" data-e="all.shop">Shop</a></div>
+                <div><a href="ingredients.html" class="hover:text-[#C5A26F]" data-e="all.ingredients">Ingredients</a></div>
+                <div><a href="about.html" class="hover:text-[#C5A26F]" data-e="all.our-story">Our Story</a></div>
+                <div><a href="journal.html" class="hover:text-[#C5A26F]" data-e="all.journal">Journal</a></div>
             </div>
             <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]">Find Your Scent</a></div>
-                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]">Shipping &amp; Returns</a></div>
-                <div><a href="contact.html" class="hover:text-[#C5A26F]">Contact</a></div>
-                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]">Chat with us</a></div>
+                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]" data-e="all.find-your-scent">Find Your Scent</a></div>
+                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]" data-e="all.shipping-returns">Shipping &amp; Returns</a></div>
+                <div><a href="contact.html" class="hover:text-[#C5A26F]" data-e="all.contact">Contact</a></div>
+                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]" data-e="all.chat-with-us">Chat with us</a></div>
             </div>
             <div>
-                <div class="font-medium mb-2">Stay in the glow.</div>
+                <div class="font-medium mb-2" data-e="all.stay-in-the-glow">Stay in the glow.</div>
                 <div class="flex flex-col sm:flex-row mb-4 gap-2">
                     <input type="email" placeholder="Your email" class="flex-1 border border-gray-300 px-3 py-2 text-sm rounded-lg sm:rounded-l-lg sm:rounded-r-none focus:outline-none">
-                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap">JOIN</button>
+                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap" data-e="all.join">JOIN</button>
                 </div>
                 <div class="flex items-center gap-x-3 text-lg">
                     <a href="https://www.instagram.com/herban_alchemynaturalskincare" target="_blank" class="hover:text-[#C5A26F]"><i class="fa-brands fa-instagram"></i></a>
                 </div>
-                <div class="text-[10px] text-gray-400 mt-5">© Herban Alchemy 2026. All rights reserved.</div>
+                <div class="text-[10px] text-gray-400 mt-5" data-e="all.herban-alchemy-2026-all-rights-reserved">© Herban Alchemy 2026. All rights reserved.</div>
                 <div class="text-[10px] text-gray-400 mt-1.5 flex items-center gap-x-1 font-medium tracking-wide">
                     Powered by 
-                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5">
+                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5" data-e="all.lumen-labs-atl">
                         Lumen Labs ATL 🧴
                     </a>
                 </div>
@@ -1111,6 +878,7 @@
     </div>
 
     <script src="assets/cart-images.js"></script>
+    <script src="assets/home-products.js"></script>
     <script>
         // Tailwind script
         function initializeTailwind() {
@@ -1151,11 +919,6 @@
             return 'assets/herban.jpg';
         }
 
-        const atlantaProducts = {
-            "Sweet Auburn": { image: "assets/atlanta-collection/sweet-auburn-le-card.jpg", tagline: "Warm. Rich. Timeless." },
-            "Peachtree": { image: "assets/atlanta-collection/peachtree-le-card.jpg", tagline: "Fresh. Vibrant. Iconic." },
-            "Lenox": { image: "assets/atlanta-collection/lenox-le-card.jpg", tagline: "Bold. Luxe. Unapologetic." }
-        };
         const oilImages = {
             "Mango Dream": "assets/mango_dream_oil.jpg",
             "Vanilla Orchid": "assets/vanilla_orchid_oil.jpg",
@@ -1187,30 +950,15 @@
             countEl.style.display = totalItems > 0 ? 'flex' : 'none';
         }
 
-        function addToCart(name, type, price, scent = '', imageOverride = '') {
-            // Read pricing from server config dynamically if present
-            if (window.currentConfig && window.currentConfig.products) {
-                const prod = window.currentConfig.products.find(p => p.name === name || (p.displayName && name.includes(p.displayName)));
-                if (prod) {
-                    price = prod.price;
-                }
-            }
-            const existing = cart.findIndex(item => item.name === name && item.scent === scent);
-            
-            if (existing > -1) {
-                cart[existing].qty += 1;
-                cart[existing].image = resolveCartImage(type, scent, name, imageOverride);
+        function addToCart(name, type, price, scent = '', imageOverride = '', pid = null) {
+            const product = HERBAN.findProduct({ pid, name, scent });
+            if (product) { price = product.price; pid = product.id; }
+            const image = product ? HERBAN.productImage(product, scent) : resolveCartImage(type, scent, name, imageOverride);
+            const existing = cart.find(item => item.name === name && item.scent === scent && (item.pid == null || item.pid === pid));
+            if (existing) {
+                Object.assign(existing, { qty: existing.qty + 1, image, price, pid });
             } else {
-                const image = resolveCartImage(type, scent, name, imageOverride);
-                cart.push({
-                    id: Date.now(), 
-                    name, 
-                    type, 
-                    price, 
-                    scent: scent || '', 
-                    image,
-                    qty: 1 
-                });
+                cart.push({ id: Date.now(), pid, name, type, price, scent: scent || '', image, qty: 1 });
             }
             
             localStorage.setItem('herbanCart', JSON.stringify(cart));
@@ -1231,29 +979,8 @@
             }, 2800);
         }
 
-        function quickAddToCart(scent, productType) {
-            const name = productType === 'butter' ? 'Luxury Body Butter Glaze' : 'Full Body Fragrance Oil';
-            const price = productType === 'butter' ? 38 : 32;
-            
-            addToCart(name, productType, price, scent);
-        }
-
-        function addAtlantaToCart(scent) {
-            if (!atlantaProducts[scent]) return;
-            addToCart('Luxury Body Butter Glaze', 'butter', 38, scent);
-        }
-
-        function addRawToCart(name, price, image) {
-            addToCart(name, 'raw', price, '', image);
-        }
-
-        function addMenToCart(name, price) {
-            const img = name.includes('Cleanser') ? 'assets/men_face_cleanser.jfif' : 'assets/men_body_glaze.jfif';
-            addToCart(name, 'men', price, '', img);
-        }
-
         // 3 Popup variations for rotation
-        const popupVariants = [
+        let popupVariants = [
             {
                 id: "atlanta",
                 badge: "LIMITED EDITION DROP",
@@ -1269,7 +996,7 @@
             {
                 id: "masterclass",
                 badge: "FREE RITUAL GUIDE",
-                title: "Melanin Skincare Routine",
+                title: "Your Glow Skincare Routine",
                 description: "Get our proprietary 5-step ritual for intense hydration & ashiness protection. Sent to your inbox.",
                 buttonText: "DOWNLOAD FREE GLOW GUIDE",
                 ctaText: "EXPLORE THE RITUAL FORMULAS",
@@ -1295,6 +1022,9 @@
         // Launch modal
         function showLaunchModal() {
             const modal = document.getElementById('launch-modal');
+            const saved = HERBAN.config && HERBAN.config.popups;
+            if (saved) popupVariants = popupVariants.map(v => ({ ...v, ...(saved.find(x => x.id === v.id) || {}) })).filter(v => v.enabled !== false);
+            if (!popupVariants.length) return;
             
             // Rotate popup on fresh load
             let popupIdx = parseInt(localStorage.getItem('herbanPopupIndex') || '0', 10);
@@ -1424,7 +1154,9 @@
             } else {
                 let total = 0;
                 cart.forEach((it) => {
-                    it.image = resolveCartImage(it.type, it.scent, it.name);
+                    const live = HERBAN.findProduct(it);
+                    if (live) { it.price = live.price; it.pid = live.id; }
+                    it.image = getCartImage(it);
                 });
                 localStorage.setItem('herbanCart', JSON.stringify(cart));
 
@@ -1448,7 +1180,7 @@
                                     <button onclick="changeQty(${index}, 1)" class="px-2 py-px text-lg leading-none">+</button>
                                 </div>
                                 
-                                <div class="font-semibold">$${(item.price * item.qty).toFixed(0)}</div>
+                                <div class="font-semibold">${HERBAN.money(item.price * item.qty)}</div>
                             </div>
                         </div>
                         <button onclick="removeFromCart(${index})" class="text-gray-300 hover:text-red-500 text-xl leading-none self-start">×</button>
@@ -1456,7 +1188,7 @@
                     itemsContainer.appendChild(el);
                 });
                 
-                totalEl.textContent = '$' + total;
+                totalEl.textContent = HERBAN.money(total);
             }
             
             drawer.classList.remove('hidden');
@@ -1467,7 +1199,7 @@
             cart[index].qty += delta;
             if (cart[index].qty < 1) cart[index].qty = 1;
             const it = cart[index];
-            it.image = resolveCartImage(it.type, it.scent, it.name);
+            it.image = getCartImage(it);
             localStorage.setItem('herbanCart', JSON.stringify(cart));
             showCart();
             updateCartCount();
@@ -1551,12 +1283,15 @@
             const modal = document.createElement('div');
             modal.className = `fixed inset-0 bg-black/70 flex items-center justify-center z-[200] p-4`;
             
-            let butterScent = (answers[0] === "1") ? "Rose Petal" : "Mango Dream";
-            let oilScent = (answers[1] === "1") ? "Amber Spice" : "Citrus Zest";
-            const butterImg = butterImages[butterScent] || "assets/mango_dream_butter.jpg";
-            const oilImg = oilImages[oilScent] || "assets/citrus_zest_oil.jpg";
-            const rec = `Luxury Body Butter Glaze — ${butterScent}`;
-            const rec2 = `Full Body Fragrance Oil — ${oilScent}`;
+            const glaze = HERBAN.products('glaze')[0], oil = HERBAN.products('oil')[0];
+            if (!glaze || !oil) { location.href = 'shop.html'; return; }
+            const pick = (p, n) => p.scents && p.scents.length ? p.scents[n % p.scents.length] : '';
+            const seed = answers.reduce((n, a) => n * 4 + Number(a), 0);
+            const butterScent = pick(glaze, seed), oilScent = pick(oil, seed);
+            const butterImg = HERBAN.productImage(glaze, butterScent);
+            const oilImg = HERBAN.productImage(oil, oilScent);
+            const rec = HERBAN.esc([glaze.name, butterScent].filter(Boolean).join(' — '));
+            const rec2 = HERBAN.esc([oil.name, oilScent].filter(Boolean).join(' — '));
             
             modal.innerHTML = `
                 <div class="bg-white rounded-3xl max-w-lg w-full p-8 text-center">
@@ -1568,14 +1303,14 @@
                     
                     <div class="my-6 space-y-3 text-left max-w-xs mx-auto">
                         <div class="bg-[#F9F7F4] rounded-2xl p-4 flex gap-3">
-                            <img src="${butterImg}" class="w-16 h-16 object-cover rounded-xl flex-shrink-0" alt="Recommended Butter">
+                            <img src="${butterImg}" class="w-16 h-16 object-cover rounded-xl flex-shrink-0" alt="${HERBAN.esc(butterScent || glaze.name)}">
                             <div>
                                 <div class="font-semibold">1. ${rec}</div>
                                 <div class="text-xs mt-1 text-gray-500">The rich, creamy hero for deep nourishment</div>
                             </div>
                         </div>
                         <div class="bg-[#F9F7F4] rounded-2xl p-4 flex gap-3">
-                            <img src="${oilImg}" class="w-16 h-16 object-cover rounded-xl flex-shrink-0" alt="Recommended Oil">
+                            <img src="${oilImg}" class="w-16 h-16 object-cover rounded-xl flex-shrink-0" alt="${HERBAN.esc(oilScent || oil.name)}">
                             <div>
                                 <div class="font-semibold">2. ${rec2}</div>
                                 <div class="text-xs mt-1 text-gray-500">Lightweight layer for all-day scent + glow</div>
@@ -1583,28 +1318,21 @@
                         </div>
                     </div>
                     
-                    <button onclick="addRecommendedToCart('${butterScent}', '${oilScent}', this)" 
+                    <button data-add-both 
                             class="w-full bg-[#111111] hover:bg-black transition text-white font-semibold py-3.5 rounded-2xl">
-                        ADD BOTH TO CART — $70
+                        ADD BOTH TO CART — ${HERBAN.money(glaze.price + oil.price)}
                     </button>
                     
                     <div onclick="this.closest('.fixed').remove()" class="text-xs text-gray-400 mt-5 cursor-pointer">Maybe later</div>
                 </div>
             `;
             document.body.appendChild(modal);
-        }
-        
-        function addRecommendedToCart(butterScent, oilScent, btn) {
-            addToCart('Luxury Body Butter Glaze', 'butter', 38, butterScent);
-            setTimeout(() => {
-                addToCart('Full Body Fragrance Oil', 'oil', 32, oilScent);
-            }, 250);
-            
-            btn.textContent = "ADDED! ✓";
-            setTimeout(() => {
-                btn.closest('.fixed').remove();
-                showCart();
-            }, 1100);
+            modal.querySelector('[data-add-both]').onclick = e => {
+                addToCart(glaze.name, glaze.type, glaze.price, butterScent, butterImg, glaze.id);
+                addToCart(oil.name, oil.type, oil.price, oilScent, oilImg, oil.id);
+                e.target.textContent = 'ADDED! ✓';
+                setTimeout(() => { modal.remove(); showCart(); }, 900);
+            };
         }
 
         // Keyboard support + init
@@ -1660,9 +1388,6 @@
         // Boot
         window.onload = initializeEverything;
         
-        // Expose a couple helpers for dev
-        window.herbanAddDemo = () => addToCart('Luxury Body Butter Glaze', 'butter', 38, 'Mango Dream');
-
         // Mobile Menu Toggle
         function toggleMobileMenu() {
             const menu = document.getElementById('mobile-menu');

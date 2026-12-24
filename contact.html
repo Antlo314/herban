@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Contact • Herban Alchemy</title>
+    <script src="assets/herban-core.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -76,13 +77,13 @@
     <!-- Top Bar -->
     <div class="bg-[#111111] text-white text-xs py-2 px-4">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-x-4">
+            <div class="flex items-center gap-x-4" data-e="contact.free-shipping-on-orders-over-65">
                 <span class="hidden md:inline">FREE shipping on orders over $65</span>
             </div>
             <div class="flex items-center gap-x-4 text-[10px]">
-                <a href="#" class="hover:underline">TRACK ORDER</a>
+                <a href="#" class="hover:underline" data-e="contact.track-order">TRACK ORDER</a>
                 <span>|</span>
-                <a href="contact.html#chat" class="hover:underline">LIVE CHAT</a>
+                <a href="contact.html#chat" class="hover:underline" data-e="contact.live-chat">LIVE CHAT</a>
             </div>
         </div>
     </div>
@@ -94,7 +95,7 @@
                 <!-- Logo -->
                 <div class="flex items-center">
                     <a href="index.html" class="flex items-center gap-x-3">
-                        <img src="assets/herban.jpg" alt="Herban Alchemy Logo" class="h-9 w-9 object-contain rounded-full border border-gray-200" onerror="this.style.display='none'">
+                        <img src="assets/herban-logo.jpg" alt="Herban Alchemy Logo" class="h-9 w-9 object-contain rounded-full border border-gray-200" onerror="this.style.display='none'">
                         <div>
                             <div class="herban-logo text-2xl tracking-tighter font-black">HERBAN</div>
                             <div class="text-[9px] text-[#C5A26F] -mt-1.5 font-medium tracking-[2px]">ALCHEMY</div>
@@ -170,16 +171,16 @@
     <!-- Page Header -->
     <div class="bg-[#F9F7F4] py-16">
         <div class="max-w-4xl mx-auto px-6 text-center">
-            <div class="uppercase text-xs tracking-[3px] text-[#C5A26F] font-semibold mb-2">WE'D LOVE TO HEAR FROM YOU</div>
-            <h1 class="text-6xl font-black tracking-[-2.5px]">Contact Us</h1>
-            <p class="mt-4 text-xl text-gray-600 max-w-md mx-auto">Questions about our rituals? Ready to glow together? Reach out anytime.</p>
+            <div class="uppercase text-xs tracking-[3px] text-[#C5A26F] font-semibold mb-2" data-e="contact.we-d-love-to-hear-from-you">WE'D LOVE TO HEAR FROM YOU</div>
+            <h1 class="text-6xl font-black tracking-[-2.5px]" data-e="contact.contact-us">Contact Us</h1>
+            <p class="mt-4 text-xl text-gray-600 max-w-md mx-auto" data-e="contact.questions-about-our-rituals-ready-to-glow-togeth">Questions about our rituals? Ready to glow together? Reach out anytime.</p>
         </div>
     </div>
 
     <div class="max-w-6xl mx-auto px-6 py-16 grid md:grid-cols-2 gap-16">
         <!-- Contact Form -->
         <div>
-            <h2 class="text-3xl font-semibold tracking-tight mb-8">Send us a message</h2>
+            <h2 class="text-3xl font-semibold tracking-tight mb-8" data-e="contact.send-us-a-message">Send us a message</h2>
             
             <form class="space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -215,34 +216,29 @@
                 </div>
 
                 <button type="submit" 
-                        class="w-full bg-[#111111] hover:bg-black transition text-white font-semibold py-4 rounded-2xl text-sm tracking-wider">
+                        class="w-full bg-[#111111] hover:bg-black transition text-white font-semibold py-4 rounded-2xl text-sm tracking-wider" data-e="contact.send-message">
                     SEND MESSAGE
                 </button>
                 
-                <p class="text-xs text-gray-500 text-center">We typically respond within 24-48 hours.</p>
+                <p class="text-xs text-gray-500 text-center" data-e="contact.we-typically-respond-within-24-48-hours">We typically respond within 24-48 hours.</p>
             </form>
         </div>
 
         <!-- Contact Info + Live Chat -->
         <div class="space-y-10">
             <div>
-                <h3 class="font-semibold text-lg mb-4">Studio &amp; Headquarters</h3>
+                <h3 class="font-semibold text-lg mb-4" data-e="contact.get-in-touch">Get in Touch</h3>
                 <div class="text-gray-600 space-y-1 text-sm">
-                    <p>Herban Alchemy</p>
-                    <p>123 Glow Lane, Suite 400</p>
-                    <p>Atlanta, GA 30309</p>
-                    <p class="pt-2">hello@herbanalchemy.com</p>
-                    <p>(404) 555-0192</p>
+                    <p data-e="contact.herban-alchemy">Herban Alchemy</p>
+                    <p data-contact="address" style="display:none"></p>
+                    <p class="pt-2"><a href="mailto:glow@herbanalchemy.com" data-contact="email" class="hover:text-[#C5A26F]">glow@herbanalchemy.com</a></p>
+                    <p data-contact-block style="display:none"><a data-contact="phone" class="hover:text-[#C5A26F]"></a></p>
                 </div>
             </div>
 
-            <div>
-                <h3 class="font-semibold text-lg mb-4">Business Hours</h3>
-                <div class="text-sm text-gray-600 space-y-1">
-                    <p>Monday – Friday: 9am – 6pm EST</p>
-                    <p>Saturday: 10am – 4pm EST</p>
-                    <p>Sunday: Closed</p>
-                </div>
+            <div data-contact-block>
+                <h3 class="font-semibold text-lg mb-4" data-e="contact.business-hours">Business Hours</h3>
+                <div class="text-sm text-gray-600 leading-relaxed" data-contact="hours">Monday – Friday: 9am – 6pm EST<br>Saturday: 10am – 4pm EST<br>Sunday: Closed</div>
             </div>
 
             <!-- Live Chat Placeholder -->
@@ -250,26 +246,26 @@
                 <div class="flex items-center gap-3 mb-4">
                     <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></div>
                     <div>
-                        <div class="font-semibold">Live Chat</div>
-                        <div class="text-xs text-emerald-600">Usually responds in &lt; 2 minutes</div>
+                        <div class="font-semibold" data-e="contact.live-chat">Live Chat</div>
+                        <div class="text-xs text-emerald-600" data-e="contact.usually-responds-in-2-minutes">Usually responds in &lt; 2 minutes</div>
                     </div>
                 </div>
                 
-                <p class="text-sm text-gray-600 mb-6">Have a quick question? Chat with our glow guides instantly.</p>
+                <p class="text-sm text-gray-600 mb-6" data-e="contact.have-a-quick-question-chat-with-our-glow-guides-">Have a quick question? Chat with our glow guides instantly.</p>
                 
                 <button onclick="openChatModal()" 
-                        class="w-full border border-[#111111] hover:bg-[#111111] hover:text-white transition font-semibold py-3.5 rounded-2xl text-sm tracking-wider flex items-center justify-center gap-2">
+                        class="w-full border border-[#111111] hover:bg-[#111111] hover:text-white transition font-semibold py-3.5 rounded-2xl text-sm tracking-wider flex items-center justify-center gap-2" data-e="contact.start-live-chat">
                     <i class="fa-solid fa-comments"></i>
                     <span>START LIVE CHAT</span>
                 </button>
                 
                 <div class="mt-4 text-[10px] text-center text-gray-400">
-                    Powered by Gemini API <span class="text-[#C5A26F]">(Coming soon)</span>
+                    Powered by Gemini API <span class="text-[#C5A26F]" data-e="contact.coming-soon">(Coming soon)</span>
                 </div>
             </div>
 
             <div>
-                <h3 class="font-semibold text-lg mb-3">Follow the glow</h3>
+                <h3 class="font-semibold text-lg mb-3" data-e="contact.follow-the-glow">Follow the glow</h3>
                 <div class="flex gap-4 text-2xl">
                     <a href="https://www.instagram.com/herban_alchemynaturalskincare" target="_blank" class="hover:text-[#C5A26F]"><i class="fa-brands fa-instagram"></i></a>
                     <!-- Add more socials as needed -->
@@ -282,35 +278,35 @@
     <footer class="border-t bg-white py-10 md:py-20" style="padding-bottom: max(2.5rem, env(safe-area-inset-bottom, 2.5rem))">
         <div class="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-8 md:gap-x-10 gap-y-10 md:gap-y-16 text-sm">
             <div>
-                <div class="font-black tracking-tighter text-xl mb-5">HERBAN ALCHEMY</div>
-                <div class="text-xs text-gray-500">Luxury body care for melanated skin.</div>
+                <div class="font-black tracking-tighter text-xl mb-5" data-e="all.herban-alchemy">HERBAN ALCHEMY</div>
+                <div class="text-xs text-gray-500" data-e="all.luxury-body-care-for-every-skin-tone">Luxury body care for every skin tone.</div>
             </div>
             <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="shop.html" class="hover:text-[#C5A26F]">Shop</a>
-                    <a href="shop.html#men" class="hover:text-[#C5A26F] text-[#C5A26F] font-semibold">For Him</a></div>
-                <div><a href="ingredients.html" class="hover:text-[#C5A26F]">Ingredients</a></div>
-                <div><a href="about.html" class="hover:text-[#C5A26F]">Our Story</a></div>
-                <div><a href="journal.html" class="hover:text-[#C5A26F]">Journal</a></div>
+                <div><a href="shop.html" class="hover:text-[#C5A26F]" data-e="all.shop">Shop</a>
+                    <a href="shop.html#men" class="hover:text-[#C5A26F] text-[#C5A26F] font-semibold" data-e="all.for-him">For Him</a></div>
+                <div><a href="ingredients.html" class="hover:text-[#C5A26F]" data-e="all.ingredients">Ingredients</a></div>
+                <div><a href="about.html" class="hover:text-[#C5A26F]" data-e="all.our-story">Our Story</a></div>
+                <div><a href="journal.html" class="hover:text-[#C5A26F]" data-e="all.journal">Journal</a></div>
             </div>
             <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]">Find Your Scent</a></div>
-                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]">Shipping &amp; Returns</a></div>
-                <div><a href="contact.html" class="hover:text-[#C5A26F]">Contact</a></div>
-                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]">Chat with us</a></div>
+                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]" data-e="all.find-your-scent">Find Your Scent</a></div>
+                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]" data-e="all.shipping-returns">Shipping &amp; Returns</a></div>
+                <div><a href="contact.html" class="hover:text-[#C5A26F]" data-e="all.contact">Contact</a></div>
+                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]" data-e="all.chat-with-us">Chat with us</a></div>
             </div>
             <div>
-                <div class="font-medium mb-2">Stay in the glow.</div>
+                <div class="font-medium mb-2" data-e="all.stay-in-the-glow">Stay in the glow.</div>
                 <div class="flex flex-col sm:flex-row mb-4 gap-2">
                     <input type="email" placeholder="Your email" class="flex-1 border border-gray-300 px-3 py-2 text-sm rounded-lg sm:rounded-l-lg sm:rounded-r-none focus:outline-none">
-                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap">JOIN</button>
+                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap" data-e="all.join">JOIN</button>
                 </div>
                 <div class="flex items-center gap-x-3 text-lg">
                     <a href="https://www.instagram.com/herban_alchemynaturalskincare" target="_blank" class="hover:text-[#C5A26F]"><i class="fa-brands fa-instagram"></i></a>
                 </div>
-                <div class="text-[10px] text-gray-400 mt-5">© Herban Alchemy 2026. All rights reserved.</div>
+                <div class="text-[10px] text-gray-400 mt-5" data-e="all.herban-alchemy-2026-all-rights-reserved">© Herban Alchemy 2026. All rights reserved.</div>
                 <div class="text-[10px] text-gray-400 mt-1.5 flex items-center gap-x-1 font-medium tracking-wide">
                     Powered by 
-                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5">
+                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5" data-e="all.lumen-labs-atl">
                         Lumen Labs ATL 🧴
                     </a>
                 </div>
@@ -323,7 +319,7 @@
         <div onclick="event.stopImmediatePropagation()" class="bg-white w-full md:w-[420px] md:rounded-3xl rounded-t-3xl p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-4">
                 <div>
-                    <div class="font-semibold">Herban Alchemy Glow Guide</div>
+                    <div class="font-semibold" data-e="contact.herban-alchemy-glow-guide">Herban Alchemy Glow Guide</div>
                     <div class="text-xs flex items-center gap-1.5 text-emerald-600">
                         <div class="w-2 h-2 bg-emerald-500 rounded-full"></div>
                         <span>Online • Powered by Gemini</span>
@@ -334,10 +330,10 @@
 
             <div class="h-64 overflow-auto bg-[#F9F7F4] rounded-2xl p-4 text-sm space-y-4 mb-4" id="chat-messages">
                 <div class="flex gap-3">
-                    <div class="w-8 h-8 bg-[#C5A26F] rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs">GA</div>
+                    <div class="w-8 h-8 bg-[#C5A26F] rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs" data-e="contact.ga">GA</div>
                     <div>
-                        <div class="text-xs text-gray-500 mb-0.5">Glow Guide • just now</div>
-                        <div class="bg-white p-3 rounded-2xl text-sm">Hi there! How can I help you glow today? Ask me anything about our rituals, ingredients, or your skin journey.</div>
+                        <div class="text-xs text-gray-500 mb-0.5" data-e="contact.glow-guide-just-now">Glow Guide • just now</div>
+                        <div class="bg-white p-3 rounded-2xl text-sm" data-e="contact.hi-there-how-can-i-help-you-glow-today-ask-me-an">Hi there! How can I help you glow today? Ask me anything about our rituals, ingredients, or your skin journey.</div>
                     </div>
                 </div>
             </div>
@@ -346,10 +342,10 @@
                 <input id="chat-input" type="text" placeholder="Type your message..." 
                        class="flex-1 border border-gray-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-[#C5A26F]">
                 <button onclick="sendChatMessage()" 
-                        class="bg-[#111111] text-white px-5 rounded-2xl text-sm font-medium">Send</button>
+                        class="bg-[#111111] text-white px-5 rounded-2xl text-sm font-medium" data-e="contact.send">Send</button>
             </div>
             
-            <p class="text-[10px] text-center text-gray-400 mt-3">This is a demo. Real Gemini API integration coming soon.</p>
+            <p class="text-[10px] text-center text-gray-400 mt-3" data-e="contact.this-is-a-demo-real-gemini-api-integration-comin">This is a demo. Real Gemini API integration coming soon.</p>
         </div>
     </div>
 
@@ -488,14 +484,14 @@
                                     <span class="px-2.5 text-sm font-medium">${item.qty}</span>
                                     <button onclick="changeQty(${index}, 1)" class="px-2 py-px text-lg leading-none">+</button>
                                 </div>
-                                <div class="font-semibold">$${(item.price * item.qty).toFixed(0)}</div>
+                                <div class="font-semibold">${HERBAN.money(item.price * item.qty)}</div>
                             </div>
                         </div>
                         <button onclick="removeFromCart(${index})" class="text-gray-300 hover:text-red-500 text-xl leading-none self-start">×</button>
                     `;
                     itemsContainer.appendChild(el);
                 });
-                totalEl.textContent = '$' + total;
+                totalEl.textContent = HERBAN.money(total);
             }
             
             drawer.classList.remove('hidden');

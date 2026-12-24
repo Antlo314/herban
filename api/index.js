@@ -43,6 +43,9 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 // Serve static frontend files
 app.use(express.static(path.join(process.cwd(), './')));
 
+const siteConfig = require('../lib/site-config');
+const { isStockImage } = require('../assets/herban-core.js');
+
 const CONFIG_PATH = path.join(__dirname, '..', 'data', 'config.json');
 const SECRETS_PATH = path.join(__dirname, '..', 'data', 'secrets.json');
 const LEADS_PATH = path.join(__dirname, '..', 'data', 'leads.json');
@@ -65,7 +68,7 @@ const TMP_PENDING_ORDERS_PATH = path.join(os.tmpdir(), 'herban_pending_orders.js
 // four JSON stores read/write through Blob instead. Local dev keeps the
 // original filesystem behavior.
 // ==========================================
-const { put: blobPut, del: blobDel, list: blobList } = require('@vercel/blob');
+const { put: blobPut, del: blobDel, list: blobList, get: blobGet } = require('@vercel/blob');
 
 // Vercel injects BLOB_READ_WRITE_TOKEN by default, but a custom Blob store name/prefix
 // yields <PREFIX>_READ_WRITE_TOKEN instead. Accept either so an already-connected store
@@ -115,26 +118,45 @@ function decryptPayload(text) {
 
 // Each write creates a new random-suffixed blob (avoids CDN cache staleness
 // on overwrites); reads pick the newest and writes clean up older versions.
-async function blobReadStore(name) {
-    const { blobs } = await blobList({ prefix: `herban/${name}`, token: BLOB_TOKEN });
-    if (!blobs || blobs.length === 0) return null;
-    const latest = blobs.reduce((a, b) => new Date(a.uploadedAt) > new Date(b.uploadedAt) ? a : b);
+async function listStoreVersions(name) {
+    const { blobs } = await blobList({ prefix: `herban/${name}`, token: BLOB_TOKEN, limit: 1000 });
+    return (blobs || []).sort((x, y) => new Date(y.uploadedAt) - new Date(x.uploadedAt));
+}
+
+async function fetchBlobText(blob) {
     // Private-store blobs aren't publicly fetchable — read them with auth. Try the
     // pre-signed downloadUrl first, then the URL with the read-write token as a bearer.
+    const auth = { Authorization: `Bearer ${BLOB_TOKEN}` };
     const attempts = [];
-    if (latest.downloadUrl) attempts.push([latest.downloadUrl, {}]);
-    if (latest.url) attempts.push([latest.url, { Authorization: `Bearer ${BLOB_TOKEN}` }]);
-    if (latest.downloadUrl) attempts.push([latest.downloadUrl, { Authorization: `Bearer ${BLOB_TOKEN}` }]);
+    if (blob.downloadUrl) attempts.push([blob.downloadUrl, {}]);
+    if (blob.url) attempts.push([blob.url, auth]);
+    if (blob.downloadUrl) attempts.push([blob.downloadUrl, auth]);
     let res = null;
     for (const [u, headers] of attempts) {
         res = await fetch(u, { cache: 'no-store', headers });
-        if (res && res.ok) break;
+        if (res && res.ok) return res.text();
     }
-    if (!res || !res.ok) throw new Error(`Blob fetch failed: ${res ? res.status : 'no response'}`);
-    const text = await res.text();
-    if (name === 'secrets') return decryptPayload(text);
-    return JSON.parse(text);
+    throw new Error(`Blob fetch failed: ${res ? res.status : 'no response'}`);
 }
+
+async function blobReadStore(name) {
+    // A save can replace the file between listing and fetching it, so re-list on failure.
+    let lastErr;
+    for (let i = 0; i < 3; i++) {
+        try {
+            const [latest] = await listStoreVersions(name);
+            if (!latest) return null;
+            const text = await fetchBlobText(latest);
+            return name === 'secrets' ? decryptPayload(text) : JSON.parse(text);
+        } catch (err) {
+            lastErr = err;
+            await new Promise(r => setTimeout(r, 150 * (i + 1)));
+        }
+    }
+    throw lastErr;
+}
+
+const KEEP_VERSIONS = 30;
 
 async function blobWriteStore(name, data) {
     let body = JSON.stringify(data, null, 2);
@@ -145,10 +167,12 @@ async function blobWriteStore(name, data) {
         contentType: 'application/json',
         token: BLOB_TOKEN
     });
-    // Best-effort cleanup of superseded versions
+    // Best-effort cleanup of superseded versions. The site config keeps its last
+    // KEEP_VERSIONS saves so the owner can undo from the admin.
     try {
-        const { blobs } = await blobList({ prefix: `herban/${name}`, token: BLOB_TOKEN });
-        const stale = blobs.filter(b => b.url !== written.url);
+        const versions = await listStoreVersions(name);
+        const older = versions.filter(b => b.url !== written.url);
+        const stale = name === 'config' ? older.slice(KEEP_VERSIONS) : older;
         if (stale.length > 0) await blobDel(stale.map(b => b.url), { token: BLOB_TOKEN });
     } catch (err) {
         console.error(`Blob cleanup error for ${name}:`, err);
@@ -165,7 +189,10 @@ async function readJSON(filePath, defaultData = {}) {
             if (data !== null) return data;
             // No blob yet — fall through to the bundled repo file as seed data
         } catch (err) {
+            // Never fall back to the bundled defaults here: the next save would then
+            // overwrite the real store with them.
             console.error(`Blob read error for ${storeName}:`, err);
+            throw Object.assign(new Error('Storage is temporarily unavailable. Please try again in a moment.'), { status: 503 });
         }
     }
 
@@ -209,8 +236,9 @@ async function writeJSON(filePath, data) {
             await blobWriteStore(storeName, data);
             return true;
         } catch (err) {
+            // Report it. Falling back to /tmp looked like a save but vanished minutes later.
             console.error(`Blob write error for ${storeName}:`, err);
-            // fall through to filesystem attempts
+            return false;
         }
     }
 
@@ -446,7 +474,7 @@ async function getStripeSecretKey() {
 
 // Helper to merge config with environment variables dynamically
 async function getMergedConfig() {
-    const config = await readJSON(CONFIG_PATH);
+    const config = siteConfig.upgrade(await readJSON(CONFIG_PATH));
     
     if (!config.stripe) {
         config.stripe = {
@@ -539,12 +567,18 @@ async function getMergedConfig() {
 // accepted — see checkAuth and /api/login). There is intentionally NO hardcoded
 // password default (public repo). Username defaults to 'admin' (not a secret).
 async function getAdminPassword() {
-    const secrets = await readJSON(SECRETS_PATH, {});
+    const secrets = await readJSON(SECRETS_PATH, {}).catch(err => {
+        if (process.env.ADMIN_PASSWORD) return {};
+        throw err;
+    });
     return secrets.adminPassword || process.env.ADMIN_PASSWORD || '';
 }
 
 async function getAdminUsername() {
-    const secrets = await readJSON(SECRETS_PATH, {});
+    const secrets = await readJSON(SECRETS_PATH, {}).catch(err => {
+        if (process.env.ADMIN_PASSWORD) return {};
+        throw err;
+    });
     return secrets.adminUsername || process.env.ADMIN_USERNAME || 'admin';
 }
 
@@ -566,20 +600,75 @@ async function checkAuth(req, res, next) {
 // PUBLIC CONFIG
 app.get('/api/config', async (req, res) => {
     const config = await getMergedConfig();
-    res.json(config);
+    delete config.trash; // admin only
+    res.set('Cache-Control', 'no-store').json(config);
 });
+
+// ADMIN: the saved config, including recently deleted products
+app.get('/api/admin/config', checkAuth, async (req, res) => {
+    res.set('Cache-Control', 'no-store').json(await getMergedConfig());
+});
+
+async function saveConfigVersion(updated, res) {
+    const current = siteConfig.upgrade(await readJSON(CONFIG_PATH));
+    if ((Number(updated.rev) || 0) !== (current.rev || 0)) {
+        return res.status(409).json({ error: 'The site was changed somewhere else since you opened this page. Reload to get the latest, then make your change again.' });
+    }
+    let next;
+    try {
+        next = siteConfig.clean(updated);
+    } catch (err) {
+        return res.status(400).json({ error: err.message });
+    }
+    next.rev = (current.rev || 0) + 1;
+    next.savedAt = new Date().toISOString();
+    next.savedNote = String(updated.savedNote || 'Changes').replace(/[<>]/g, '').slice(0, 140);
+    if (!Array.isArray(updated.trash)) next.trash = current.trash || [];
+    if (!(await writeJSON(CONFIG_PATH, next))) {
+        return res.status(500).json({ error: 'Your changes did not save because storage did not respond. Please try again.' });
+    }
+    if (!useBlob) saveLocalHistory(next);
+    res.json({ success: true, rev: next.rev, savedAt: next.savedAt });
+}
 
 app.post('/api/config', checkAuth, async (req, res) => {
     const updated = req.body;
-    if (!updated || typeof updated !== 'object') {
+    if (!updated || typeof updated !== 'object' || Array.isArray(updated)) {
         return res.status(400).json({ error: 'Invalid config structure' });
     }
-    const success = await writeJSON(CONFIG_PATH, updated);
-    if (success) {
-        res.json({ success: true, message: 'Configuration saved successfully' });
-    } else {
-        res.status(500).json({ error: 'Failed to write config file' });
+    await saveConfigVersion(updated, res);
+});
+
+// HISTORY — earlier saves of the site, newest first
+const HISTORY_DIR = path.join(process.cwd(), 'data', 'config-history');
+function saveLocalHistory(config) {
+    try {
+        fs.mkdirSync(HISTORY_DIR, { recursive: true });
+        fs.writeFileSync(path.join(HISTORY_DIR, `${Date.now()}.json`), JSON.stringify(config));
+    } catch (err) { console.error('Local history error:', err); }
+}
+async function readHistory() {
+    if (useBlob) {
+        const versions = (await listStoreVersions('config')).slice(0, 20);
+        return Promise.all(versions.map(async b => {
+            try { return { id: b.pathname, at: b.uploadedAt, config: JSON.parse(await fetchBlobText(b)) }; } catch (e) { return null; }
+        })).then(list => list.filter(Boolean));
     }
+    if (!fs.existsSync(HISTORY_DIR)) return [];
+    return fs.readdirSync(HISTORY_DIR).sort().reverse().slice(0, 20).map(f => ({
+        id: f, at: new Date(parseInt(f, 10)).toISOString(), config: JSON.parse(fs.readFileSync(path.join(HISTORY_DIR, f), 'utf8'))
+    }));
+}
+app.get('/api/admin/history', checkAuth, async (req, res) => {
+    const list = await readHistory();
+    res.set('Cache-Control', 'no-store').json({ versions: list.map(v => ({ id: v.id, at: v.at, note: v.config.savedNote || 'Earlier save', products: (v.config.products || []).length })) });
+});
+app.post('/api/admin/restore', checkAuth, async (req, res) => {
+    const version = (await readHistory()).find(v => v.id === req.body.id);
+    if (!version) return res.status(404).json({ error: 'That version is no longer available.' });
+    const current = siteConfig.upgrade(await readJSON(CONFIG_PATH));
+    const restored = siteConfig.upgrade(version.config);
+    await saveConfigVersion({ ...restored, rev: current.rev || 0, savedNote: `Went back to ${new Date(version.at).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' })} ET` }, res);
 });
 
 // SECRETS
@@ -817,7 +906,20 @@ app.post('/api/customer/update', checkCustomerAuth, async (req, res) => {
     if (email) {
         const cleanEmail = email.trim().toLowerCase();
         if (cleanEmail !== customer.email) {
-            // Check if email already exists
+            const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const message = text(req.body.message, 5000);
+    if (message) {
+        leadsData.messages = leadsData.messages || [];
+        leadsData.messages.push({
+            id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), email: text(email, 200), name: text(req.body.name, 160),
+            subject: text(req.body.subject, 160), message, timestamp: new Date().toISOString()
+        });
+        leadsData.messages = leadsData.messages.slice(-1000);
+        if (!(await writeJSON(LEADS_PATH, leadsData))) return res.status(500).json({ error: 'Failed to send message' });
+        return res.json({ success: true });
+    }
+
+    // Check if email already exists
             const exists = req.customersData.customers.some(c => c.email === cleanEmail);
             if (exists) {
                 return res.status(400).json({ error: 'An account with this email already exists' });
@@ -886,7 +988,7 @@ app.get('/api/leads', checkAuth, async (req, res) => {
 // POST LEAD (Public)
 app.post('/api/leads', async (req, res) => {
     const { email, variantId, variantTitle } = req.body;
-    if (!email || !email.includes('@')) {
+    if (typeof email !== 'string' || !email.includes('@') || email.length > 200) {
         return res.status(400).json({ error: 'A valid email is required' });
     }
 
@@ -917,7 +1019,7 @@ app.delete('/api/leads', checkAuth, async (req, res) => {
     const { id, clearAll } = req.query;
 
     if (clearAll === 'true') {
-        const success = await writeJSON(LEADS_PATH, { leads: [] });
+        const success = await writeJSON(LEADS_PATH, { ...(await readJSON(LEADS_PATH, { leads: [] })), leads: [] });
         if (success) {
             return res.json({ success: true, message: 'All leads cleared' });
         } else {
@@ -930,10 +1032,12 @@ app.delete('/api/leads', checkAuth, async (req, res) => {
     }
 
     const leadsData = await readJSON(LEADS_PATH, { leads: [] });
-    const originalLength = leadsData.leads.length;
+    const count = () => leadsData.leads.length + (leadsData.messages || []).length;
+    const originalLength = count();
     leadsData.leads = leadsData.leads.filter(l => l.id !== id);
+    if (leadsData.messages) leadsData.messages = leadsData.messages.filter(m => m.id !== id);
     
-    if (leadsData.leads.length === originalLength) {
+    if (count() === originalLength) {
         return res.status(404).json({ error: 'Lead not found' });
     }
 
@@ -1169,46 +1273,64 @@ app.post('/api/generate-image', checkAuth, async (req, res) => {
     }
 });
 
-// SECURE FILE UPLOAD ENDPOINT
-app.post('/api/upload', checkAuth, (req, res) => {
-    const { filename, base64Data } = req.body;
-    if (!filename || !base64Data) {
-        return res.status(400).json({ error: 'Filename and base64Data are required' });
-    }
+// PHOTO UPLOADS — kept in Blob storage (the deployed disk is read-only) and served
+// back through /api/media, since the store is private.
+const MEDIA_TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
+const MEDIA_DIR = path.join(process.cwd(), 'data', 'media');
 
+function sniffImage(buf) {
+    if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+    if (buf.slice(0, 8).toString('hex') === '89504e470d0a1a0a') return 'png';
+    if (buf.slice(0, 4).toString() === 'RIFF' && buf.slice(8, 12).toString() === 'WEBP') return 'webp';
+    if (buf.slice(0, 4).toString() === 'GIF8') return 'gif';
+    return null;
+}
+
+app.post('/api/upload', checkAuth, async (req, res) => {
+    const { filename, base64Data } = req.body || {};
+    const match = /^data:[^;,]*;base64,(.+)$/.exec(base64Data || '');
+    if (!match) return res.status(400).json({ error: 'No picture was received. Please pick it again.' });
+    const buffer = Buffer.from(match[1], 'base64');
+    const ext = sniffImage(buffer);
+    if (!ext) return res.status(400).json({ error: 'That file is not a photo this site can show. Use a JPG or PNG.' });
+
+    const base = path.basename(String(filename || 'photo')).replace(/\.[^.]*$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'photo';
+    const name = `${base}-${Date.now().toString(36)}${crypto.randomBytes(3).toString('hex')}.${ext}`;
     try {
-        // Sanitize filename to prevent directory traversal
-        const cleanName = path.basename(filename).replace(/[^a-zA-Z0-9.-]/g, '_');
-        const ext = path.extname(cleanName);
-        const nameWithoutExt = path.basename(cleanName, ext);
-        const finalFilename = `upload_${nameWithoutExt}_${Date.now()}${ext}`;
-        
-        const targetPath = path.join(process.cwd(), 'assets', finalFilename);
-        
-        // Extract base64 image data
-        const matches = base64Data.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
-        if (!matches || matches.length !== 3) {
-            return res.status(400).json({ error: 'Invalid base64 data format' });
+        if (useBlob) {
+            await blobPut(`herban-media/${name}`, buffer, { access: 'private', addRandomSuffix: false, contentType: MEDIA_TYPES[ext], token: BLOB_TOKEN });
+        } else if (process.env.VERCEL) {
+            return res.status(503).json({ error: 'Photo storage is not connected to this site.' });
+        } else {
+            fs.mkdirSync(MEDIA_DIR, { recursive: true });
+            fs.writeFileSync(path.join(MEDIA_DIR, name), buffer);
         }
-        
-        const buffer = Buffer.from(matches[2], 'base64');
-        
-        fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-        fs.writeFileSync(targetPath, buffer);
-        
-        res.json({
-            success: true,
-            url: `assets/${finalFilename}`
-        });
+        res.json({ success: true, url: `api/media/${name}` });
     } catch (err) {
         console.error('File Upload Error:', err);
-        res.status(500).json({ error: err.message || 'Failed to save uploaded file' });
+        res.status(500).json({ error: 'The photo did not upload. Please try again.' });
     }
+});
+
+app.get('/api/media/:name', async (req, res) => {
+    const m = /^[a-z0-9-]+\.(jpg|png|webp|gif)$/.exec(req.params.name);
+    if (!m) return res.status(404).end();
+    let body;
+    if (useBlob) {
+        const file = await blobGet(`herban-media/${m[0]}`, { access: 'private', token: BLOB_TOKEN });
+        if (!file || !file.stream) return res.status(404).end();
+        body = Buffer.from(await new Response(file.stream).arrayBuffer());
+    } else {
+        const f = path.join(MEDIA_DIR, m[0]);
+        if (!fs.existsSync(f)) return res.status(404).end();
+        body = fs.readFileSync(f);
+    }
+    res.set({ 'Content-Type': MEDIA_TYPES[m[1]], 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable', 'X-Content-Type-Options': 'nosniff' }).send(body);
 });
 
 // CREATE STRIPE CHECKOUT SESSION ENDPOINT (Public)
 app.post('/api/create-checkout-session', async (req, res) => {
-    const { items, email } = req.body;
+    let { items, email } = req.body;
     if (!items || !Array.isArray(items) || items.length === 0) {
         return res.status(400).json({ error: 'Cart items are required' });
     }
@@ -1255,6 +1377,18 @@ app.post('/api/create-checkout-session', async (req, res) => {
         const shippingFlatRate = parseFloat(config.stripe.shippingFlatRate || 5.99);
         const freeShippingThreshold = parseFloat(config.stripe.freeShippingThreshold || 65);
 
+        // Prices come from the saved products, never from the shopper's browser. This also
+        // means a price change in the admin reaches carts that were filled earlier.
+        const unavailable = [];
+        items = items.map(item => {
+            const product = siteConfig.findCartProduct(config.products || [], item);
+            if (!product || product.soldOut) { unavailable.push(item.scent ? `${item.name} (${item.scent})` : item.name); return null; }
+            return { ...item, name: product.name, price: product.price, qty: Math.max(1, Math.min(99, parseInt(item.qty, 10) || 1)) };
+        }).filter(Boolean);
+        if (unavailable.length) {
+            return res.status(400).json({ error: `No longer available: ${unavailable.join(', ')}. Please remove it from your cart to check out` });
+        }
+
         // Sum total amount for shipping calculations
         const totalAmount = items.reduce((sum, item) => {
             const price = parseFloat(item.price) || 0;
@@ -1285,7 +1419,7 @@ app.post('/api/create-checkout-session', async (req, res) => {
             };
 
             // Safely append absolute image URL if present and is a public URL
-            if (item.image) {
+            if (item.image && !/^data:/.test(item.image) && !(config.hideStockImages && isStockImage(item.image))) {
                 try {
                     const imgUrl = getAbsoluteUrl('/' + item.image.replace(/^\/+/, ''));
                     // Stripe requires publicly accessible image URLs and throws an error for localhost/loopbacks
@@ -1335,7 +1469,8 @@ app.post('/api/create-checkout-session', async (req, res) => {
 
         const session = await createCheckoutSession(stripeSecretKey, sessionPayload);
 
-        // Save the pending order
+        // Save the pending order. The shopper can still pay if this write fails.
+        try {
         const pendingOrdersData = await readJSON(PENDING_ORDERS_PATH, { pendingOrders: {} });
         pendingOrdersData.pendingOrders[session.id] = {
             items: items.map(item => ({
@@ -1352,6 +1487,7 @@ app.post('/api/create-checkout-session', async (req, res) => {
             createdAt: new Date().toISOString()
         };
         await writeJSON(PENDING_ORDERS_PATH, pendingOrdersData);
+        } catch (err) { console.error('Pending order was not recorded:', session.id, err); }
 
         res.json({
             success: true,
@@ -1618,6 +1754,15 @@ app.post('/api/stripe-webhook', async (req, res) => {
     }
 
     res.json({ received: true });
+});
+
+// Unknown API routes and errors answer in JSON, so the admin can show a real message
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+app.use((err, req, res, next) => {
+    console.error('[API error]', req.method, req.url, err);
+    if (res.headersSent) return next(err);
+    const tooBig = err.type === 'entity.too.large';
+    res.status(tooBig ? 413 : err.status || 500).json({ error: tooBig ? 'That file is too large.' : err.status === 503 ? err.message : 'Something went wrong. Please try again.' });
 });
 
 // Fallback for everything else (SPA redirect to index.html)
