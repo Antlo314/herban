@@ -105,6 +105,7 @@
 .kv div { display: grid; gap: 2px; } .kv dt { color: var(--mute); font-size: 15px; } .kv dd { font-weight: 700; overflow-wrap: anywhere; }
 .order { border: 2px solid var(--ink); margin-bottom: 16px; }
 .order-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding: 13px 16px; border-bottom: 2px solid var(--ink); font-weight: 700; }
+.order-t { padding: 12px 16px; border-bottom: 1px solid var(--hair); overflow-wrap: anywhere; }
 .order-i { display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; align-items: center; border-bottom: 1px solid var(--hair); padding-right: 16px; }
 .order-i:last-child { border: 0; }
 .order-i .pic { width: 74px; height: 88px; }

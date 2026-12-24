@@ -63,6 +63,13 @@ main{padding:20px 16px 130px;max-width:980px;margin:0 auto;outline:0}
 .note{background:#ffe08a;color:#000;padding:12px 14px;font-weight:650;font-size:16px;margin-bottom:18px}.card .note{margin:0}
 .editor-bar{display:grid;gap:10px;margin-bottom:12px}
 .frame{display:block;width:100%;height:calc(100dvh - 285px);min-height:430px;border:2px solid var(--ink);background:#fff}
+.ords{max-width:680px}.ord{display:grid;gap:12px}.ord h2{font-size:25px;overflow-wrap:anywhere}.ord p{overflow-wrap:anywhere}.ord a:not(.btn){color:inherit;font-weight:700}
+.ord-items{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ord-i{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:8px 0}.ord-i+.ord-i{border-top:1px solid var(--line)}
+.ord-i .pic{width:56px;height:66px}.ord-i b{display:block;line-height:1.2}.ord-i .n{font-size:20px;font-weight:800;padding:6px 10px;white-space:nowrap}.ord-i .n.many{background:var(--ink);color:#fff}
+.ord-to b{display:block;margin-bottom:2px}.ord .num{font-variant-numeric:tabular-nums}
+.pick{margin-bottom:14px;gap:0}.pick .btn+.btn{border-left:0}.pick [aria-pressed=true]{background:var(--ink);color:#fff}
+hr{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere}
 .table{width:100%;border-collapse:collapse;font-size:15px}.table td{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.table tr:first-child td{border:0}
 @media(min-width:620px){.two{grid-template-columns:1fr 1fr}.photos{grid-template-columns:repeat(3,1fr)}.shots{grid-template-columns:repeat(4,1fr)}.sheet{align-items:center}.sheet-card{max-height:88dvh}}

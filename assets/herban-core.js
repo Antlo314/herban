@@ -28,6 +28,9 @@
     try { H.config = JSON.parse(localStorage.getItem(CACHE)); } catch (e) { /* first visit */ }
 
     const esc = H.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    /** The carrier's own page for a package. Empty for a carrier we don't know. */
+    const TRACK = { USPS: 'https://tools.usps.com/go/TrackConfirmAction?tLabels=', UPS: 'https://www.ups.com/track?tracknum=', FedEx: 'https://www.fedex.com/fedextrack/?trknbr=', DHL: 'https://www.dhl.com/us-en/home/tracking.html?tracking-id=' };
+    H.trackUrl = (carrier, number) => (number && TRACK[carrier] ? TRACK[carrier] + encodeURIComponent(String(number).replace(/\s+/g, '')) : '');
     H.money = n => { n = Number(n) || 0; return '$' + (Number.isInteger(n) ? n : n.toFixed(2)); };
 
     /* ---------- products ---------- */
