@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /admin-advanced.html
+Disallow: /api/
+
+Sitemap: https://www.herbanalchemyskincare.com/sitemap.xml

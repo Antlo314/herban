@@ -1,45 +1,45 @@
 # Herban Alchemy
 
-Organic skincare e-commerce website for Herban Alchemy — a bougetto beauty brand focused on clean, luxurious body care for melanated skin.
+The online store for Herban Alchemy (say it like "urban"): whipped body butter and body oil from Atlanta.
+Live at https://www.herbanalchemyskincare.com. Pushing to `main` publishes it through Vercel.
 
-**Live Preview**: Open `index.html` in a browser (static site).
+## Run it on your computer
 
-## Features
-- Fenty-inspired layout: clean white + black base with vibrant, colorful, lively photography and content
-- Two hero products with many scent variations (like Crowned Skin focus):
-  - Luxury Body Butter Glaze
-  - Full Body Fragrance Oil
-- Working shopping cart (JavaScript + localStorage)
-- Interactive "Find Your Scent" quiz
-- Responsive, modern design using Tailwind CSS (CDN)
-- Product assets and logo from client
+```
+npm install
+ADMIN_USERNAME=you ADMIN_PASSWORD=something npm start
+```
 
-## Pages
-- `index.html` — Homepage with hero, product highlights, quiz teaser, cart
-- `shop.html` — Full shop with filters and scent selectors
-- `about.html` — Brand story
-- `ingredients.html` — Key ingredients education
+Then open http://localhost:3000. The admin is at `/admin.html`.
 
-## Tech
-- Pure static HTML + Tailwind via CDN + vanilla JS
-- No build step required — just open the HTML files
+## Where things are
 
-## Client Requirements Incorporated
-- From intake form + latest feedback
-- Fenty layout energy + colorful vibrant photos
-- White with black accents (not earthy)
-- Focused on Body Butter Glaze + Body Oil with scent variations
-- Logo and visuals from herban2.0 folder
+| What | Where |
+| --- | --- |
+| Pages | `index.html`, `shop.html`, `about.html` and so on. No build step. |
+| Header and footer | Edit them in `index.html`, then run `npm run shared` to copy them to every page. |
+| Look | `assets/site.css` (everything shared), `assets/home.css`, `assets/pages.css` |
+| Bag, menu, product sheet, forms, chat | `assets/site.js` |
+| Landing page | `assets/home.js`, plus `assets/glaze.js` for the butter that turns to gold |
+| Store admin | `admin.html`, `assets/admin.js`. Older tools: `admin-advanced.html` |
+| Products, prices, words, photos | Saved from the admin to Vercel Blob. `data/config.json` is only the starting point for a brand new store. |
+| Server | `api/index.js`, with the save rules in `lib/site-config.js` |
+| Product pictures | `assets/pack/` holds 3D pictures of the packaging. They stand in until a real photo is added in the admin. |
 
-## Next Steps
-- Add real product photos for all scents
-- Full product list + pricing
-- Integrate real payments (Stripe / Shopify)
-- Add more pages (Contact with messenger, Blog)
-- Deploy to GitHub Pages or Netlify
+## Previews are walled off
 
-Built with ❤️ using Grok Build.
+A Vercel preview (any branch except `main`) reads the live settings, but saves to its own folders,
+starts with an empty inbox, and cannot take payments. See `PREVIEW` in `api/index.js`.
 
----
+## Going back to the previous site
 
-**Repo for client**: https://github.com/Antlo314/herban
+The site from before the redesign is commit `1993c3a`. To put it back, publish that commit again
+(or use the hosting dashboard's rollback). Nothing needs repairing:
+
+- The redesign saves its settings to its own folder (`herban-v2`). The previous site's settings are
+  only read, so its prices, words and pictures come back exactly as they were on launch day.
+- Logins, customers, orders, signups and messages are shared, so nothing from after launch is lost.
+- Prices or photos changed in the new admin after launch do not appear on the previous site.
+
+When the redesign is here to stay, set `STRONG_PASSWORDS` to `true` in `api/index.js`. The previous
+site cannot read that format, which is why it is off for now.

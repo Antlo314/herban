@@ -1,192 +1,69 @@
 <!DOCTYPE html>
-<html lang="en" class="w-full max-w-[100vw] overflow-x-hidden">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>About • Herban Alchemy</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap');
-        html, body { max-width: 100vw; overflow-x: hidden; width: 100%; }
-        img, video { max-width: 100%; height: auto; }
-        body { font-family: 'Inter', system_ui, sans-serif; -webkit-tap-highlight-color: transparent; padding-bottom: env(safe-area-inset-bottom, 0px); }
-        .heading-serif { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; }
-        nav button, nav a { min-height: 44px; display: inline-flex; align-items: center; }
-        #mobile-menu a { min-height: 44px; display: flex; align-items: center; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our story | Herban Alchemy</title>
+<meta name="description" content="The H is silent. Herban Alchemy is said like urban: plant butters, city roots and a little alchemy, whipped by hand in Atlanta.">
+<link rel="canonical" href="https://www.herbanalchemyskincare.com/about.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Herban Alchemy">
+<meta property="og:title" content="Our story | Herban Alchemy"><meta property="og:description" content="The H is silent. Herban Alchemy is said like urban: plant butters, city roots and a little alchemy, whipped by hand in Atlanta.">
+<meta property="og:url" content="https://www.herbanalchemyskincare.com/about.html"><meta property="og:image" content="https://www.herbanalchemyskincare.com/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/touch-icon.png">
+<link rel="preload" href="assets/fonts/elsie-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/pages.css">
+<script src="assets/herban-core.js"></script>
 </head>
-<body class="bg-white text-[#111111] w-full max-w-[100vw] overflow-x-hidden">
-    <nav class="bg-white border-b border-gray-100 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto">
-            <div class="flex items-center justify-between px-6 py-5">
-                <a href="index.html" class="flex items-center gap-x-3">
-                    <img src="assets/herban.jpg" class="h-8 w-8 rounded-full border" alt="Logo">
-                    <div>
-                        <div class="text-xl font-black tracking-tighter">HERBAN</div>
-                        <div class="text-[8px] text-[#C5A26F] -mt-1 tracking-[1.5px]">ALCHEMY</div>
-                    </div>
-                </a>
-                <div class="hidden md:flex items-center gap-x-7 text-sm font-medium">
-                    <a href="shop.html" class="hover:text-[#C5A26F]">Shop</a>
-                    <a href="shop.html#men" class="hover:text-[#C5A26F] text-[#C5A26F] font-semibold">For Him</a>
-                    <a href="ingredients.html" class="hover:text-[#C5A26F]">Ingredients</a>
-                    <a href="about.html" class="font-semibold">About</a>
-                    <a href="journal.html" class="hover:text-[#C5A26F]">Journal</a>
-                </div>
-                <div class="flex items-center gap-x-4">
-                    <a href="https://www.instagram.com/herban_alchemynaturalskincare" target="_blank" class="text-lg hover:text-[#C5A26F]">
-                        <i class="fa-brands fa-instagram"></i>
-                    </a>
-                    <button onclick="toggleMobileMenu()" class="md:hidden p-1 text-lg">
-                        <i class="fa-solid fa-bars"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-b">
-        <div class="px-6 py-4 space-y-2 text-sm">
-            <a href="index.html" class="block py-2 hover:text-[#C5A26F]">Home</a>
-            <a href="shop.html" class="block py-2 hover:text-[#C5A26F]">Shop</a>
-            <a href="shop.html#men" class="block py-2 text-[#C5A26F] font-semibold">For Him</a>
-            <a href="ingredients.html" class="block py-2 hover:text-[#C5A26F]">Ingredients</a>
-            <a href="about.html" class="block py-2 hover:text-[#C5A26F]">About</a>
-            <a href="journal.html" class="block py-2 hover:text-[#C5A26F]">Journal</a>
-            <a href="index.html#quiz" class="block py-2 hover:text-[#C5A26F]">Find Your Scent</a>
-            <div class="pt-2 border-t">
-                <a href="https://www.instagram.com/herban_alchemynaturalskincare" target="_blank" class="text-xl"><i class="fa-brands fa-instagram"></i></a>
-            </div>
-        </div>
+<body>
+<!-- top: shared by every page. Edit it here, then run "npm run shared". -->
+<a class="skip" href="#main">Skip to content</a>
+<p class="bar" id="bar"><span id="banner-text">Free shipping on orders over $65</span></p>
+<header class="top">
+    <button class="ic" data-menu aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h12"/></svg></button>
+    <a class="mark" href="index.html"><svg viewBox="0 58 500 86" role="img" aria-label="Herban Alchemy"><defs><linearGradient id="au" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#8f5c0a"/><stop offset=".4" stop-color="#d79a22"/><stop offset=".55" stop-color="#b9780f"/><stop offset="1" stop-color="#8a5808"/></linearGradient></defs><path fill="currentColor" d="M25.0 85.1H29.0V118H25.0V102.3H8.7V118H4.8V85.1H8.7V98.4H25.0ZM35.5 118V85.1H55.7V89.0H39.5V98.4H52.8V102.3H39.5V114.0H55.7V118ZM61.8 118V85.1H73.4Q76.0 85.1 78.2 86.4Q80.3 87.6 81.5 89.8Q82.8 92.0 82.8 94.7Q82.8 97.1 81.8 99.1Q80.9 101.0 79.3 102.3Q77.6 103.6 75.6 104.1L83.6 118H79.0L71.2 104.5H65.8V118ZM65.8 100.5H73.0Q74.6 100.5 75.9 99.7Q77.3 98.9 78.0 97.6Q78.8 96.2 78.8 94.5Q78.8 92.8 78.0 91.5Q77.3 90.1 75.9 89.3Q74.6 88.5 73.0 88.5H65.8ZM89.6 118V85.1H100.9Q103.4 85.1 105.4 86.1Q107.4 87.1 108.6 89Q109.7 90.9 109.7 93.5Q109.7 94.9 109.3 96.3Q108.8 97.6 107.9 98.6Q107.1 99.5 106.1 99.8Q107.5 100.2 108.6 101.2Q109.6 102.1 110.2 103.4Q110.9 104.7 111.2 106.0Q111.5 107.4 111.5 108.7Q111.5 111.4 110.2 113.5Q109.0 115.6 106.9 116.8Q104.9 118 102.4 118ZM93.5 114.5H102.0Q103.6 114.5 105.0 113.6Q106.3 112.8 107.1 111.4Q107.9 109.9 107.9 108.1Q107.9 106.4 107.1 105.0Q106.3 103.6 105.0 102.7Q103.6 101.8 102.0 101.8H93.5ZM93.5 98.4H100.5Q102.7 98.4 104.3 97.1Q105.8 95.8 105.8 93.5Q105.8 91.0 104.3 89.8Q102.7 88.5 100.5 88.5H93.5ZM128.1 85.1H132.9L144.9 118H140.7L138.2 111.2H122.8L120.3 118H116.2ZM124.2 107.3H136.8L130.5 90.1ZM150.5 118V85.1H154.8L171.2 110.8V85.1H175.1V118H170.9L154.4 92.2V118ZM309.8 85.1H314.6L326.5 118H322.3L319.9 111.2H304.5L302.0 118H297.8ZM305.9 107.3H318.4L312.2 90.1ZM328.9 118V85.1H332.8V114.0H347.6V118ZM365.6 118.6Q362.3 118.6 359.3 117.2Q356.4 115.9 354.2 113.6Q352.0 111.2 350.7 108.1Q349.5 105.0 349.5 101.5Q349.5 98.0 350.7 94.9Q352.0 91.8 354.2 89.4Q356.4 87.1 359.3 85.8Q362.3 84.4 365.6 84.4Q369.6 84.4 373.0 86.3Q376.3 88.2 378.5 91.2L375.0 93.1Q373.4 91 370.9 89.7Q368.4 88.4 365.6 88.4Q363.1 88.4 360.8 89.4Q358.6 90.5 357 92.3Q355.3 94.1 354.3 96.5Q353.4 98.8 353.4 101.5Q353.4 104.2 354.3 106.6Q355.3 109 357.0 110.8Q358.7 112.6 360.9 113.6Q363.1 114.6 365.6 114.6Q368.5 114.6 371 113.3Q373.4 112.0 375.0 109.9L378.5 111.8Q376.3 114.9 373.0 116.7Q369.6 118.6 365.6 118.6ZM401.6 85.1H405.6V118H401.6V102.3H385.3V118H381.4V85.1H385.3V98.4H401.6ZM408.9 118V85.1H429.0V89.0H412.8V98.4H426.1V102.3H412.8V114.0H429.0V118ZM431.9 118 438.2 85.1H441.3L450.2 108.4L459.0 85.1H462.0L468.4 118H464.4L459.8 94.1L451.4 116.2H448.8L440.5 94.1L435.9 118ZM491.9 85.1H496.5L485.4 103.1V118H481.4V103.1L470.3 85.1H475.0L483.4 98.8Z"/><rect x="191" y="60" width="86" height="82" rx="5" fill="none" stroke="url(#au)" stroke-width="3.4"/><path class="au" d="M215.8 85.2H223.4L237.2 123H230.2L227.7 116.3H211.5L209.1 123H202.1ZM214 109.7H225.3L219.6 94.1ZM241.5 113.0V96H248.1V111.2Q248.1 112.8 248.9 114.1Q249.6 115.4 250.9 116.2Q252.3 117.0 253.8 117.0Q255.4 117.0 256.7 116.2Q258.0 115.4 258.8 114.1Q259.6 112.8 259.6 111.2V96H266.2L266.2 123H259.6L259.6 120.5Q258.2 122.0 256.3 122.8Q254.4 123.7 252.2 123.7Q249.2 123.7 246.8 122.2Q244.4 120.8 242.9 118.4Q241.5 115.9 241.5 113.0ZM244 85 251.6 71.7H243.1V68.9H254.9V71.7L247.2 85ZM258.7 85 261.8 79.6Q260.6 79.7 259.6 79.3Q258.6 78.9 257.8 78.2Q257.0 77.4 256.5 76.4Q256.0 75.4 256.0 74.2Q256.0 73.0 256.5 72.0Q256.9 71.0 257.7 70.2Q258.5 69.4 259.5 69.0Q260.5 68.6 261.7 68.6Q263.2 68.6 264.5 69.3Q265.7 70.1 266.5 71.4Q267.3 72.6 267.3 74.2Q267.3 74.9 267.1 75.6Q266.9 76.3 266.5 77.0L261.9 85ZM261.6 77.0Q262.5 77.0 263.1 76.6Q263.7 76.2 264.1 75.5Q264.5 74.9 264.5 74.2Q264.5 73.4 264.1 72.7Q263.7 72.1 263.0 71.7Q262.4 71.4 261.7 71.4Q260.8 71.4 260.2 71.8Q259.6 72.2 259.2 72.8Q258.8 73.4 258.8 74.2Q258.8 74.9 259.2 75.6Q259.6 76.2 260.2 76.6Q260.8 77.0 261.6 77.0Z"/></svg></a>
+    <nav class="links" aria-label="Main"><a href="shop.html">Shop</a><a href="index.html#every-shade">Your shade</a><a href="ingredients.html">Ingredients</a><a href="about.html" aria-current="page">Our story</a><a href="journal.html">Journal</a></nav>
+    <div class="acts">
+        <a class="ic wide-only" href="account.html" aria-label="Your account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c.6-4.400 3.700-6.600 8-6.600s7.400 2.200 8 6.600"/></svg></a>
+        <button class="ic" data-bag aria-label="Open your bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1 13h-17zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8"/></svg><span class="bag-n" data-n="0">0</span></button>
     </div>
-
-    <div class="max-w-4xl mx-auto px-6 py-16 md:py-20">
-        <div class="max-w-2xl">
-            <div class="text-xs tracking-[2.5px] text-[#C5A26F] font-semibold">OUR STORY</div>
-            <h1 class="heading-serif text-5xl md:text-6xl tracking-tight mt-2 leading-[1.05]">Alchemy for your skin.</h1>
+</header>
+<!-- /top -->
+<main id="main">
+<section class="head fill" style="--c:var(--pop)"><h1 data-e="about.title">Alchemy for your skin.</h1><p class="lead" data-e="about.lead">Plant butters and oils, whipped by hand in Atlanta for every skin tone.</p></section>
+<section class="name">
+    <p class="big" id="herban" role="img" aria-label="Herban, said like urban"><span>H</span>ERBAN</p>
+    <div class="name-in"><h2 data-e="about.name-title">Say it like urban.</h2><div class="prose"><p class="lead" data-e="about.name-1">The H is silent. People read it as HER-ban, and we get it. But it’s said like urban, for the city roots, the culture and the hustle behind it.</p><p data-e="about.name-2">Alchemy is the craft: taking plain butters and oils and turning them into something that glows.</p></div></div>
+</section>
+<section class="about-pic" data-slot="about" data-alt="Herban Alchemy"></section>
+<section class="trio">
+    <div style="--c:#FFC63F"><h2 data-e="about.a-title">Made for every shade</h2><p data-e="about.a-text">On some skin dryness shows up as ash. On some it’s pink, rough patches. Our textures melt right in, with no gray cast and nothing greasy left behind.</p></div>
+    <div style="--c:#FF9C62"><h2 data-e="about.b-title">Fairly paid for</h2><p data-e="about.b-text">We buy fair trade butters, so the women and farmers who grow and press them are paid what their work is worth.</p></div>
+    <div style="--c:#CFE02E"><h2 data-e="about.c-title">Giving back</h2><p data-e="about.c-text">Part of every sale goes to programs that teach urban youth to run a business of their own.</p></div>
+</section>
+<section class="duo">
+    <a href="shop.html#body-glaze" style="--c:#fff"><div><h2 data-e="about.butter-title">The glaze</h2><p class="lead" data-e="about.butter-text">Our signature whipped body butter.</p></div><span class="pic pic-pack"><img src="assets/pack/jar.webp" srcset="assets/pack/jar-s.webp 420w, assets/pack/jar.webp 900w" sizes="420px" width="900" height="1080" alt="Luxury Body Butter Glaze in a white jar" loading="lazy"></span></a>
+    <a href="shop.html#body-oil" style="--c:#E7B8F2"><div><h2 data-e="about.oil-title">The oil</h2><p class="lead" data-e="about.oil-text">Light, scented, and quick to sink in.</p></div><span class="pic pic-pack"><img src="assets/pack/oil.webp" srcset="assets/pack/oil-s.webp 420w, assets/pack/oil.webp 900w" sizes="420px" width="900" height="1080" alt="Full Body Fragrance Oil in a glass bottle" loading="lazy"></span></a>
+</section>
+</main>
+<!-- foot -->
+<footer class="foot">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ha" viewBox="0 0 500 230" overflow="visible"><path d="M116.7 230V223.5Q126.2 222.8 131.1 220.9Q136.0 218.9 137.7 213.1Q139.3 207.2 139.3 195.5V34.4Q139.3 22.4 137.7 16.7Q136.0 11.0 131.1 8.9Q126.2 6.8 116.7 6.5V0Q123.1 0.3 132.9 0.6Q142.7 0.9 152.2 0.9Q163.1 0.9 172.6 0.6Q182.1 0.3 188 0V6.5Q178.5 6.8 173.6 8.9Q168.7 11.0 167.0 16.7Q165.3 22.4 165.3 34.4V195.5Q165.3 207.2 167.0 213.1Q168.7 218.9 173.6 220.9Q178.5 222.8 188 223.5V230Q182.1 229.3 172.6 229.1Q163.1 229.0 152.2 229.0Q142.7 229.0 132.9 229.1Q123.1 229.3 116.7 230ZM0 230V223.5Q9.5 222.8 14.3 220.9Q19.2 218.9 20.9 213.1Q22.6 207.2 22.6 195.5V34.4Q22.6 22.4 20.9 16.7Q19.2 11.0 14.3 8.9Q9.5 6.8 0 6.5V0Q5.8 0.3 15.3 0.6Q24.8 0.9 35.7 0.9Q45.5 0.9 55.1 0.6Q64.8 0.3 71.2 0V6.5Q61.7 6.8 56.8 8.9Q51.9 11.0 50.2 16.7Q48.6 22.4 48.6 34.4V195.5Q48.6 207.2 50.2 213.1Q51.9 218.9 56.8 220.9Q61.7 222.8 71.2 223.5V230Q64.8 229.3 55.1 229.1Q45.5 229.0 35.7 229.0Q24.8 229.0 15.3 229.1Q5.8 229.3 0 230ZM38.8 117.6V111.1H149.1V117.6Z"/><path d="M395.8 0 477.0 202.9Q482.0 215.1 488.3 219.1Q494.6 223.2 500 223.5V230Q493.3 229.3 483.6 229.1Q474.0 229.0 464.3 229.0Q451.4 229.0 440.0 229.1Q428.7 229.3 421.7 230V223.5Q438.7 222.9 443.4 217.9Q448.0 212.9 441.4 196.4L379.5 36.1L384.8 31.9L326.9 177.7Q321.6 190.6 320.6 199.5Q319.6 208.3 322.4 213.5Q325.2 218.7 332.0 220.9Q338.9 223.2 349.2 223.5V230Q339.9 229.3 329.7 229.1Q319.6 229.0 310.9 229.0Q302.6 229.0 296.8 229.1Q290.9 229.3 286 230V223.5Q292.6 221.9 299.6 215.9Q306.6 210 312.2 195.4L390.5 0Q391.8 0 393.1 0Q394.5 0 395.8 0ZM436.4 137.1V143.5H337.2L340.5 137.1Z"/></symbol></svg>
+    <div class="ha">
+        <div class="ha-top"><svg viewBox="0 0 500 60" aria-hidden="true"><use href="#ha" width="500" height="230"/></svg></div>
+        <div class="ha-slit">
+            <label for="join-e" data-e="all.join-title">Get first dibs on new scents</label>
+            <form class="join" data-join="footer" data-from="Footer signup"><input id="join-e" name="email" type="email" placeholder="Your email" autocomplete="email" required><button class="btn">Join</button></form>
         </div>
-
-        <!-- Name & pronunciation — featured -->
-        <section class="mt-14 md:mt-16 bg-[#111] text-white rounded-3xl p-8 md:p-12">
-            <div class="text-[10px] tracking-[0.3em] text-[#C5A26F] font-semibold mb-4">WHAT'S IN A NAME?</div>
-            <h2 class="text-4xl md:text-5xl font-black tracking-tight leading-none">Herban Alchemy</h2>
-            <p class="mt-4 text-lg md:text-xl text-white/90 font-light leading-relaxed">
-                Pronounced <strong class="text-[#C5A26F] font-normal">HER-bən</strong> — it sounds like <strong class="text-white">Urban Alchemy</strong>.
-            </p>
-            <p class="mt-3 text-base text-white/70 leading-relaxed">
-                The <strong>H is silent</strong>. We hear it all the time: people say "HER-ban" with a hard H. That's not us. Think <em>urban</em> — city roots, culture, transformation — woven with <em>alchemy</em>: turning pure plants into gold-standard glow for melanated skin.
-            </p>
-            <div class="mt-8 flex flex-wrap gap-3 text-sm">
-                <span class="px-4 py-2 rounded-full border border-white/20 bg-white/5">HER-bən</span>
-                <span class="px-4 py-2 rounded-full border border-[#C5A26F]/40 text-[#C5A26F]">= Urban Alchemy</span>
-                <span class="px-4 py-2 rounded-full border border-white/20 bg-white/5">silent H</span>
-            </div>
-            <p class="mt-8 text-sm text-white/60 leading-relaxed">
-                <strong class="text-white/80">Herban</strong> honors botanicals, heritage, and the hustle of our communities. <strong class="text-white/80">Alchemy</strong> is the craft — fair-trade butters, oils, and raw ingredients transformed into formulas that actually work on deeper skin tones. Together, the name is a promise: rooted in nature, elevated like art, made for us.
-            </p>
-        </section>
-
-        <div class="mt-12 text-xl text-gray-600 leading-relaxed max-w-2xl">
-            Herban Alchemy was born from a love of rich, vibrant botanicals and the belief that melanated skin deserves formulas that truly deliver — never ashy, never watered down, always unforgettable.
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-10 mt-14">
-            <div>
-                <h3 class="font-semibold text-lg mb-3">The Vision</h3>
-                <p class="text-gray-600 leading-relaxed">We create clean, effective body care that celebrates deeper skin tones. No compromises. Just luxurious textures and scents that make you feel powerful and beautiful.</p>
-            </div>
-            <div>
-                <h3 class="font-semibold text-lg mb-3">How We Source</h3>
-                <p class="text-gray-600 leading-relaxed">Every ingredient is chosen with intention. We work directly with women farmers and producers using fair trade practices — because beauty should uplift the hands that grow it.</p>
-                <div class="mt-5 text-sm bg-[#F9F7F4] p-5 rounded-2xl text-gray-700">
-                    A portion of every sale supports programs that teach urban youth entrepreneurial skills.
-                </div>
-            </div>
-        </div>
-
-        <div class="mt-14 border border-gray-100 rounded-3xl p-8 md:p-10">
-            <h3 class="font-semibold text-lg mb-4">What we make</h3>
-            <ul class="space-y-4 text-gray-600 text-sm md:text-base">
-                <li class="flex gap-3"><i class="fa-solid fa-jar text-[#C5A26F] mt-1"></i><span><strong class="text-[#111]">Luxury Body Butter Glaze</strong> — our hero whip, including the limited Atlanta Collection (Sweet Auburn, Peachtree, Lenox).</span></li>
-                <li class="flex gap-3"><i class="fa-solid fa-droplet text-[#C5A26F] mt-1"></i><span><strong class="text-[#111]">Full Body Fragrance Oil</strong> — lightweight, layerable scent stories.</span></li>
-                <li class="flex gap-3"><i class="fa-solid fa-bag-shopping text-[#C5A26F] mt-1"></i><span><strong class="text-[#111]">Raw White Shea &amp; Raw Mango Butter</strong> — 16 oz (1 lb) in signature black bags, portioned as four 4 oz blocks for easy use at home.</span></li>
-            </ul>
-            <a href="shop.html" class="inline-flex items-center mt-6 text-sm font-semibold hover:text-[#C5A26F]">Explore the shop <i class="fa-solid fa-arrow-right-long ml-2"></i></a>
-        </div>
+        <div class="ha-bot"><svg viewBox="0 144 500 86" aria-hidden="true"><use href="#ha" width="500" height="230"/></svg></div>
     </div>
-
-    <div class="bg-[#111] text-white py-12 md:py-16">
-        <div class="max-w-4xl mx-auto px-6 text-center">
-            <div class="text-[#C5A26F] text-xs tracking-[3px] font-semibold">BUILT FOR US</div>
-            <div class="text-3xl md:text-4xl font-semibold mt-3 leading-tight">White base. Black accents.<br>Vibrant everything else.</div>
-            <p class="mt-4 max-w-md mx-auto text-white/70 text-sm md:text-base">Inspired by the best (Fenty energy + focused curation) but made unmistakably ours — from Atlanta to your skin.</p>
-        </div>
-    </div>
-
-    <footer class="border-t bg-white py-10 md:py-20" style="padding-bottom: max(2.5rem, env(safe-area-inset-bottom, 2.5rem))">
-        <div class="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-8 md:gap-x-10 gap-y-10 md:gap-y-16 text-sm">
-            <div>
-                <div class="font-black tracking-tighter text-xl mb-5">HERBAN ALCHEMY</div>
-                <div class="text-xs text-gray-500">Luxury body care for melanated skin.<br><span class="text-[#C5A26F]">HER-bən</span> · Urban Alchemy</div>
-            </div>
-            <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="shop.html" class="hover:text-[#C5A26F]">Shop</a>
-                    <a href="shop.html#men" class="hover:text-[#C5A26F] text-[#C5A26F] font-semibold">For Him</a></div>
-                <div><a href="ingredients.html" class="hover:text-[#C5A26F]">Ingredients</a></div>
-                <div><a href="about.html" class="hover:text-[#C5A26F]">Our Story</a></div>
-                <div><a href="journal.html" class="hover:text-[#C5A26F]">Journal</a></div>
-            </div>
-            <div class="space-y-4 md:space-y-5 text-sm">
-                <div><a href="index.html#quiz" class="hover:text-[#C5A26F]">Find Your Scent</a></div>
-                <div><a href="shipping-returns.html" class="hover:text-[#C5A26F]">Shipping &amp; Returns</a></div>
-                <div><a href="contact.html" class="hover:text-[#C5A26F]">Contact</a></div>
-                <div><a href="contact.html#chat" class="hover:text-[#C5A26F]">Chat with us</a></div>
-            </div>
-            <div>
-                <div class="font-medium mb-2">Stay in the glow.</div>
-                <div class="flex flex-col sm:flex-row mb-4 gap-2">
-                    <input type="email" placeholder="Your email" class="flex-1 border border-gray-300 px-3 py-2 text-sm rounded-lg sm:rounded-l-lg sm:rounded-r-none focus:outline-none">
-                    <button class="bg-[#111111] text-white px-5 py-2 rounded-lg sm:rounded-l-none sm:rounded-r-lg text-sm font-semibold whitespace-nowrap">JOIN</button>
-                </div>
-                <div class="flex items-center gap-x-3 text-lg">
-                    <a href="https://www.instagram.com/herban_alchemynaturalskincare" target="_blank" class="hover:text-[#C5A26F]"><i class="fa-brands fa-instagram"></i></a>
-                </div>
-                <div class="text-[10px] text-gray-400 mt-5">© Herban Alchemy 2026. All rights reserved.</div>
-                <div class="text-[10px] text-gray-400 mt-1.5 flex items-center gap-x-1 font-medium tracking-wide">
-                    Powered by 
-                    <a href="https://lumenlabsatl.com" target="_blank" class="hover:text-[#C5A26F] text-gray-600 transition-colors font-bold underline decoration-[#C5A26F]/40 underline-offset-2 flex items-center gap-x-0.5">
-                        Lumen Labs ATL 🧴
-                    </a>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobile-menu');
-            if (menu.classList.contains('hidden')) {
-                menu.classList.remove('hidden');
-                menu.classList.add('block');
-                document.body.style.overflow = 'hidden';
-            } else {
-                menu.classList.add('hidden');
-                menu.classList.remove('block');
-                document.body.style.overflow = '';
-            }
-        }
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('#mobile-menu a').forEach(link => {
-                link.addEventListener('click', () => {
-                    const menu = document.getElementById('mobile-menu');
-                    menu.classList.add('hidden');
-                    menu.classList.remove('block');
-                    document.body.style.overflow = '';
-                });
-            });
-        });
-    </script>
-    <script src="assets/storefront-integration.js"></script>
+    <nav class="foot-links" aria-label="More"><a href="shop.html">Shop everything</a><a href="index.html#quiz">Scent quiz</a><a href="ingredients.html">Ingredients</a><a href="about.html">Our story</a><a href="journal.html">Journal</a><a href="account.html">Account and orders</a><a href="shipping-returns.html">Shipping and returns</a><a href="contact.html">Contact</a></nav>
+    <div class="soc"></div>
+    <p class="foot-end"><span data-e="all.copyright">© 2026 Herban Alchemy</span><span>Powered by <a href="https://www.lumenlabsatl.com" target="_blank" rel="noopener">Lumen Labs ATL</a></span></p>
+</footer>
+<script src="assets/site.js"></script>
+<!-- /foot -->
 </body>
 </html>

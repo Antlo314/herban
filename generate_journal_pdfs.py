@@ -36,7 +36,7 @@ def add_header_footer(canvas, doc):
     # Footer
     canvas.setFillColor(DARK)
     canvas.setFont("Helvetica", 8)
-    canvas.drawString(0.75*inch, 0.5*inch, "Herban Alchemy • Natural Skincare for Melanated Skin • A Bougetto Beauty Brand")
+    canvas.drawString(0.75*inch, 0.5*inch, "Herban Alchemy • Natural Skincare for Every Skin Tone • A Bougetto Beauty Brand")
     canvas.drawRightString(letter[0] - 0.75*inch, 0.5*inch, f"Page {doc.page}")
     
     # Gold accent line
@@ -98,7 +98,7 @@ articles = [
         "category": "RITUALS",
         "date": "March 2026",
         "author": "Kiara H., Founder",
-        "body": """<b>At Herban Alchemy, we believe that true glow comes from intention and the right rituals.</b> Layering your body care isn't just about smelling good—it's about building a protective, nourishing barrier that works with melanated skin's unique needs.
+        "body": """<b>At Herban Alchemy, we believe that true glow comes from intention and the right rituals.</b> Layering your body care isn't just about smelling good—it's about building a protective, nourishing barrier that works with your skin's unique needs.
 
 Start with our <b>Full Body Fragrance Oil</b> as the base. These lightweight oils penetrate deeply, delivering antioxidants from ingredients like Mango Butter and Vitamin E. They prepare the skin to receive richer textures.
 
@@ -118,7 +118,7 @@ This ritual has transformed the way our community experiences self-care. It's no
 
 Unlike shea or cocoa butter, Cupuaçu butter is exceptionally rich in phytosterols and fatty acids that mimic the skin's natural sebum. Research shows it can absorb up to 400% of its weight in water, making it one of the most effective natural occlusives available.
 
-<b>Why it matters for melanated skin:</b> Deeper skin tones often experience more transepidermal water loss (TEWL) due to larger pore structures and higher melanin content. Cupuaçu's unique composition helps restore the lipid barrier quickly, reducing dryness, flakiness, and the appearance of dark spots over time.
+<b>Why it matters for every skin tone:</b> Deeper skin tones often experience more transepidermal water loss (TEWL) due to larger pore structures and higher melanin content. Cupuaçu's unique composition helps restore the lipid barrier quickly, reducing dryness, flakiness, and the appearance of dark spots over time.
 
 At Herban Alchemy, we source our Cupuaçu through fair trade partners in Brazil, supporting women farmers and ensuring sustainable harvesting. Every jar of our glaze contains this powerhouse butter because we know it delivers visible results: softer, more hydrated, and glowing skin.
 
@@ -133,7 +133,7 @@ Scientific studies (including those from the Journal of Cosmetic Dermatology) co
         "body": """Evenings are when our skin repairs itself. At Herban Alchemy, we've developed a simple yet powerful 3-step ritual that has become a favorite among our community.
 
 <b>Step 1: Cleanse with Intention</b>
-Use a gentle, non-stripping cleanser. This removes the day's buildup without disrupting the skin's natural oils—critical for melanated skin that can appear ashy when over-cleansed.
+Use a gentle, non-stripping cleanser. This removes the day's buildup without disrupting the skin's natural oils—critical for every skin tone that can appear ashy when over-cleansed.
 
 <b>Step 2: Hydrate Deeply</b>
 Apply our Full Body Fragrance Oil while skin is still damp. The lightweight formula absorbs quickly, delivering fragrance and nutrients from botanicals like Vitamin E and Mango Butter. This step preps the skin for richer moisturization.
@@ -164,18 +164,18 @@ When you buy our Body Butter Glaze or Fragrance Oils, you're not just investing 
 As the founder, Kiara H., I visit our partners when possible. Seeing the pride in their work and knowing our customers feel that same pride when they use our products is what keeps me going. It's beauty with a purpose."""
     },
     {
-        "slug": "mango-butter-vs-traditional-butters-the-melanated-skin-difference",
-        "title": "Mango Butter vs. Traditional Butters: The Melanated Skin Difference",
+        "slug": "mango-butter-vs-traditional-butters-the-real-difference",
+        "title": "Mango Butter vs. Traditional Butters: The Real Difference",
         "category": "SKIN SCIENCE",
         "date": "December 2025",
         "author": "Kiara H., Founder",
-        "body": """Mango Butter has become a standout in our formulations, and for melanated skin, it offers distinct advantages over traditional shea or cocoa butters.
+        "body": """Mango Butter has become a standout in our formulations, and for every skin tone, it offers distinct advantages over traditional shea or cocoa butters.
 
 <b>Composition matters:</b> Mango Butter is lighter in texture yet deeply emollient. It contains high levels of Vitamins A, C, and E—antioxidants that combat free radical damage from sun exposure and pollution, major contributors to hyperpigmentation in deeper skin tones.
 
 Unlike heavier butters that can sit on the surface and cause buildup (leading to clogged pores or grayish cast), Mango Butter absorbs beautifully. Clinical observations show it supports collagen production, helping with elasticity and the appearance of fine lines and scars.
 
-<b>Herban Alchemy's approach:</b> We blend Mango Butter with Cupuaçu and Vitamin E in our Glaze to create a synergistic effect. The result is intense hydration without the "greasy" feel many with melanated skin avoid.
+<b>Herban Alchemy's approach:</b> We blend Mango Butter with Cupuaçu and Vitamin E in our Glaze to create a synergistic effect. The result is intense hydration without the "greasy" feel so many people avoid.
 
 Research from sources like the International Journal of Cosmetic Science supports that butters rich in oleic and stearic acids (like mango) improve skin barrier function faster in skin of color.
 
@@ -208,7 +208,7 @@ Layering also extends the life of your products and deepens the skincare benefit
         "category": "BEHIND THE BRAND",
         "date": "October 2025",
         "author": "Kiara H., Founder",
-        "body": """Herban Alchemy began in my kitchen in Atlanta. I was tired of products that left my skin dry, ashy, or worse—formulated without melanated skin in mind.
+        "body": """Herban Alchemy began in my kitchen in Atlanta. I was tired of products that left my skin dry, ashy, or worse—formulated without skin like mine in mind.
 
 I started experimenting with raw butters: Cupuaçu from a small Brazilian supplier, Mango Butter from fair trade sources in West Africa. I blended them with essential oils and Vitamin E, testing on myself and friends.
 
@@ -223,12 +223,12 @@ As founder Kiara H., I'm still involved in every batch. The brand has grown, but
 Thank you for being part of this journey."""
     },
     {
-        "slug": "the-power-of-vitamin-e-for-scar-healing-on-melanated-skin",
-        "title": "The Power of Vitamin E for Scar Healing on Melanated Skin",
+        "slug": "the-power-of-vitamin-e-for-scar-healing",
+        "title": "The Power of Vitamin E for Scar Healing",
         "category": "INGREDIENTS",
         "date": "September 2025",
         "author": "Kiara H., Founder",
-        "body": """Vitamin E (tocopherol) is a superstar in our Luxury Body Butter Glaze and Fragrance Oils, and its benefits for scar healing on melanated skin are well-documented.
+        "body": """Vitamin E (tocopherol) is a superstar in our Luxury Body Butter Glaze and Fragrance Oils, and its benefits for scar healing are well-documented.
 
 <b>Why it works:</b> Vitamin E is a potent antioxidant that protects skin cells from oxidative stress. For deeper skin tones, which are more prone to post-inflammatory hyperpigmentation (PIH) after acne, cuts, or irritation, Vitamin E helps regulate melanin production and supports skin regeneration.
 
@@ -251,7 +251,7 @@ Real healing takes time, but with nature's help, it's possible."""
         "body": """Mornings set the tone for how your skin faces the day. At Herban Alchemy, our community loves this simple, effective morning ritual.
 
 <b>1. Gentle Cleanse</b>
-Use lukewarm water and a mild cleanser. Avoid hot water, which can strip natural oils—especially important for melanated skin that needs its sebum for protection.
+Use lukewarm water and a mild cleanser. Avoid hot water, which can strip natural oils—especially important for every skin tone that needs its sebum for protection.
 
 <b>2. Hydrate & Protect</b>
 Apply a light layer of our Full Body Fragrance Oil. Choose a bright scent like Citrus Zest or Grapefruit Glow to energize. This provides antioxidants and a subtle scent that lasts.
@@ -293,7 +293,7 @@ We publish annual impact reports. Ask us for the latest—we're proud of the num
         "category": "SKIN SCIENCE",
         "date": "June 2025",
         "author": "Kiara H., Founder",
-        "body": """Hyperpigmentation and dark spots are common concerns for melanated skin, often triggered by acne, sun, or inflammation. At Herban Alchemy, our butters are formulated to help.
+        "body": """Hyperpigmentation and dark spots are common concerns for every skin tone, often triggered by acne, sun, or inflammation. At Herban Alchemy, our butters are formulated to help.
 
 <b>The science:</b>
 - Mango Butter's Vitamins A and C help inhibit tyrosinase (the enzyme that produces melanin), gently fading dark spots over time.
@@ -314,7 +314,7 @@ Always pair with broad-spectrum SPF. And remember: patience and consistency are 
         "author": "Kiara H., Founder",
         "body": """Scent isn't just about smelling good—it's deeply tied to our emotions, stress levels, and even how our skin behaves.
 
-<b>The science:</b> The olfactory system connects directly to the limbic system (the brain's emotional center). A pleasant scent can lower cortisol (stress hormone), which in turn reduces inflammation and breakouts. Chronic stress worsens conditions like eczema and hyperpigmentation, especially in melanated skin.
+<b>The science:</b> The olfactory system connects directly to the limbic system (the brain's emotional center). A pleasant scent can lower cortisol (stress hormone), which in turn reduces inflammation and breakouts. Chronic stress worsens conditions like eczema and hyperpigmentation, especially in deeper skin tones.
 
 <b>At Herban Alchemy:</b> We intentionally craft our 12 signature scents to evoke specific feelings. Citrus Zest for energy and clarity. Amber Spice for calm and grounding. Rose Petal for self-love and softness.
 
@@ -354,7 +354,7 @@ def create_pdf(article):
     
     # Brand footer note
     story.append(Spacer(1, 30))
-    story.append(Paragraph("<i>Herban Alchemy — Natural Skincare for Melanated Skin. A Bougetto Beauty Brand.</i>", ParagraphStyle('BrandNote', parent=body_style, fontSize=8, textColor=GOLD, alignment=TA_CENTER)))
+    story.append(Paragraph("<i>Herban Alchemy — Natural Skincare for Every Skin Tone. A Bougetto Beauty Brand.</i>", ParagraphStyle('BrandNote', parent=body_style, fontSize=8, textColor=GOLD, alignment=TA_CENTER)))
     story.append(Paragraph("<i>Crafted with fair trade ingredients. A portion of every sale supports urban youth entrepreneurship.</i>", ParagraphStyle('BrandNote2', parent=body_style, fontSize=8, textColor=GOLD, alignment=TA_CENTER)))
     
     doc.build(story, onFirstPage=add_header_footer, onLaterPages=add_header_footer)

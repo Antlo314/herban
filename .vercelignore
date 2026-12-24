@@ -1,0 +1,9 @@
+# Working notes and tools: keep them off the public website
+*.md
+*.py
+scratch/
+.git
+node_modules
+
+# Older stories, kept here but off the site until Kiara confirms them. The journal page has the current ones.
+journal_pdfs/
