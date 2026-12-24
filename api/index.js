@@ -87,8 +87,13 @@ const useBlob = !!BLOB_TOKEN;
 const PREVIEW = !!process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production';
 const LIVE_DIR = 'herban', LIVE_MEDIA = 'herban-media';
 const STORE_DIR = PREVIEW ? 'herban-preview' : LIVE_DIR;
+// The redesign keeps its own copy of the site settings. The ones the previous site uses are only ever
+// read, never changed or cleaned up, so the old pages can be put back at any time exactly as they were.
+// Everything about people (login, customers, orders, signups, messages) stays shared by both.
+const REDESIGN_DIR = 'herban-v2';
+const dirFor = name => (name === 'config' && !PREVIEW ? REDESIGN_DIR : STORE_DIR);
+const READ_FIRST = { config: [REDESIGN_DIR, LIVE_DIR], secrets: [LIVE_DIR] }; // where to look until there is a copy
 const MEDIA_STORE = PREVIEW ? 'herban-preview-media' : LIVE_MEDIA;
-const PREVIEW_READS_LIVE = ['config', 'secrets'];
 const PREVIEW_NO_PAYMENTS = 'This is a preview copy, so checkout is switched off and nothing is charged.';
 
 const STORE_NAMES = {
@@ -128,7 +133,7 @@ function decryptPayload(text) {
 
 // Each write creates a new random-suffixed blob (avoids CDN cache staleness
 // on overwrites); reads pick the newest and writes clean up older versions.
-async function listStoreVersions(name, dir = STORE_DIR) {
+async function listStoreVersions(name, dir = dirFor(name)) {
     const { blobs } = await blobList({ prefix: `${dir}/${name}`, token: BLOB_TOKEN, limit: 1000 });
     return (blobs || []).sort((x, y) => new Date(y.uploadedAt) - new Date(x.uploadedAt));
 }
@@ -154,8 +159,11 @@ async function blobReadStore(name) {
     let lastErr;
     for (let i = 0; i < 3; i++) {
         try {
-            let [latest] = await listStoreVersions(name);
-            if (!latest && PREVIEW && PREVIEW_READS_LIVE.includes(name)) [latest] = await listStoreVersions(name, LIVE_DIR);
+            let latest;
+            for (const dir of new Set([dirFor(name), ...(READ_FIRST[name] || [])])) {
+                [latest] = await listStoreVersions(name, dir);
+                if (latest) break;
+            }
             if (!latest) return null;
             const text = await fetchBlobText(latest);
             return name === 'secrets' ? decryptPayload(text) : JSON.parse(text);
@@ -172,7 +180,7 @@ const KEEP_VERSIONS = 30;
 async function blobWriteStore(name, data) {
     let body = JSON.stringify(data, null, 2);
     if (name === 'secrets') body = encryptPayload(body);
-    const written = await blobPut(`${STORE_DIR}/${name}.json`, body, {
+    const written = await blobPut(`${dirFor(name)}/${name}.json`, body, {
         access: 'private',
         addRandomSuffix: true,
         contentType: 'application/json',
@@ -198,7 +206,7 @@ async function readJSON(filePath, defaultData = {}) {
         try {
             const data = await blobReadStore(storeName);
             if (data !== null) return data;
-            if (PREVIEW && !PREVIEW_READS_LIVE.includes(storeName)) return defaultData;
+            if (PREVIEW && !READ_FIRST[storeName]) return defaultData;
             // No blob yet — fall through to the bundled repo file as seed data
         } catch (err) {
             // Never fall back to the bundled defaults here: the next save would then
@@ -664,7 +672,8 @@ function saveLocalHistory(config) {
 }
 async function readHistory() {
     if (useBlob) {
-        const versions = (await listStoreVersions('config')).slice(0, 20);
+        // the settings from before the redesign stay at the bottom of the list for good
+        const versions = [...(await listStoreVersions('config')).slice(0, 20), ...(await listStoreVersions('config', LIVE_DIR)).slice(0, 1)];
         return Promise.all(versions.map(async b => {
             try { return { id: b.pathname, at: b.uploadedAt, config: JSON.parse(await fetchBlobText(b)) }; } catch (e) { return null; }
         })).then(list => list.filter(Boolean));
@@ -676,7 +685,7 @@ async function readHistory() {
 }
 app.get('/api/admin/history', checkAuth, async (req, res) => {
     const list = await readHistory();
-    res.set('Cache-Control', 'no-store').json({ versions: list.map(v => ({ id: v.id, at: v.at, note: v.config.savedNote || 'Earlier save', products: (v.config.products || []).length })) });
+    res.set('Cache-Control', 'no-store').json({ versions: list.map(v => ({ id: v.id, at: v.at, note: v.config.savedNote || (v.id.startsWith(LIVE_DIR + '/') ? 'Before the redesign' : 'Earlier save'), products: (v.config.products || []).length })) });
 });
 app.post('/api/admin/restore', checkAuth, async (req, res) => {
     const version = (await readHistory()).find(v => v.id === req.body.id);
@@ -797,14 +806,16 @@ app.post('/api/admin-setup', async (req, res) => {
 // ==========================================
 
 // CUSTOMER AUTH HELPERS
-// Passwords are salted and slow to guess. Accounts from before Dec 2026 hold a plain sha256;
-// those still work and are upgraded the next time the customer logs in.
-function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
-    return `s2$${salt}$${crypto.scryptSync(String(password), salt, 32).toString('hex')}`;
-}
+// Customer passwords. This version reads two formats but still writes the older one (sha256), because
+// the previous site cannot read the other. When the redesign is here to stay, set STRONG_PASSWORDS to
+// true: new accounts are then salted and slow to guess, and each older one is upgraded at its next sign-in.
+const STRONG_PASSWORDS = false;
+const sha256 = text => crypto.createHash('sha256').update(String(text)).digest('hex');
+const strongHash = (password, salt = crypto.randomBytes(16).toString('hex')) => `s2$${salt}$${crypto.scryptSync(String(password), salt, 32).toString('hex')}`;
+const hashPassword = password => (STRONG_PASSWORDS ? strongHash(password) : sha256(password));
 function passwordMatches(password, saved) {
     const [kind, salt] = String(saved || '').split('$');
-    const made = kind === 's2' ? hashPassword(password, salt) : crypto.createHash('sha256').update(String(password)).digest('hex');
+    const made = kind === 's2' ? strongHash(password, salt) : sha256(password);
     const a = Buffer.from(made), b = Buffer.from(String(saved || ''));
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
@@ -882,7 +893,7 @@ app.post('/api/customer/login', async (req, res) => {
     if (!passwordMatches(password, customer.passwordHash)) {
         return res.status(401).json({ error: 'Invalid email or password' });
     }
-    if (!String(customer.passwordHash).startsWith('s2$')) customer.passwordHash = hashPassword(password);
+    if (STRONG_PASSWORDS && !String(customer.passwordHash).startsWith('s2$')) customer.passwordHash = strongHash(password);
 
     const token = crypto.randomBytes(16).toString('hex');
     customer.sessionToken = token;
@@ -1033,7 +1044,8 @@ app.post('/api/chat', async (req, res) => {
         return res.status(400).json({ error: 'Chatbot is currently disabled' });
     }
 
-    const systemPrompt = req.body.systemPrompt || chatbot.systemPrompt || 'You are Aura, an AI assistant for Herban Alchemy.';
+    const systemPrompt = (req.body.systemPrompt || chatbot.systemPrompt || 'You are Aura, an AI assistant for Herban Alchemy.')
+        + (isThemeGen ? '' : '\n\nHouse style: never use the words "ritual" or "melanated". Say "routine" and "every skin tone" instead.');
     const activeModel = chatbot.model || 'gemini';
     const geminiApiKey = secrets.geminiApiKey || process.env.GEMINI_API_KEY;
     const openaiApiKey = secrets.openaiApiKey || process.env.OPENAI_API_KEY;
@@ -1086,7 +1098,7 @@ app.post('/api/chat', async (req, res) => {
 
             const data = await response.json();
             const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'I am sorry, I was unable to formulate a response.';
-            res.json({ reply });
+            res.json({ reply: siteConfig.rewriteWording(reply) });
 
         } else if (activeModel === 'openai') {
             if (!openaiApiKey) {
@@ -1128,7 +1140,7 @@ app.post('/api/chat', async (req, res) => {
 
             const data = await response.json();
             const reply = data.choices?.[0]?.message?.content || 'I am sorry, I was unable to formulate a response.';
-            res.json({ reply });
+            res.json({ reply: siteConfig.rewriteWording(reply) });
         } else {
             res.status(400).json({ error: 'Unsupported active AI model' });
         }

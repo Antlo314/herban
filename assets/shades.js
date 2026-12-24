@@ -1,5 +1,5 @@
 /**
- * "Every shade. One ritual." The skin tones shown on the homepage.
+ * "Every shade. One glow." The skin tones shown on the homepage.
  * Kiara can edit these in the admin (Skin tones); config.shades replaces this list once she does.
  */
 window.HERBAN_SHADES = {

@@ -7,13 +7,13 @@
     'use strict';
     const H = window.HERBAN, { esc } = H;
     const STORIES = [
-        { id: 'layering', kind: 'Ritual', c: '#FC7ABA', title: 'How to layer for the most glow', line: 'Oil, then glaze. Here’s why the order matters.', body: [
+        { id: 'layering', kind: 'How-to', c: '#FC7ABA', title: 'How to layer for the most glow', line: 'Oil, then glaze. Here’s why the order matters.', body: [
             ['', 'Layering isn’t only about smelling good. Each layer has a job to do.'],
             ['Start with oil', 'Smooth <a href="shop.html#body-oil">body oil</a> over damp skin, right after your shower. It’s light, it sinks in quickly, and it gives the next layer something to hold on to.'],
             ['Then the glaze', 'Work in the <a href="shop.html#body-glaze">body butter glaze</a> while the oil is still dewy. The butters seal that moisture in, so your skin stays soft without feeling greasy.'],
             ['Want more shine?', 'Finish with one more drop of oil on your shoulders and collarbones.'],
             ['Extra dry?', 'In winter, or on elbows and knees, use a little more of both and take your time.']] },
-        { id: 'evening', kind: 'Ritual', c: '#FFC63F', title: 'Three steps before bed', line: 'Ten minutes and you’re done for the night.', body: [
+        { id: 'evening', kind: 'How-to', c: '#FFC63F', title: 'Three steps before bed', line: 'Ten minutes and you’re done for the night.', body: [
             ['1. Wash gently', 'Use a mild cleanser and warm water, not hot. You’re going for clean, not squeaky.'],
             ['2. Oil while you’re damp', 'Pat, don’t rub, then smooth on <a href="shop.html#body-oil">body oil</a> before your skin dries all the way.'],
             ['3. Seal it', 'Massage in the <a href="shop.html#body-glaze">glaze</a>. Give elbows, knees and heels a little extra, and let it work while you sleep.'],
@@ -23,7 +23,7 @@
             ['The heart', 'Follow with the glaze in the same family, or something that plays off it.'],
             ['Three to try', 'Peachtree Princess glaze with Mango Dream oil, for a bright and juicy morning.<br>Sweet Auburn &amp; Vanilla glaze with Amber Spice oil, for a warm evening.<br>Pink Lenox glaze with Rose Petal oil, for something soft.'],
             ['Start small', 'One pump of oil and a little glaze. Give it ten minutes to settle on your skin before you add more.']] },
-        { id: 'morning', kind: 'Ritual', c: '#CFE02E', title: 'A morning that sticks', line: 'Do it while your coffee brews.', body: [
+        { id: 'morning', kind: 'How-to', c: '#CFE02E', title: 'A morning that sticks', line: 'Do it while your coffee brews.', body: [
             ['Rinse', 'Lukewarm water and a mild cleanser. Hot water takes your skin’s own oils with it.'],
             ['Wake up', 'A light layer of <a href="shop.html#body-oil">body oil</a> in something bright, like Citrus Zest or Grapefruit Glow.'],
             ['Seal', 'A thin layer of <a href="shop.html#body-glaze">glaze</a> on legs, arms and elbows. Get dressed once it has sunk in.'],

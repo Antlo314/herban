@@ -30,3 +30,16 @@ Then open http://localhost:3000. The admin is at `/admin.html`.
 
 A Vercel preview (any branch except `main`) reads the live settings, but saves to its own folders,
 starts with an empty inbox, and cannot take payments. See `PREVIEW` in `api/index.js`.
+
+## Going back to the previous site
+
+The site from before the redesign is commit `1993c3a`. To put it back, publish that commit again
+(or use the hosting dashboard's rollback). Nothing needs repairing:
+
+- The redesign saves its settings to its own folder (`herban-v2`). The previous site's settings are
+  only read, so its prices, words and pictures come back exactly as they were on launch day.
+- Logins, customers, orders, signups and messages are shared, so nothing from after launch is lost.
+- Prices or photos changed in the new admin after launch do not appear on the previous site.
+
+When the redesign is here to stay, set `STRONG_PASSWORDS` to `true` in `api/index.js`. The previous
+site cannot read that format, which is why it is off for now.
