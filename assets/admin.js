@@ -6,7 +6,9 @@
     const clone = o => JSON.parse(JSON.stringify(o));
     const view = $('#view');
     let token = sessionStorage.getItem('herbanAdminToken') || '';
-    let cfg = null, saved = null, notes = new Set(), inbox = null;
+    let cfg = null, saved = null, notes = new Set(), inbox = null, orders = null, showing = 'new';
+    const isTest = () => token === 'test-admin'; // the preview copy's way in, with made-up orders and messages
+    let wantsTest = new URLSearchParams(location.search).has('test');
 
     const CATS = { glaze: 'Body glaze', limited: 'Limited edition', oil: 'Body oil', men: 'For him', raw: 'Raw butters', carrier: 'Carrier oils' };
     const TYPES = { glaze: 'butter', limited: 'butter', oil: 'oil', men: 'men_glaze', raw: 'raw', carrier: 'carrier_oil' };
@@ -21,7 +23,9 @@
         ['about', 'Our story page', 'A wide photo. Not shown until you add one.', '']
     ];
     const THEME = { primaryColor: '#000000', accentColor: '#FC7ABA', backgroundColor: '#FFFFFF', textColor: '#000000', fontPairing: 'signature' };
+    const CARRIERS = ['USPS', 'UPS', 'FedEx', 'DHL', 'Other'], COUNTRIES = { CA: 'Canada', GB: 'United Kingdom' };
     const SECTIONS = [
+        ['orders', 'Orders', 'Who paid, what to pack and where it goes'],
         ['edit', 'Edit your pages', 'Tap any words or picture on your site and change it'],
         ['products', 'Products', 'Prices, photos, scents, sold out, add or remove'],
         ['photos', 'Photos', 'Add your own pictures to your pages and products'],
@@ -141,9 +145,27 @@
                 products: `${cfg.products.length} products` + (waiting ? `, ${waiting} need a real photo` : ''),
                 contact: [cfg.contact.email, cfg.contact.phone || 'no phone yet'].filter(Boolean).join(', ')
             };
-            view.innerHTML = `${cfg.preview ? '<p class="note">This is the preview copy. Try anything you like. Nothing here touches your live store.</p>' : ''}<h1>What do you want to change?</h1><div class="menu">${SECTIONS.map(([id, t, d], i) => `<a href="#${id}" class="${i ? '' : 'lead'}"><b>${t}</b><span>${esc(info[id] || d)}</span><i>›</i></a>`).join('')}</div>
-            <button class="btn" id="out" style="margin-top:22px">Sign out</button>`;
+            view.innerHTML = `${isTest() ? '<p class="note">This is the test admin. The orders and messages are made up, and nothing here touches the live store. Try anything you like.</p>' : cfg.preview ? '<p class="note">This is the preview copy. Try anything you like. Nothing here touches your live store.</p>' : ''}<h1>What do you want to do?</h1><div class="menu">${SECTIONS.map(([id, t, d], i) => `<a href="#${id}" class="${i < 2 ? 'lead' : ''}"><b>${t}</b><span>${esc(info[id] || d)}</span><i>›</i></a>`).join('')}</div>
+            <div class="row" style="margin-top:22px"><button class="btn" id="out">Sign out</button>${isTest() ? '<button class="btn" id="over">Start over</button>' : ''}</div>`;
+            const count = () => { const el = $('.menu a[href="#orders"] span'); if (el && orders) el.textContent = toShip() ? `${toShip()} to ship` : orders.list.length ? 'All caught up' : 'No orders yet'; };
+            count();
+            if (!orders || Date.now() - orders.at > 60000) loadOrders().then(count).catch(() => { /* the Orders page explains it */ });
+            if (isTest()) $('#over').onclick = async () => {
+                if (!confirm('Put the test copy back to how the live store is now?')) return;
+                try { await api('admin/start-over', { method: 'POST' }); orders = null; await load(); toast('Done. The test copy matches the live store again.'); } catch (e) { toast(e.message, true); }
+            };
             $('#out').onclick = () => { if (!isDirty() || confirm('You have unsaved changes. Sign out anyway?')) { cfg = null; signOut(); } };
+        },
+
+        async orders() {
+            view.innerHTML = head('Orders', 'Everyone who paid, newest first.') + '<p class="muted">Loading your orders…</p>';
+            try { await loadOrders(); } catch (e) {
+                if (location.hash !== '#orders') return;
+                view.innerHTML = head('Orders', 'Everyone who paid, newest first.') + `<div class="card stack"><p>${esc(e.message)}</p><div><button class="btn primary" id="again">Try again</button></div></div>`;
+                $('#again').onclick = () => screens.orders();
+                return;
+            }
+            if (location.hash === '#orders') drawOrders();
         },
 
         edit() {
@@ -302,6 +324,80 @@
             };
         }
     };
+
+    /* ---------- orders ---------- */
+    const stage = o => (o.total > 0 && o.refunded >= o.total ? 'refunded' : o.shippedAt ? 'shipped' : 'new');
+    const toShip = () => orders.list.filter(o => stage(o) === 'new').length;
+    const firstName = o => (o.name || '').trim().split(' ')[0] || 'the customer';
+    const addressOf = o => { const a = o.address; return a ? [a.line1, a.line2, `${a.city}, ${a.state} ${a.zip}`.trim(), a.country && a.country !== 'US' ? COUNTRIES[a.country] || a.country : ''].filter(Boolean) : []; };
+    const day = t => { const d = new Date(t), ago = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }); };
+    const clock = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const mailTo = (o, subject, lines) => `mailto:${encodeURIComponent(o.email).replace('%40', '@')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent([`Hi ${firstName(o)},`, '', ...lines].join('\r\n'))}`;
+    const shippedMail = o => mailTo(o, 'Your Herban Alchemy order is on the way', [`Your order ${o.number} is on the way.`, '', ...(o.tracking ? [`${o.carrier && o.carrier !== 'Other' ? o.carrier + ' tracking' : 'Tracking'} number: ${o.tracking}`, HERBAN.trackUrl(o.carrier, o.tracking), ''].filter((x, i) => x || i > 1) : []), 'Thank you for shopping with us!', 'Herban Alchemy']);
+
+    async function loadOrders(older) {
+        const r = await api('admin/orders' + (older ? '?after=' + encodeURIComponent(orders.after) : ''));
+        const list = older ? [...orders.list, ...r.orders.filter(o => !orders.list.some(x => x.id === o.id))] : r.orders;
+        orders = { ...r, list, at: Date.now() };
+    }
+    async function markOrders(ids, shipped, carrier = '', tracking = '') {
+        const r = await api('admin/orders', { method: 'POST', body: { ids, shipped, carrier, tracking } });
+        orders.list.forEach(o => Object.assign(o, r.marks[o.id]));
+    }
+    function orderCard(o) {
+        const s = stage(o), url = HERBAN.trackUrl(o.carrier, o.tracking), lines = addressOf(o);
+        const tag = { new: '<span class="tag">To ship</span>', shipped: `<span class="tag ok">Shipped ${esc(day(o.shippedAt).toLowerCase().replace(/^[a-z]{3} \d/, m => m[0].toUpperCase() + m.slice(1)))}</span>`, refunded: '<span class="tag bad">Refunded</span>' }[s];
+        return `<article class="card ord" data-o="${esc(o.id)}"><div class="row between"><h2>${esc(o.name || o.email || 'Customer')}</h2>${tag}</div>
+        <p class="muted">${esc(o.number)}, ${esc(day(o.paidAt).replace(/^(To|Yes)/, m => m.toLowerCase()))} at ${clock(o.paidAt)}</p>
+        <div class="ord-items">${o.items.map(i => { const p = HERBAN.findProduct(i), main = i.scent || i.name, size = p && p.size ? esc(p.size).replace(/ /g, '&nbsp;') : ''; return `<div class="ord-i">${p ? HERBAN.picture(p, i.scent, { alt: '' }) : '<span class="pic"></span>'}<span><b>${esc(main)}</b>${i.scent && i.scent !== i.name ? `<span class="muted">${esc(i.name)}${size && ', ' + size}</span>` : size && `<span class="muted">${size}</span>`}</span><b class="n${i.qty > 1 ? ' many' : ''}" aria-label="${i.qty} of these">× ${i.qty}</b></div>`; }).join('') || '<p class="muted">Open it in Stripe to see what was bought.</p>'}</div>
+        <div class="ord-to">${lines.length ? `<b>Ship to</b><p>${[o.name, ...lines].filter(Boolean).map(esc).join('<br>')}</p>` : '<p>No address on this order. Check it in Stripe before you send anything.</p>'}</div>
+        ${o.tracking ? `<p>${esc(o.carrier && o.carrier !== 'Other' ? o.carrier : 'Tracking')} <b class="num">${esc(o.tracking)}</b>${url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">Track it</a>` : ''}</p>` : ''}
+        <p class="muted">${money(o.total)} paid, ${o.shipping ? `${money(o.shipping)} of it for shipping` : 'free shipping'}${o.refunded && s !== 'refunded' ? `. ${money(o.refunded)} was refunded` : ''}${o.disputed ? '. <b>The customer disputed this payment. Check Stripe before you ship.</b>' : ''}</p>
+        <div class="row">${s === 'new' ? '<button class="btn primary" data-do="ship">Mark as shipped</button>' : ''}${lines.length && s === 'new' ? '<button class="btn" data-do="copy">Copy address</button>' : ''}${o.email ? `<a class="btn" href="${esc(s === 'shipped' ? shippedMail(o) : mailTo(o, `Your Herban Alchemy order ${o.number}`, ['']))}">${s === 'shipped' && o.tracking ? 'Email the tracking' : 'Email ' + esc(firstName(o))}</a>` : ''}${s === 'shipped' ? `<button class="btn" data-do="ship">${o.tracking ? 'Change tracking' : 'Add tracking'}</button>` : ''}${o.stripeUrl ? `<a class="btn" href="${esc(o.stripeUrl)}" target="_blank" rel="noopener">${s === 'refunded' ? 'See it in Stripe' : 'Refund in Stripe'}</a>` : ''}</div></article>`;
+    }
+    function drawOrders() {
+        const n = toShip(), list = orders.list.filter(o => showing === 'all' || stage(o) === showing);
+        const none = showing === 'shipped' ? 'Nothing is marked as shipped yet.' : orders.list.length ? 'You’re all caught up. New orders show up here as soon as someone pays.' : 'No orders yet. They show up here as soon as someone pays.';
+        view.innerHTML = head('Orders', 'Everyone who paid, newest first.', '<button class="btn small" id="again">Refresh</button>') + (orders.sample ? `<p class="note">These orders are made up, so try every button. On the live store Kiara sees her real ones here. ${orders.live ? 'Her Stripe account answered just now, so the live page is ready.' : 'Her Stripe account did not answer just now, so check that before this goes live.'}</p>` : '') + `
+        <div class="row pick" role="group" aria-label="Which orders">${[['new', n ? `To ship (${n})` : 'To ship'], ['shipped', 'Shipped'], ['all', 'All']].map(([k, l]) => `<button class="btn" data-show="${k}" aria-pressed="${k === showing}">${l}</button>`).join('')}</div>
+        <div class="list ords">${list.map(orderCard).join('') || `<p class="card muted">${none}</p>`}</div>
+        <div class="row" style="margin-top:16px">${orders.more ? '<button class="btn" id="older">Show older orders</button>' : ''}${showing === 'new' && n > 1 ? `<button class="btn" id="allsent">I already sent all of these</button>` : ''}</div>`;
+        const busy = async (b, run) => { b.disabled = true; try { await run(); } catch (e) { toast(e.message, true); b.disabled = false; } };
+        $('#again').onclick = e => busy(e.target, async () => { await loadOrders(); drawOrders(); toast('Up to date.'); });
+        if ($('#older')) $('#older').onclick = e => busy(e.target, async () => { await loadOrders(true); drawOrders(); });
+        if ($('#allsent')) $('#allsent').onclick = e => { if (confirm(`Mark all ${n} as shipped? You can change any of them back.`)) busy(e.target, async () => { await markOrders(orders.list.filter(o => stage(o) === 'new').map(o => o.id), true); drawOrders(); toast('All marked as shipped.'); }); };
+        view.querySelectorAll('[data-show]').forEach(b => { b.onclick = () => { showing = b.dataset.show; drawOrders(); }; });
+        view.querySelectorAll('[data-do]').forEach(b => {
+            const o = orders.list.find(x => x.id === b.closest('[data-o]').dataset.o);
+            b.onclick = {
+                ship: () => shipOrder(o),
+                copy: () => navigator.clipboard.writeText([o.name, ...addressOf(o)].filter(Boolean).join('\n')).then(() => toast('Address copied.'), () => toast('This phone would not copy it. Press and hold the address instead.', true))
+            }[b.dataset.do];
+        });
+    }
+    function shipOrder(o) {
+        const was = !!o.shippedAt;
+        const card = sheet(`<div class="sheet-head"><h2 id="sheet-title">${was ? 'Tracking' : 'Mark as shipped'}</h2><button class="btn small" data-close>Close</button></div>
+        <form class="stack" id="shipit"><p>${esc(o.number)} to <b>${esc(o.name)}</b>${o.address ? ` in ${esc(o.address.city)}, ${esc(o.address.state)}` : ''}</p>
+        <div class="two"><label>Tracking number<input name="tracking" value="${esc(o.tracking)}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80"><small>You can leave this empty.</small></label>
+        <label>Carrier<select name="carrier">${CARRIERS.map(c => `<option ${c === o.carrier ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+        <div class="sheet-foot">${was ? '<button type="button" class="btn" id="unship">Not shipped yet</button>' : ''}<button class="btn primary">${was ? 'Save' : 'Mark as shipped'}</button></div></form>`);
+        if (was) $('#unship', card).onclick = async e => {
+            e.target.disabled = true;
+            try { await markOrders([o.id], false); closeSheet(); drawOrders(); toast('Moved back to “To ship”.'); } catch (x) { e.target.disabled = false; toast(x.message, true); }
+        };
+        $('#shipit', card).onsubmit = async e => {
+            e.preventDefault();
+            const f = new FormData(e.target), tracking = f.get('tracking').trim(), b = $('.primary', card);
+            b.disabled = true;
+            try { await markOrders([o.id], true, tracking ? f.get('carrier') : '', tracking); } catch (x) { b.disabled = false; return toast(x.message, true); }
+            drawOrders();
+            if (!o.email) { closeSheet(); return toast(was ? 'Saved.' : 'Marked as shipped.'); }
+            sheet(`<div class="sheet-head"><h2 id="sheet-title">${was ? 'Saved' : 'Marked as shipped'}</h2><button class="btn small" data-close>Done</button></div>
+            <p>Want to let ${esc(firstName(o))} know? This opens a ready-to-send email on your phone. If they have an account, they can also see it there.</p>
+            <div class="sheet-foot"><a class="btn primary" href="${esc(shippedMail(o))}">Email ${esc(firstName(o))}</a></div>`);
+        };
+    }
 
     /* ---------- product editor ---------- */
     function editProduct(id) {
@@ -485,15 +581,14 @@
         $('#app').hidden = true; $('#savebar').hidden = true; $('#gate').hidden = false;
         const form = $('#gate-form');
         form.username.value = localStorage.getItem('herbanAdminUser') || '';
-        let setup = false;
-        try { setup = !(await (await fetch('/api/admin-status')).json()).configured; } catch (e) { /* show sign in */ }
+        let setup = false, door = {};
+        try { door = await (await fetch('/api/admin-status')).json(); setup = !door.configured; } catch (e) { /* show sign in */ }
         if (setup) { $('#gate-title').textContent = 'Create your admin login'; $('#gate-help').textContent = 'Pick a username and a password of at least 8 characters.'; $('button', form).textContent = 'Create login'; }
-        form.onsubmit = async e => {
-            e.preventDefault();
+        const enter = async body => {
             const err = $('#gate-error');
             err.hidden = true;
             try {
-                const res = await fetch('/api/' + (setup ? 'admin-setup' : 'login'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: form.username.value, password: form.password.value }) });
+                const res = await fetch('/api/' + (setup ? 'admin-setup' : 'login'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'That did not work. Try again.');
                 token = data.token; sessionStorage.setItem('herbanAdminToken', token);
@@ -502,6 +597,13 @@
                 if (cfg) { $('#gate').hidden = true; $('#app').hidden = false; changed(); } else await load();
             } catch (x) { err.textContent = x.message; err.hidden = false; }
         };
+        form.onsubmit = e => { e.preventDefault(); enter({ username: form.username.value, password: form.password.value }); };
+        // Only the preview copy has this door. The live store's server does not know it.
+        if (door.preview && !$('#test-in')) {
+            $('#gate-help').insertAdjacentHTML('beforebegin', '<button type="button" class="btn primary wide" id="test-in">Open the test admin</button><p class="muted">No password needed. The orders and messages are made up, and nothing here touches the live store.</p><hr>');
+            $('#test-in').onclick = () => enter({ test: true });
+        }
+        if (door.preview && wantsTest) { wantsTest = false; enter({ test: true }); }
     }
     if (token) load().catch(e => { if (token) { $('#app').hidden = false; view.innerHTML = `<div class="card stack"><h2>Could not load your site</h2><p>${esc(e.message)}</p><button class="btn primary" onclick="location.reload()">Try again</button></div>`; } });
     else signOut();

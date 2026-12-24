@@ -44,6 +44,7 @@ app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(express.static(path.join(process.cwd(), './')));
 
 const siteConfig = require('../lib/site-config');
+const { orderNumber, fromCheckout, isStoreOrder, sampleOrders, sampleInbox } = require('../lib/orders');
 const { isStockImage, packFor } = require('../assets/herban-core.js');
 
 const CONFIG_PATH = path.join(__dirname, '..', 'data', 'config.json');
@@ -51,12 +52,14 @@ const SECRETS_PATH = path.join(__dirname, '..', 'data', 'secrets.json');
 const LEADS_PATH = path.join(__dirname, '..', 'data', 'leads.json');
 const CUSTOMERS_PATH = path.join(__dirname, '..', 'data', 'customers.json');
 const PENDING_ORDERS_PATH = path.join(__dirname, '..', 'data', 'pending_orders.json');
+const ORDERS_PATH = path.join(__dirname, '..', 'data', 'orders.json'); // what the owner marked: shipped, carrier, tracking
 
 const TMP_CONFIG_PATH = path.join(os.tmpdir(), 'herban_config.json');
 const TMP_SECRETS_PATH = path.join(os.tmpdir(), 'herban_secrets.json');
 const TMP_LEADS_PATH = path.join(os.tmpdir(), 'herban_leads.json');
 const TMP_CUSTOMERS_PATH = path.join(os.tmpdir(), 'herban_customers.json');
 const TMP_PENDING_ORDERS_PATH = path.join(os.tmpdir(), 'herban_pending_orders.json');
+const TMP_ORDERS_PATH = path.join(os.tmpdir(), 'herban_orders.json');
 
 // ==========================================
 // PERSISTENT STORAGE (Vercel Blob)
@@ -101,7 +104,8 @@ const STORE_NAMES = {
     [SECRETS_PATH]: 'secrets',
     [LEADS_PATH]: 'leads',
     [CUSTOMERS_PATH]: 'customers',
-    [PENDING_ORDERS_PATH]: 'pending_orders'
+    [PENDING_ORDERS_PATH]: 'pending_orders',
+    [ORDERS_PATH]: 'orders'
 };
 
 // Blob URLs are publicly accessible, so the secrets store is encrypted
@@ -222,6 +226,7 @@ async function readJSON(filePath, defaultData = {}) {
     if (filePath === LEADS_PATH) tmpPath = TMP_LEADS_PATH;
     if (filePath === CUSTOMERS_PATH) tmpPath = TMP_CUSTOMERS_PATH;
     if (filePath === PENDING_ORDERS_PATH) tmpPath = TMP_PENDING_ORDERS_PATH;
+    if (filePath === ORDERS_PATH) tmpPath = TMP_ORDERS_PATH;
 
     if (tmpPath && fs.existsSync(tmpPath)) {
         try {
@@ -275,6 +280,7 @@ async function writeJSON(filePath, data) {
             if (filePath === LEADS_PATH) tmpPath = TMP_LEADS_PATH;
             if (filePath === CUSTOMERS_PATH) tmpPath = TMP_CUSTOMERS_PATH;
             if (filePath === PENDING_ORDERS_PATH) tmpPath = TMP_PENDING_ORDERS_PATH;
+            if (filePath === ORDERS_PATH) tmpPath = TMP_ORDERS_PATH;
 
             if (tmpPath) {
                 fs.mkdirSync(path.dirname(tmpPath), { recursive: true });
@@ -479,6 +485,19 @@ async function retrieveCheckoutSession(secretKey, sessionId) {
     return stripe.checkout.sessions.retrieve(sessionId);
 }
 
+/** Paid checkouts of this store, newest first, with what was bought and whether it was refunded. */
+async function listPaidCheckouts(secretKey, after, limit = 30) {
+    const params = { limit, status: 'complete', expand: ['data.line_items', 'data.payment_intent.latest_charge'], ...(after ? { starting_after: after } : {}) };
+    const direct = !!process.env.VERCEL, stripe = direct ? null : createStripeClient(secretKey);
+    const query = new URLSearchParams(Object.entries(params).flatMap(([k, v]) => (Array.isArray(v) ? v.map(x => [k + '[]', x]) : [[k, String(v)]])));
+    const page = await (direct ? stripeHttpsGet(secretKey, `/checkout/sessions?${query}`) : stripe.checkout.sessions.list(params));
+    const all = page.data || [], mine = all.filter(isStoreOrder);
+    for (const s of mine) { // Stripe sends only the first ten different items along
+        if (s.line_items && s.line_items.has_more) s.line_items = await (direct ? stripeHttpsGet(secretKey, `/checkout/sessions/${s.id}/line_items?limit=100`) : stripe.checkout.sessions.listLineItems(s.id, { limit: 100 }));
+    }
+    return { mine, more: !!page.has_more, last: all.length ? all[all.length - 1].id : after };
+}
+
 // Stripe secret key: Vercel env vars in production; secrets.json fallback for local dev/tests.
 async function getStripeSecretKey() {
     const envKey = sanitizeStripeKey(getStripeEnvRaw());
@@ -602,12 +621,18 @@ async function getAdminUsername() {
     return secrets.adminUsername || process.env.ADMIN_USERNAME || 'admin';
 }
 
+// The preview copy can be opened without a password, to look around. It only ever holds made-up orders
+// and messages and its own settings. None of this exists on the live store, where PREVIEW is false.
+const TEST_ADMIN = 'test-admin';
+const notInTest = (req, res, next) => (req.testAdmin ? res.status(400).json({ error: 'That part is switched off in the test admin.' }) : next());
+
 async function checkAuth(req, res, next) {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
         return res.status(401).json({ error: 'Unauthorized: Missing token' });
     }
     const token = authHeader.split(' ')[1];
+    if (PREVIEW && token === TEST_ADMIN) { req.testAdmin = true; return next(); }
     const adminPassword = await getAdminPassword();
     const envPassword = process.env.ADMIN_PASSWORD || '';
     const valid = (adminPassword && token === adminPassword) || (envPassword && token === envPassword);
@@ -702,7 +727,7 @@ app.get('/api/secrets', checkAuth, async (req, res) => {
     const openaiApiKey = secrets.openaiApiKey || process.env.OPENAI_API_KEY;
     const stripeSecretKey = await getStripeSecretKey();
     const stripeFromEnv = !!(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_SECRET_KEY.trim());
-    const adminUsername = await getAdminUsername();
+    const adminUsername = req.testAdmin ? 'test' : await getAdminUsername();
     // Exclude actual password for safety, return mask details. The username is not a secret.
     res.json({
         adminUsername,
@@ -715,7 +740,7 @@ app.get('/api/secrets', checkAuth, async (req, res) => {
     });
 });
 
-app.post('/api/secrets', checkAuth, async (req, res) => {
+app.post('/api/secrets', checkAuth, notInTest, async (req, res) => {
     const { geminiApiKey, openaiApiKey, adminUsername, adminPassword } = req.body;
     const secrets = await readJSON(SECRETS_PATH);
 
@@ -740,9 +765,29 @@ app.post('/api/secrets', checkAuth, async (req, res) => {
     }
 });
 
+// TEST ADMIN — a few made-up messages, and a way to put the preview copy back to how the live store is now
+async function fillTestInbox() {
+    const now = await readJSON(LEADS_PATH, { leads: [] });
+    if (now.filled) return;
+    const made = sampleInbox();
+    await writeJSON(LEADS_PATH, { ...now, filled: true, leads: [...made.leads, ...(now.leads || [])], messages: [...made.messages, ...(now.messages || [])] });
+}
+if (PREVIEW) app.post('/api/admin/start-over', checkAuth, async (req, res) => {
+    if (useBlob) {
+        const { blobs } = await blobList({ prefix: 'herban-preview/', token: BLOB_TOKEN, limit: 1000 });
+        if (blobs.length) await blobDel(blobs.map(b => b.url), { token: BLOB_TOKEN });
+    } else [LEADS_PATH, ORDERS_PATH].forEach(f => fs.rmSync(f, { force: true }));
+    await fillTestInbox();
+    res.json({ success: true });
+});
+
 // LOGIN
 app.post('/api/login', async (req, res) => {
     const { username, password } = req.body;
+    if (PREVIEW && req.body.test === true) {
+        await fillTestInbox();
+        return res.json({ success: true, token: TEST_ADMIN, username: '' });
+    }
     const adminPassword = await getAdminPassword();
     const adminUsername = await getAdminUsername();
     if (!adminPassword) {
@@ -1044,7 +1089,7 @@ app.post('/api/chat', async (req, res) => {
     // could run their own bot on the store's AI account.
     if (isThemeGen || req.body.systemPrompt) {
         let signedIn = false;
-        await checkAuth(req, res, () => { signedIn = true; });
+        await checkAuth(req, res, () => notInTest(req, res, () => { signedIn = true; }));
         if (!signedIn) return;
     }
 
@@ -1162,7 +1207,7 @@ app.post('/api/chat', async (req, res) => {
 });
 
 // IMAGE GENERATION PROXY (Protected)
-app.post('/api/generate-image', checkAuth, async (req, res) => {
+app.post('/api/generate-image', checkAuth, notInTest, async (req, res) => {
     const { prompt, target, engine } = req.body;
     if (!prompt || !target || !engine) {
         return res.status(400).json({ error: 'Prompt, target, and engine are required' });
@@ -1531,7 +1576,7 @@ async function recordPaidOrder(session) {
         street: [a.line1, a.line2].filter(Boolean).join(', '), city: a.city || '', state: a.state || '', zip: a.postal_code || ''
     } : null;
     const order = {
-        orderId: 'HA-' + Math.floor(100000 + Math.random() * 900000), stripeSessionId: session.id,
+        orderId: orderNumber(session.id), stripeSessionId: session.id,
         date: new Date().toISOString(), total: pending.total, status: 'Processing',
         items: pending.items.map(i => ({ id: i.id || null, name: i.name, qty: i.qty, price: i.price, image: i.image || '', scent: i.scent || '' }))
     };
@@ -1549,6 +1594,61 @@ async function recordPaidOrder(session) {
     delete pendingData.pendingOrders[session.id];
     await writeJSON(PENDING_ORDERS_PATH, pendingData);
     return order;
+}
+
+// ORDERS (admin). Paid orders are read from Stripe each time; the marks are ours.
+app.get('/api/admin/orders', checkAuth, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const [saved, config, key] = await Promise.all([readJSON(ORDERS_PATH, { orders: {} }), getMergedConfig(), getStripeSecretKey()]);
+    const marks = saved.orders || {}, products = config.products || [];
+    if (PREVIEW) {
+        // Made-up orders only. One real page is read and thrown away, just to say whether the live store's Orders page will work.
+        const live = await listPaidCheckouts(key, '', 3).then(p => { p.mine.forEach(s => fromCheckout(s, { products })); return true; }, err => { console.error('Orders check:', err.type || '', err.code || '', err.message); return false; });
+        return res.json({ sample: true, live, more: false, after: '', orders: sampleOrders().map(o => ({ ...o, ...marks[o.id] })) });
+    }
+    if (!key) return res.status(503).json({ error: 'Stripe is not connected, so there are no orders to show yet.' });
+    let after = /^cs_\w+$/.test(req.query.after || '') ? req.query.after : '', more = true;
+    const found = [];
+    try {
+        for (let i = 0; i < 4 && more && found.length < 10; i++) {
+            const page = await listPaidCheckouts(key, after);
+            found.push(...page.mine); more = page.more; after = page.last;
+        }
+    } catch (err) {
+        console.error('Orders could not be read from Stripe:', err.type || '', err.code || '', err.message);
+        return res.status(502).json({ error: 'Stripe did not answer, so your orders can’t be shown right now. Nothing is lost. Try again in a minute.' });
+    }
+    const recorded = Object.fromEntries((await readJSON(CUSTOMERS_PATH, { customers: [] })).customers.flatMap(c => c.orders || []).filter(o => o.stripeSessionId).map(o => [o.stripeSessionId, o]));
+    res.json({ more, after, orders: found.map(s => fromCheckout(s, { products, recorded: recorded[s.id], mark: marks[s.id] })).sort((a, b) => b.paidAt.localeCompare(a.paidAt)) });
+});
+
+app.post('/api/admin/orders', checkAuth, async (req, res) => {
+    const { shipped } = req.body || {}, ids = [].concat((req.body || {}).ids || []).slice(0, 200);
+    const known = PREVIEW ? sampleOrders().map(o => o.id) : null;
+    if (!ids.length || ids.some(id => typeof id !== 'string' || (known ? !known.includes(id) : !/^cs_\w{4,200}$/.test(id)))) return res.status(400).json({ error: 'That order could not be found.' });
+    const text = (v, max) => (typeof v === 'string' ? v.replace(/[<>\s]+/g, ' ').trim().slice(0, max) : '');
+    const data = await readJSON(ORDERS_PATH, { orders: {} }), marks = data.orders || {}, now = new Date().toISOString();
+    for (const id of ids) {
+        const before = marks[id] || {};
+        marks[id] = shipped ? { shippedAt: before.shippedAt || now, carrier: text(req.body.carrier, 40), tracking: text(req.body.tracking, 80) } : { shippedAt: '', carrier: '', tracking: '' };
+    }
+    if (!(await writeJSON(ORDERS_PATH, { ...data, orders: marks }))) return res.status(500).json({ error: 'That did not save because storage did not respond. Please try again.' });
+    if (!PREVIEW) await showOnAccounts(ids, marks).catch(err => console.error('Shipping status did not reach the account page:', err));
+    res.json({ success: true, marks: Object.fromEntries(ids.map(id => [id, marks[id]])) });
+});
+
+/** The customer sees the same status and tracking number on their account page. */
+async function showOnAccounts(ids, marks) {
+    const find = (data, id) => data.customers.flatMap(c => c.orders || []).find(o => o.stripeSessionId === id);
+    let data = await readJSON(CUSTOMERS_PATH, { customers: [] });
+    if (ids.length === 1 && !find(data, ids[0])) { // the shopper left before the thank-you page, so it was never added to the account
+        const session = await retrieveCheckoutSession(await getStripeSecretKey(), ids[0]);
+        if (session && session.payment_status === 'paid' && await recordPaidOrder(session)) data = await readJSON(CUSTOMERS_PATH, { customers: [] });
+    }
+    const orders = ids.map(id => [find(data, id), marks[id]]).filter(([o]) => o);
+    if (!orders.length) return;
+    orders.forEach(([o, m]) => Object.assign(o, { status: m.shippedAt ? 'Shipped' : 'Processing', carrier: m.carrier, tracking: m.tracking }));
+    await writeJSON(CUSTOMERS_PATH, data);
 }
 
 // STRIPE CHECKOUT VERIFICATION ENDPOINT (Public success callback)
