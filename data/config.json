@@ -18,7 +18,7 @@
   },
   "footer": {
     "description": "Luxury body care for every skin tone.",
-    "contactEmail": "glow@herbanalchemy.com",
+    "contactEmail": "kiara@herbanalchemyskincare.com",
     "instagramLink": "https://www.instagram.com/herban_alchemynaturalskincare",
     "copyright": "© 2026 Herban Alchemy. All rights reserved.",
     "socials": {
@@ -362,7 +362,7 @@
       "soldOut": false
     }
   ],
-  "version": 3,
+  "version": 4,
   "rev": 0,
   "trash": [
     {
@@ -382,7 +382,9 @@
   "content": {},
   "siteImages": {},
   "contact": {
-    "email": "glow@herbanalchemy.com",
+    "email": "kiara@herbanalchemyskincare.com",
+    "service": "customerservice@herbanalchemyskincare.com",
+    "wholesale": "wholesale@herbanalchemyskincare.com",
     "phone": "",
     "address": "",
     "hours": "Monday – Friday: 9am – 6pm EST\nSaturday: 10am – 4pm EST\nSunday: Closed"

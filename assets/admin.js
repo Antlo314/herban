@@ -184,7 +184,8 @@
             const c = cfg.contact, so = cfg.footer.socials = cfg.footer.socials || {};
             const f = (k, label, type, hint = '') => `<label>${label}<input type="${type}" data-c="${k}" value="${esc(c[k])}">${hint ? `<small>${hint}</small>` : ''}</label>`;
             view.innerHTML = head('Contact info', 'This updates everywhere on your site. Anything you leave empty is not shown.') + `<div class="stack">
-            <div class="card stack">${f('email', 'Email', 'email')}${f('phone', 'Phone', 'tel')}
+            <div class="card stack"><h2>Email</h2>${f('email', 'Main', 'email', 'On the Contact page.')}${f('service', 'Customer service', 'email', 'On the Contact, Returns and order pages. If you clear it, Returns and orders use your main email.')}${f('wholesale', 'Wholesale', 'email', 'On the Contact page.')}</div>
+            <div class="card stack"><h2>Phone, address and hours</h2>${f('phone', 'Phone', 'tel')}
             <label>Address<textarea data-c="address" rows="3">${esc(c.address)}</textarea></label><label>Hours<textarea data-c="hours" rows="4">${esc(c.hours)}</textarea></label></div>
             <div class="card stack"><h2>Social links</h2>${['instagram', 'tiktok', 'facebook', 'youtube', 'pinterest', 'twitter', 'amazon'].map(k => `<label>${{ tiktok: 'TikTok', youtube: 'YouTube', twitter: 'X (Twitter)', amazon: 'Amazon shop' }[k] || k[0].toUpperCase() + k.slice(1)}<input type="url" data-s="${k}" value="${esc(so[k])}" placeholder="https://"></label>`).join('')}</div></div>`;
             view.oninput = e => {

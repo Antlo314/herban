@@ -75,9 +75,9 @@
             if (el.innerHTML !== html) el.innerHTML = html;
         });
         if (contact) scope.querySelectorAll('[data-contact]').forEach(el => {
-            const k = el.dataset.contact, v = (contact[k] || '').trim();
+            const k = el.dataset.contact, v = (contact[k] || contact[el.dataset.or] || '').trim(); // data-or: what to show when this one is empty
             (el.closest('[data-contact-block]') || el).hidden = !v;
-            el.innerHTML = esc(v).replace(/\n/g, '<br>');
+            el.innerHTML = esc(v).replace(/\n/g, '<br>').replace('@', '@<wbr>'); // long addresses may break after the @
             if (el.tagName === 'A') el.href = k === 'phone' ? 'tel:' + v.replace(/[^\d+]/g, '') : 'mailto:' + v;
         });
         scope.querySelectorAll('[data-slot]').forEach(el => {

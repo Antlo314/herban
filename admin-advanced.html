@@ -2306,7 +2306,7 @@
             if (!storefrontConfig.footer) {
                 storefrontConfig.footer = {
                     description: "Luxury body care for every skin tone.",
-                    contactEmail: "glow@herbanalchemy.com",
+                    contactEmail: "kiara@herbanalchemyskincare.com",
                     instagramLink: "https://www.instagram.com/herban_alchemynaturalskincare",
                     copyright: "© 2026 Herban Alchemy. All rights reserved."
                 };
@@ -2435,7 +2435,7 @@
             try {
                 const res = await fetch('/api/chat', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
                     body: JSON.stringify({
                         message: prompt,
                         systemPrompt: systemPrompt,
@@ -2563,7 +2563,7 @@
             
             storefrontConfig.footer = {
                 description: "Luxury body care for every skin tone.",
-                contactEmail: "glow@herbanalchemy.com",
+                contactEmail: "kiara@herbanalchemyskincare.com",
                 instagramLink: "https://www.instagram.com/herban_alchemynaturalskincare",
                 copyright: "© 2026 Herban Alchemy. All rights reserved."
             };

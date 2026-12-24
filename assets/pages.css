@@ -82,6 +82,11 @@
 .facts { display: grid; gap: 28px; align-content: start; }
 .facts h2 { margin-bottom: 8px; font-size: 32px; }
 .facts a { font-weight: 700; overflow-wrap: anywhere; }
+.mails p { margin: 0; }
+.mails p + p { margin-top: 14px; }
+.mails a { display: table; }
+.mails:not(:has(p:not([hidden]))) { display: none; } /* no address at all */
+.mails:not(:has(p:not([hidden]) ~ p:not([hidden]))) span { display: none; } /* just one, so it needs no label */
 .strip { display: grid; grid-template-columns: 1fr 1fr; }
 .strip div { background: var(--c); color: #000; padding: 20px var(--pad) 22px; min-height: 128px; display: grid; align-content: space-between; gap: 10px; }
 .strip div:nth-child(even) { padding-left: 18px; }

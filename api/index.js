@@ -1040,12 +1040,23 @@ app.post('/api/chat', async (req, res) => {
     const chatbot = config.chatbot || { enabled: true, model: 'gemini', systemPrompt: '' };
     const isThemeGen = req.body.isThemeGen || false;
 
+    // Only the signed-in admin's theme tool may bring its own instructions. Otherwise anyone
+    // could run their own bot on the store's AI account.
+    if (isThemeGen || req.body.systemPrompt) {
+        let signedIn = false;
+        await checkAuth(req, res, () => { signedIn = true; });
+        if (!signedIn) return;
+    }
+
     if (!chatbot.enabled && !isThemeGen) {
         return res.status(400).json({ error: 'Chatbot is currently disabled' });
     }
 
+    const { email, service, wholesale, phone } = config.contact || {};
+    const reach = [service && `${service} for orders, returns and help`, wholesale && `${wholesale} for wholesale`, email && `${email} for everything else`, phone && `phone ${phone}`].filter(Boolean).join('; ') || 'the Contact page on this site';
     const systemPrompt = (req.body.systemPrompt || chatbot.systemPrompt || 'You are Aura, an AI assistant for Herban Alchemy.')
-        + (isThemeGen ? '' : '\n\nHouse style: never use the words "ritual" or "melanated". Say "routine" and "every skin tone" instead.');
+        + (isThemeGen ? '' : '\n\nHouse style: never use the words "ritual" or "melanated". Say "routine" and "every skin tone" instead.'
+            + `\n\nHow customers reach the store: ${reach}. Never give out any other email, phone number or address.`);
     const activeModel = chatbot.model || 'gemini';
     const geminiApiKey = secrets.geminiApiKey || process.env.GEMINI_API_KEY;
     const openaiApiKey = secrets.openaiApiKey || process.env.OPENAI_API_KEY;
