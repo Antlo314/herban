@@ -133,6 +133,8 @@
         if ('again' in b.dataset) { ans = []; ask(); }
     });
     ask();
+    // step two shows the real jar and bottle: have them ready before the first tap
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); ['jar', 'oil'].forEach(k => { new Image().src = `assets/pack/${k}-s.webp`; }); } }, { rootMargin: '900px 0px' }).observe(box);
 
     /* ---------- skin tones: one is open, with the right jar standing in it ---------- */
     const S = window.HERBAN_SHADES, tonesBox = $('.tones');

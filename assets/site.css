@@ -232,8 +232,8 @@ select { background-image: linear-gradient(45deg, transparent 50%, currentColor 
 .cut > svg, .cut > .half { width: 100%; height: auto; aspect-ratio: 2; }
 .gap { display: grid; grid-template-rows: 1fr; align-items: center; justify-items: center; width: max-content; max-width: 152%; transition: grid-template-rows .75s var(--ease), padding .45s var(--ease); }
 .gap > * { min-height: 0; font: 800 19px/1.35 var(--text); letter-spacing: 0; text-wrap: balance; transition: opacity .3s .22s; }
-.shut .gap { grid-template-rows: 0fr; }
-.shut .gap > * { opacity: 0; }
+.shut .gap { grid-template-rows: 0fr; padding-block: 0 !important; transition: none; } /* shuts at once, before anyone sees; only the opening moves */
+.shut .gap > * { opacity: 0; transition: none; }
 @media (hover: hover) { :is(a, button):hover > .cut .gap { padding-block: 5px; } }
 
 /* ---------- touch it and it turns to gold, from where your finger landed ---------- */

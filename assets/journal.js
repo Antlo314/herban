@@ -19,6 +19,7 @@
     const list = document.getElementById('stories');
     list.innerHTML = STORIES.map(s => `<a class="poster story-c" href="#${s.id}" data-story="${s.id}" style="--c:${s.c}">${H.cut(s.art[0], s.title, s.art[1])}</a>`).join('');
     if (H.openCuts) H.openCuts(list);
+    addEventListener('load', () => ['jar', 'oil'].forEach(k => { new Image().src = `assets/pack/${k}-s.webp`; })); // ready before a story opens
     const pic = a => (typeof a === 'string' && a.startsWith('pack:') ? `<img src="assets/pack/${a.slice(5)}-s.webp" alt="" width="420" height="504">` : H.cut([].concat(a)[0], '', [].concat(a)[1]));
     const d = document.createElement('dialog');
     d.className = 'sheet read'; document.body.append(d);
