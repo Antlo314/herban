@@ -25,7 +25,8 @@
 
     const CACHE = 'herbanConfigCache';
     const H = root.HERBAN = { config: null, isStockImage, packFor };
-    try { H.config = JSON.parse(localStorage.getItem(CACHE)); } catch (e) { /* first visit */ }
+    // What was saved on the last visit, so the page is right at first paint. Settings from an older version of the site don't fit this one.
+    try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c && c.version >= 5) H.config = c; } catch (e) { /* first visit */ }
 
     const esc = H.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     /** The carrier's own page for a package. Empty for a carrier we don't know. */
