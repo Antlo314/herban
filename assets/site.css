@@ -78,7 +78,7 @@ a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .2em;
 @media (min-width: 1000px) {
   .top { grid-template-columns: auto 1fr auto; gap: 40px; height: 76px; }
   .mark { grid-column: 1; grid-row: 1; width: 244px; }
-  .links { display: flex; gap: clamp(18px, 2.4vw, 36px); font-weight: 700; }
+  .links { display: flex; gap: clamp(17px, 2.1vw, 34px); font-weight: 700; white-space: nowrap; }
   .links a { position: relative; text-decoration: none; padding: 12px 0; }
   .links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 3px; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; transition: transform .35s var(--ease); }
   .links a:hover::after, .links a[aria-current]::after { transform: scaleX(1); }
@@ -102,10 +102,10 @@ dialog[open]::backdrop { opacity: .5; }
 .menu { background: var(--pop); color: var(--on-pop); overflow-y: auto; }
 .menu-in { min-height: 100%; display: flex; flex-direction: column; padding: 10px var(--pad) max(28px, env(safe-area-inset-bottom)); }
 .menu .x { align-self: flex-end; margin-right: -12px; }
-.menu-big a { display: block; font: 900 clamp(42px, 12.6vw, 60px)/1.1 var(--display); text-decoration: none; padding: 5px 0; }
+.menu-big a { display: block; font: 900 clamp(40px, 12vw, 58px)/1.06 var(--display); text-decoration: none; padding: 5px 0; }
 .menu-big a:active { background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .menu-small { margin-top: auto; padding-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
-.menu-small a, .menu-small button { min-height: 46px; display: flex; align-items: center; font-weight: 700; text-decoration: none; }
+.menu-small a, .menu-small button { min-height: 44px; display: flex; align-items: center; font-weight: 700; text-decoration: none; }
 
 .bag { display: none; flex-direction: column; }
 .bag[open] { display: flex; }
@@ -145,6 +145,8 @@ dialog[open]::backdrop { opacity: .5; }
 .thumbs { display: flex; gap: 8px; padding: 10px; overflow-x: auto; }
 .thumbs button { flex: none; width: 58px; height: 70px; }
 .thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.thumbs .fit { object-fit: contain; }
+.prod-pic .pic-photo img { object-position: 50% 26%; }
 .thumbs [aria-current] { box-shadow: 0 0 0 3px #000; }
 .prod-b { padding: 22px var(--pad) max(26px, env(safe-area-inset-bottom)); display: grid; gap: 16px; align-content: center; }
 .prod-b h2 { font-size: clamp(38px, 10.4vw, 60px); }
@@ -164,6 +166,13 @@ dialog[open]::backdrop { opacity: .5; }
   .prod-pic .pic { height: auto; flex: 1; }
   .prod-b { padding: 54px 48px; }
 }
+
+/* ---------- reviews ---------- */
+.stars { display: flex; gap: 3px; } .stars svg { width: 30px; height: 30px; --k: currentColor; } .stars .off { opacity: .2; }
+.review { display: grid; gap: 14px; align-content: start; }
+.review blockquote { overflow-wrap: anywhere; }
+.by b, .by span { display: block; } .by { font-weight: 600; line-height: 1.35; } .by b { font-weight: 800; }
+.mock { justify-self: start; background: #000; color: #fff; font-size: 14px; font-weight: 700; padding: 4px 10px; }
 
 /* ---------- fly to bag, toast, preview flag ---------- */
 .fly { position: fixed; z-index: 90; pointer-events: none; width: 120px; height: 144px; margin: 0; }
@@ -255,6 +264,8 @@ select { background-image: linear-gradient(45deg, transparent 50%, currentColor 
 .lid.on .more { grid-template-rows: 1fr; }
 .lid.on .more > div { visibility: visible; opacity: 1; transition: opacity .35s .2s; }
 .lid .more p { font-weight: 650; line-height: 1.32; padding: 2px 0; }
+.lid-pic > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.lid-pic .cut { background: #fff; padding: 6px 10px 9px; }
 .lid .more a { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; text-underline-offset: 4px; }
 
 /* ---------- posters: one drawing, a few words ---------- */

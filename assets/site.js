@@ -37,12 +37,12 @@
     const freeAt = () => Number((cfg().stripe || {}).freeShippingThreshold) || 65;
     H.shipping = () => { const s = cfg().stripe || {}; return { flat: s.shippingFlatRate == null ? 5.99 : Number(s.shippingFlatRate), free: freeAt() }; };
     let drawer;
-    const save = () => { store.set(KEY, bag.items); badge(); };
+    const save = () => { store.set(KEY, bag.items); badge(); document.dispatchEvent(new CustomEvent('herban:bag')); };
     function badge() { $$('.bag-n').forEach(n => { n.textContent = n.dataset.n = count(); }); }
     /** Keep names, prices and pictures in step with the admin, even for bags filled last week. */
     function refresh() {
         if (!H.products().length) return;
-        bag.items.forEach(i => { const p = H.findProduct(i); i.gone = !p || !!p.soldOut; if (p) { i.pid = p.id; i.price = p.price; i.name = p.name; i.type = p.type; i.image = H.productImage(p, i.scent); } });
+        bag.items.forEach(i => { const p = H.findProduct(i); i.gone = !H.canBuy(p); if (p) { i.pid = p.id; i.price = p.price; i.name = p.name; i.type = p.type; i.image = H.productImage(p, i.scent); } });
         save();
     }
     function draw() {
@@ -65,7 +65,7 @@
     }
     H.openBag = () => { refresh(); draw(); drawer.open_(); };
     H.add = (p, scent = '', from = null, qty = 1) => {
-        if (!p || p.soldOut) return;
+        if (!H.canBuy(p)) return;
         scent = scent || (p.scents || [])[0] || '';
         const have = bag.items.find(i => i.pid === p.id && i.scent === scent);
         if (have) have.qty = Math.min(99, have.qty + qty);
@@ -103,6 +103,12 @@
         } catch (e) { err.textContent = e.message === 'Failed to fetch' ? 'No connection. Check your internet and try again.' : e.message; err.hidden = false; b.disabled = false; b.textContent = label; }
     }
 
+    /* ---------- coming soon, and reviews ---------- */
+    let forms = 0;
+    /** An email box that remembers what the person is waiting for. It lands in the admin inbox. */
+    H.tellMe = (what, id) => { const n = 'tell-' + (++forms); return `<form class="join" data-join="${esc(id)}" data-from="${esc('Tell me first: ' + what)}" data-wants="${esc(what)}" data-done="You’re first"><label class="vh" for="${n}">Email</label><input id="${n}" name="email" type="email" placeholder="Your email" autocomplete="email" required><button class="btn">Tell me first</button></form>`; };
+    H.review = r => `<article class="review">${r.sample ? '<p class="mock">Sample, only in the test copy</p>' : ''}${r.stars ? H.stars(r.stars) : ''}<blockquote>“${esc(r.text)}”</blockquote><p class="by"><b>${esc(r.name)}</b>${r.product ? `<span>${esc([r.product, r.scent].filter(Boolean).join(', '))}</span>` : ''}</p></article>`;
+
     /* ---------- product sheet ---------- */
     let sheet;
     H.openProduct = (id, scent) => {
@@ -112,18 +118,20 @@
         let pick = scents.includes(scent) ? scent : scents[0] || '';
         sheet = sheet || makeDialog('sheet', 'Product');
         const { flat, free } = H.shipping();
-        const shots = () => { const own = p.scentImages && p.scentImages[pick]; return [...new Set([own && !H.isStockImage(own) ? own : null, ...H.photos(p)].filter(Boolean))]; };
+        // the picture of this scent first, then every photo she has of the product
+        const shots = () => { const own = H.photo(p, pick), all = [...H.photos(p), ...(p.gallery || [])].filter(x => x !== own); return [own || '', ...new Set(all)]; };
         sheet.innerHTML = `<button class="x" data-close aria-label="Close">${X}</button><div class="prod" data-id="${p.id}">
             <div class="prod-pic"></div>
-            <div class="prod-b"><h2>${esc(H.title(p))}</h2><p class="price">${money(p.price)}<small>${esc(p.size)}</small></p><p>${esc(p.description)}</p>${p.packaging ? `<p class="prod-note">${esc(p.packaging)}</p>` : ''}
+            <div class="prod-b"><h2>${esc(H.title(p))}</h2><p class="price">${p.soon ? 'Coming soon' : money(p.price)}<small>${esc(p.size)}</small></p><p>${esc(p.description)}</p>${p.inside ? `<p class="prod-note"><b>Inside:</b> ${esc(p.inside)}</p>` : ''}${p.packaging ? `<p class="prod-note">${esc(p.packaging)}</p>` : ''}
             ${scents.length > 1 ? `<div class="chips" role="group" aria-label="Scent">${scents.map(s => `<button class="chip" style="--c:${H.color(p, s)}" data-scent="${esc(s)}" aria-pressed="${s === pick}">${esc(s)}</button>`).join('')}</div>` : ''}
-            <p class="prod-note">${money(flat)} flat shipping, free over ${money(free)}.</p>
-            <div class="prod-buy">${p.soldOut ? '<button class="btn wide" disabled>Sold out</button>' : '<button class="btn wide" data-put>Add to bag</button>'}</div></div></div>`;
+            ${p.soon ? `<div class="prod-buy"><p class="prod-note">Be the first to know when it’s here.</p>${H.tellMe(H.title(p), 'soon-' + p.id)}</div>`
+            : `<p class="prod-note">${money(flat)} flat shipping, free over ${money(free)}.</p>
+            <div class="prod-buy">${p.soldOut ? '<button class="btn wide" disabled>Sold out</button>' : '<button class="btn wide" data-put>Add to bag</button>'}</div>`}</div></div>`;
         const pic = $('.prod-pic', sheet);
-        const show = () => {
-            const list = shots();
+        const show = (n = 0) => {
+            const list = shots(), src = list[n];
             pic.style.setProperty('--c', H.color(p, pick));
-            pic.innerHTML = H.picture(p, pick, { eager: true }) + (list.length > 1 ? `<div class="thumbs">${list.map((s, n) => `<button data-shot="${esc(s)}" ${n ? '' : 'aria-current="true"'} aria-label="Photo ${n + 1}"><img src="${esc(s)}" alt=""></button>`).join('')}</div>` : '');
+            pic.innerHTML = (n ? `<span class="pic pic-photo"><img src="${esc(src)}" alt="${esc(H.title(p))}, photo ${n + 1}"></span>` : H.picture(p, pick, { eager: true })) + (list.length > 1 ? `<div class="thumbs">${list.map((x, i) => `<button data-shot="${i}" ${i === n ? 'aria-current="true"' : ''} aria-label="Photo ${i + 1}"><img src="${esc((x || H.packFor(p)).replace(/^(assets\/(?:photos|3d)\/[\w-]+)\.webp$/, '$1-s.webp'))}" alt=""${x ? '' : ' class="fit"'}></button>`).join('')}</div>` : '');
             if (!calm) $('.pic img', pic).animate([{ transform: 'translateY(16px) rotate(-3deg)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.7,.1,1)' });
         };
         show();
@@ -131,7 +139,7 @@
             const b = e.target.closest('button');
             if (!b) return;
             if (b.dataset.scent) { pick = b.dataset.scent; $$('.chip', sheet).forEach(c => c.setAttribute('aria-pressed', c === b)); show(); }
-            if (b.dataset.shot) { $('.pic img', pic).src = b.dataset.shot; $$('.thumbs button', pic).forEach(t => t.toggleAttribute('aria-current', t === b)); }
+            if (b.dataset.shot) { show(+b.dataset.shot); const t = $(`[data-shot="${b.dataset.shot}"]`, pic); t.focus({ preventScroll: true }); t.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
             if ('put' in b.dataset) { H.add(p, pick, b); setTimeout(() => sheet.close(), calm ? 0 : 520); }
         };
         sheet.open_();
@@ -147,7 +155,7 @@
     });
 
     /** A link to a homepage section that Kiara switched off would lead nowhere. */
-    const hideDeadLinks = (r = document) => [['#every-shade', 'shades'], ['#quiz', 'scentQuiz'], ['#signature-scents', 'scents']].forEach(([to, k]) => $$(`a[href$="${to}"]`, r).forEach(a => { a.hidden = (cfg().placements || {})[k] === false; }));
+    const hideDeadLinks = (r = document) => [['#every-shade', 'shades'], ['#quiz', 'scentQuiz'], ['#signature-scents', 'scents'], ['#atlanta-collection', 'scents'], ['#more-scents', 'moreScents'], ['shop.html#hair', 'hair'], ['shop.html#kids', 'kids'], ['shop.html#travel', 'travel'], ['shop.html#variety-packs', 'sets'], ['/reviews.html', 'reviewsPage'], ['reviews.html', 'reviewsPage']].forEach(([to, k]) => $$(`a[href$="${to}"]`, r).forEach(a => { a.hidden = (cfg().placements || {})[k] === false; }));
 
     /* ---------- menu ---------- */
     let menu;
@@ -156,8 +164,8 @@
             menu = makeDialog('drawer left menu', 'Menu');
             const men = H.products('men').length;
             menu.innerHTML = `<div class="menu-in"><button class="x" data-close aria-label="Close menu">${X}</button>
-                <nav class="menu-big"><a href="shop.html">Shop</a><a href="index.html#signature-scents">Scents</a><a href="index.html#every-shade">Your shade</a><a href="ingredients.html">Ingredients</a><a href="about.html">Our story</a><a href="journal.html">Journal</a></nav>
-                <nav class="menu-small">${men ? '<a href="shop.html#men">For him</a>' : ''}<a href="index.html#quiz">Scent quiz</a><a href="account.html">Account and orders</a><a href="shipping-returns.html">Shipping and returns</a><a href="contact.html">Contact</a>${chatOn() ? '<button data-chat>Ask Aura</button>' : ''}</nav></div>`;
+                <nav class="menu-big"><a href="shop.html">Shop</a><a href="shop.html#hair">Hair</a><a href="shop.html#kids">Kids</a><a href="reviews.html">Reviews</a><a href="ingredients.html">Ingredients</a><a href="about.html">Our story</a></nav>
+                <nav class="menu-small"><a href="index.html#atlanta-collection">Atlanta Collection</a><a href="shop.html#body-glaze">Body Glaze</a><a href="shop.html#body-gloss">Body Gloss</a><a href="shop.html#variety-packs">Variety packs</a><a href="shop.html#travel">Travel sizes</a><a href="shop.html#raw">Herban Alchemy Raw</a>${men ? '<a href="shop.html#men">For him</a>' : ''}<a href="index.html#quiz">Scent quiz</a><a href="index.html#every-shade">Your shade</a><a href="journal.html">Journal</a><a href="account.html">Account and orders</a><a href="shipping-returns.html">Shipping and returns</a><a href="contact.html">Contact</a>${chatOn() ? '<button data-chat>Ask Aura</button>' : ''}</nav></div>`;
             menu.addEventListener('click', e => { if (e.target.closest('a')) menu.close(); });
         }
         hideDeadLinks(menu);
@@ -211,7 +219,7 @@
         const b = $('button[type=submit],button:not([type])', f), label = b.textContent, d = new FormData(f);
         b.disabled = true; b.textContent = 'Sending';
         try {
-            if ('join' in f.dataset) { await send({ email: d.get('email'), variantId: f.dataset.join || 'footer', variantTitle: f.dataset.from || 'Footer signup' }); store.set('herbanLaunchDismissed', '1'); }
+            if ('join' in f.dataset) { await send({ email: d.get('email'), variantId: f.dataset.join || 'footer', variantTitle: f.dataset.from || 'Footer signup', wants: f.dataset.wants || '' }); store.set('herbanLaunchDismissed', '1'); }
             else await send({ email: d.get('email'), name: d.get('name'), subject: d.get('subject'), message: d.get('message'), variantId: 'message', variantTitle: 'Contact form' });
             f.reset(); b.textContent = f.dataset.done || 'You’re in'; b.classList.add('done');
             f.dispatchEvent(new CustomEvent('sent', { bubbles: true }));
@@ -234,8 +242,8 @@
         $('.x', el).onclick = close; el.addEventListener('sent', () => setTimeout(close, 1600));
         if ($('.foot')) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); close(); } }).observe($('.foot'));
     }
-    if (onHome) {
-        const far = () => { if (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) > .55) { removeEventListener('scroll', far); popup(); } };
+    if (onHome) { // late on the page, and never on top of a quiz in progress
+        const far = () => { if (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) > .72 && !$('.quiz-back')) { removeEventListener('scroll', far); popup(); } };
         addEventListener('scroll', far, { passive: true });
     }
 

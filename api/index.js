@@ -45,6 +45,7 @@ app.use(express.static(path.join(process.cwd(), './')));
 
 const siteConfig = require('../lib/site-config');
 const { orderNumber, fromCheckout, isStoreOrder, sampleOrders, sampleInbox } = require('../lib/orders');
+const { makeReview, forShoppers, sampleReviews } = require('../lib/reviews');
 const { isStockImage, packFor } = require('../assets/herban-core.js');
 
 const CONFIG_PATH = path.join(__dirname, '..', 'data', 'config.json');
@@ -53,6 +54,7 @@ const LEADS_PATH = path.join(__dirname, '..', 'data', 'leads.json');
 const CUSTOMERS_PATH = path.join(__dirname, '..', 'data', 'customers.json');
 const PENDING_ORDERS_PATH = path.join(__dirname, '..', 'data', 'pending_orders.json');
 const ORDERS_PATH = path.join(__dirname, '..', 'data', 'orders.json'); // what the owner marked: shipped, carrier, tracking
+const REVIEWS_PATH = path.join(__dirname, '..', 'data', 'reviews.json');
 
 const TMP_CONFIG_PATH = path.join(os.tmpdir(), 'herban_config.json');
 const TMP_SECRETS_PATH = path.join(os.tmpdir(), 'herban_secrets.json');
@@ -60,6 +62,7 @@ const TMP_LEADS_PATH = path.join(os.tmpdir(), 'herban_leads.json');
 const TMP_CUSTOMERS_PATH = path.join(os.tmpdir(), 'herban_customers.json');
 const TMP_PENDING_ORDERS_PATH = path.join(os.tmpdir(), 'herban_pending_orders.json');
 const TMP_ORDERS_PATH = path.join(os.tmpdir(), 'herban_orders.json');
+const TMP_REVIEWS_PATH = path.join(os.tmpdir(), 'herban_reviews.json');
 
 // ==========================================
 // PERSISTENT STORAGE (Vercel Blob)
@@ -105,7 +108,8 @@ const STORE_NAMES = {
     [LEADS_PATH]: 'leads',
     [CUSTOMERS_PATH]: 'customers',
     [PENDING_ORDERS_PATH]: 'pending_orders',
-    [ORDERS_PATH]: 'orders'
+    [ORDERS_PATH]: 'orders',
+    [REVIEWS_PATH]: 'reviews'
 };
 
 // Blob URLs are publicly accessible, so the secrets store is encrypted
@@ -227,6 +231,7 @@ async function readJSON(filePath, defaultData = {}) {
     if (filePath === CUSTOMERS_PATH) tmpPath = TMP_CUSTOMERS_PATH;
     if (filePath === PENDING_ORDERS_PATH) tmpPath = TMP_PENDING_ORDERS_PATH;
     if (filePath === ORDERS_PATH) tmpPath = TMP_ORDERS_PATH;
+    if (filePath === REVIEWS_PATH) tmpPath = TMP_REVIEWS_PATH;
 
     if (tmpPath && fs.existsSync(tmpPath)) {
         try {
@@ -281,6 +286,7 @@ async function writeJSON(filePath, data) {
             if (filePath === CUSTOMERS_PATH) tmpPath = TMP_CUSTOMERS_PATH;
             if (filePath === PENDING_ORDERS_PATH) tmpPath = TMP_PENDING_ORDERS_PATH;
             if (filePath === ORDERS_PATH) tmpPath = TMP_ORDERS_PATH;
+            if (filePath === REVIEWS_PATH) tmpPath = TMP_REVIEWS_PATH;
 
             if (tmpPath) {
                 fs.mkdirSync(path.dirname(tmpPath), { recursive: true });
@@ -767,6 +773,8 @@ app.post('/api/secrets', checkAuth, notInTest, async (req, res) => {
 
 // TEST ADMIN — a few made-up messages, and a way to put the preview copy back to how the live store is now
 async function fillTestInbox() {
+    const seen = await readJSON(REVIEWS_PATH, { reviews: [] });
+    if (!seen.filled) await writeJSON(REVIEWS_PATH, { filled: true, reviews: [...sampleReviews(), ...(seen.reviews || [])] });
     const now = await readJSON(LEADS_PATH, { leads: [] });
     if (now.filled) return;
     const made = sampleInbox();
@@ -776,7 +784,7 @@ if (PREVIEW) app.post('/api/admin/start-over', checkAuth, async (req, res) => {
     if (useBlob) {
         const { blobs } = await blobList({ prefix: 'herban-preview/', token: BLOB_TOKEN, limit: 1000 });
         if (blobs.length) await blobDel(blobs.map(b => b.url), { token: BLOB_TOKEN });
-    } else [LEADS_PATH, ORDERS_PATH].forEach(f => fs.rmSync(f, { force: true }));
+    } else [LEADS_PATH, ORDERS_PATH, REVIEWS_PATH].forEach(f => fs.rmSync(f, { force: true }));
     await fillTestInbox();
     res.json({ success: true });
 });
@@ -1018,14 +1026,16 @@ app.post('/api/leads', async (req, res) => {
         return res.json({ success: true });
     }
 
-    // Check if email already exists
-    const exists = leadsData.leads.some(l => l.email === email.trim().toLowerCase());
-    if (!exists) {
-        leadsData.leads.push({
+    // One entry per email. Someone already on the list can still ask to hear about a coming-soon product.
+    const wants = text(req.body.wants, 120).replace(/[<>]/g, ''), known = leadsData.leads.find(l => l.email === email.trim().toLowerCase());
+    if (!known || (wants && !(known.wants || []).includes(wants))) {
+        if (known) known.wants = [...(known.wants || []), wants].slice(-20);
+        else leadsData.leads.push({
             id: Date.now().toString() + '_' + Math.random().toString(36).substr(2, 5),
             email: email.trim().toLowerCase(),
-            variantId: variantId || 'default',
-            variantTitle: variantTitle || 'The Atlanta Collection',
+            variantId: text(variantId, 60) || 'default',
+            variantTitle: text(variantTitle, 160) || 'The Atlanta Collection',
+            ...(wants ? { wants: [wants] } : {}),
             timestamp: new Date().toISOString(),
             status: 'Subscribed'
         });
@@ -1073,6 +1083,43 @@ app.delete('/api/leads', checkAuth, async (req, res) => {
     }
 });
 
+// REVIEWS. Anyone can send one. It shows on the site only after the owner reads it and says so.
+app.get('/api/reviews', async (req, res) => {
+    const { reviews = [] } = await readJSON(REVIEWS_PATH, { reviews: [] });
+    res.set('Cache-Control', 'no-store').json({ reviews: forShoppers(reviews) });
+});
+app.post('/api/reviews', async (req, res) => {
+    const body = req.body || {};
+    if (body.website) return res.json({ success: true }); // a box people never see: only robots fill it in
+    let review;
+    try { review = makeReview(body); } catch (err) { return res.status(400).json({ error: err.message }); }
+    const data = await readJSON(REVIEWS_PATH, { reviews: [] }), list = data.reviews || [];
+    if (list.filter(r => r.status === 'new').length >= 300) return res.status(429).json({ error: 'We have a lot of reviews to read right now. Please try again in a few days.' });
+    if (!list.some(r => r.text === review.text && r.name === review.name)) { // a double tap sends it once
+        if (!(await writeJSON(REVIEWS_PATH, { ...data, reviews: [...list, review] }))) return res.status(500).json({ error: 'That did not send. Please try again.' });
+    }
+    res.json({ success: true });
+});
+app.get('/api/admin/reviews', checkAuth, async (req, res) => {
+    const { reviews = [] } = await readJSON(REVIEWS_PATH, { reviews: [] });
+    res.set('Cache-Control', 'no-store').json({ reviews: [...reviews].sort((a, b) => b.at.localeCompare(a.at)) });
+});
+app.post('/api/admin/reviews', checkAuth, async (req, res) => {
+    const { id, action } = req.body || {}, data = await readJSON(REVIEWS_PATH, { reviews: [] });
+    let list = data.reviews || [];
+    if (action === 'add') {
+        try { list = [...list, { ...makeReview(req.body, { by: 'owner' }), status: 'shown' }]; } catch (err) { return res.status(400).json({ error: err.message }); }
+    } else {
+        const r = list.find(x => x.id === id);
+        if (!r) return res.status(404).json({ error: 'That review is no longer here.' });
+        if (action === 'delete') list = list.filter(x => x !== r);
+        else if (action === 'show' || action === 'hide') r.status = action === 'show' ? 'shown' : 'hidden';
+        else return res.status(400).json({ error: 'Nothing to do.' });
+    }
+    if (!(await writeJSON(REVIEWS_PATH, { ...data, reviews: list }))) return res.status(500).json({ error: 'That did not save because storage did not respond. Please try again.' });
+    res.json({ success: true });
+});
+
 // AI PROXY CHAT
 app.post('/api/chat', async (req, res) => {
     const { message, history } = req.body;
@@ -1099,8 +1146,11 @@ app.post('/api/chat', async (req, res) => {
 
     const { email, service, wholesale, phone } = config.contact || {};
     const reach = [service && `${service} for orders, returns and help`, wholesale && `${wholesale} for wholesale`, email && `${email} for everything else`, phone && `phone ${phone}`].filter(Boolean).join('; ') || 'the Contact page on this site';
+    const soon = (config.products || []).filter(p => p.soon).map(p => `${p.displayName || p.name} (${p.size})`).join(', ');
     const systemPrompt = (req.body.systemPrompt || chatbot.systemPrompt || 'You are Aura, an AI assistant for Herban Alchemy.')
         + (isThemeGen ? '' : '\n\nHouse style: never use the words "ritual" or "melanated". Say "routine" and "every skin tone" instead.'
+            + ' The body oil is called Body Gloss, the whipped butter is Body Glaze, and the raw butters and carrier oils are Herban Alchemy Raw.'
+            + (soon ? `\n\nComing soon, not for sale yet: ${soon}. Never give a price or a date for these.` : '')
             + `\n\nHow customers reach the store: ${reach}. Never give out any other email, phone number or address.`);
     const activeModel = chatbot.model || 'gemini';
     const geminiApiKey = secrets.geminiApiKey || process.env.GEMINI_API_KEY;

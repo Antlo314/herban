@@ -16,6 +16,7 @@
 .sku { background: var(--c); color: #000; display: flex; flex-direction: column; min-width: 0; overflow: hidden; overflow: clip; }
 .sku .pic { background: none; overflow: visible; height: calc(100vw / var(--cols) * 1.1); cursor: pointer; }
 .sku .pic-photo { overflow: hidden; }
+.sku.wide .pic-photo { height: auto; } .sku.wide .pic-photo img { height: auto; max-height: min(760px, 128vw); } /* a product alone on its rack shows its whole photo */
 .sku .pic-pack img { padding: 16px 8px 0; }
 .sku .pic img, .sku .art { transition: transform .5s var(--ease); transform-origin: 50% 100%; }
 .sku .art { transform-origin: 50% 50%; }
@@ -27,13 +28,26 @@
 .sku-r b { font-size: 22px; font-weight: 800; }
 .plus { width: 50px; min-height: 50px; padding: 0; }
 .plus svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 3; fill: none; }
+.sku-r .soon { display: block; font-size: 17px; }
+.tell { min-height: 50px; padding: 0 15px; font-size: 16px; }
 .wall-empty { padding: 50px var(--pad); }
+.rack-h.sub { font-size: clamp(27px, 7.4vw, 46px); padding-block: 18px 20px; }
+.cover { background: var(--c); color: #000; display: grid; }
+.cover-b { display: grid; gap: 26px; padding: 44px var(--pad) 48px; align-content: center; justify-items: center; }
+.cover .cut { width: min(58%, 260px); }
+.cover .gap > *, .cover h3 { font: 900 clamp(31px, 8.6vw, 54px)/1.06 var(--display); padding: 5px 0 7px; text-align: center; max-width: 9em; text-wrap: balance; }
+.cover .join { width: 100%; max-width: 480px; }
+.cover img { width: 100%; height: 100%; max-height: 96vw; object-fit: cover; object-position: 50% 30%; }
+.coming { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.coming button { background: var(--c); color: #000; padding: 26px 4px; display: grid; }
+.coming .gap > * { font: 900 clamp(17px, 4.9vw, 40px)/1.1 var(--display); padding: 3px 0 5px; }
+@media (min-width: 860px) { .cover.has { grid-template-columns: 1fr 1fr; } .cover img { max-height: 680px; } .cover-b { padding-block: 70px; } .coming button { padding: 50px 20px; } .coming .cut { width: min(50%, 220px); } }
 .fill-in { --c: #000; background: #000; color: #fff; text-decoration: none; display: grid; align-items: center; min-height: 230px; overflow: hidden; overflow: clip; }
 .fill-in .cut { --k: var(--pop); --g: var(--pop); --l: #000; width: min(84%, 300px); }
 .fill-in .gap > * { font: 900 clamp(22px, 6.8vw, 44px)/1.25 var(--display); white-space: nowrap; }
 ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .7, .1, 1); }
 @media (hover: hover) { .sku:hover .pic-pack img { transform: scale(1.05) rotate(-2deg); } .sku:hover .art { transform: translateX(-50%) scale(1.26) rotate(5deg); } }
-@media (min-width: 700px) { .wall { --cols: 3; } .sku-b { padding: 16px 20px 20px; } .fill-in .gap > * { font-size: clamp(28px, 2.7vw, 44px); } }
+@media (min-width: 700px) { .sku.wide:has(.pic-photo) { flex-direction: row; } .sku.wide:has(.pic-photo) > div { flex: 1 1 50%; } .sku.wide:has(.pic-photo) .sku-b { justify-content: center; padding: 40px var(--pad); } .sku.wide:has(.pic-photo) h3 { font-size: clamp(36px, 4.4vw, 84px); } .sku.wide:has(.pic-photo) .sku-r { margin: 0; padding-top: 30px; } .wall { --cols: 3; } .sku-b { padding: 16px 20px 20px; } .fill-in .gap > * { font-size: clamp(28px, 2.7vw, 44px); } }
 @media (min-width: 1000px) { .wall { --cols: 4; } .top:not(.up) ~ main .filters { top: 76px; } .filters button { padding: 0 22px; } .sku h3 { font-size: clamp(28px, 2.5vw, 42px); } }
 @media (min-width: 1600px) { .wall { --cols: 5; } }
 
@@ -46,12 +60,33 @@
 .duo a + a { padding-left: 18px; }
 .duo .pic { background: none; width: calc(100% + 8px); aspect-ratio: 900 / 1080; }
 .duo h2 { font-size: clamp(34px, 9.4vw, 96px); }
-.about-pic:not(.has-photo) { display: none; }
-.about-pic .slot { width: 100%; max-height: 90svh; object-fit: cover; }
+.about-pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.about-pics .slot { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 @media (min-width: 860px) {
   .name-in { grid-template-columns: auto 1fr; align-items: end; gap: 60px; } .name-in .lead { max-width: 15em; justify-self: end; }
+  .about-pics .slot { aspect-ratio: 1; }
   .duo a { padding: 40px var(--pad) 0; } .duo .pic { width: min(100%, 460px); justify-self: center; }
 }
+
+/* ---------- reviews ---------- */
+.words { columns: 1; }
+.words .review { padding: 30px var(--pad) 34px; border-top: 2px solid #000; break-inside: avoid; }
+.words .review blockquote { font-size: 21px; font-weight: 600; line-height: 1.38; text-wrap: pretty; white-space: pre-line; }
+.words .big-one { background: var(--sun); border: 0; padding-block: 40px 44px; }
+.words .big-one blockquote { font: 900 clamp(33px, 9vw, 72px)/1.05 var(--display); }
+.none { --c: var(--sun); background: var(--c); color: #000; padding: clamp(40px, 11vw, 90px) var(--pad); display: grid; justify-items: center; text-align: center; }
+.none .cut { width: min(56%, 250px); } .none .gap > * { font: 900 clamp(34px, 9.4vw, 64px)/1.1 var(--display); padding: 5px 0 8px; }
+.tell-us { padding: clamp(48px, 12vw, 100px) var(--pad); display: grid; gap: 28px; }
+.tell-us .form { max-width: 620px; }
+.rate { display: flex; gap: 6px; border: 0; padding: 0; min-width: 0; } .rate legend { font-weight: 700; margin-bottom: 9px; padding: 0; }
+.rate label { cursor: pointer; } .rate svg { width: min(52px, 13.6vw); height: auto; aspect-ratio: 1; --k: #d2d2d2; transition: transform .25s var(--ease); }
+.rate label:has(~ label input:checked) svg, .rate label:has(input:checked) svg { --k: #e0a020; }
+.rate label:has(input:checked) svg { transform: scale(1.14) rotate(-8deg); }
+.rate input:focus-visible + svg { outline: 3px solid var(--ink); outline-offset: 2px; }
+.trap { position: absolute; left: -9999px; }
+.thanks { --c: var(--pop); background: var(--c); color: var(--on-pop); padding: 40px 20px; display: grid; justify-items: center; text-align: center; max-width: 620px; }
+.thanks .cut { width: 170px; } .thanks .gap > * { font: 900 40px/1.1 var(--display); padding: 4px 0 7px; } .thanks p { margin-top: 16px; font-weight: 650; }
+@media (min-width: 860px) { .words { columns: 2; column-gap: 0; } .words .review { padding: 44px var(--pad); } .words .big-one { column-span: all; padding-block: 80px; } .tell-us { grid-template-columns: 1fr 1.2fr; gap: 60px; } }
 
 /* ---------- journal: covers, then steps in pictures ---------- */
 .stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

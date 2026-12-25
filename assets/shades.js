@@ -11,13 +11,13 @@ window.HERBAN_SHADES = {
         { id: 'golden', label: 'Golden Honey', short: 'Golden', swatch: '#94602f', defaultProduct: 'oil', profile: 'Layer it over glaze.' },
         { id: 'amber', label: 'Soft Amber', short: 'Amber', swatch: '#b27d47', defaultProduct: 'oil', profile: 'Two pumps. Barely there.' },
         { id: 'beige', label: 'Warm Beige', short: 'Beige', swatch: '#cc9a6e', defaultProduct: 'glaze', profile: 'Thin layers, satin finish.' },
-        { id: 'sand', label: 'Light Sand', short: 'Sand', swatch: '#e2bd97', defaultProduct: 'glaze', profile: 'Best on damp skin.' },
+        { id: 'sand', label: 'Light Sand', short: 'Sand', swatch: '#e2bd97', defaultProduct: 'glaze', profile: 'Smooth circles. Then shine.' },
         { id: 'porcelain', label: 'Fair Porcelain', short: 'Fair', swatch: '#f3dac4', defaultProduct: 'shea', profile: 'No scent. Nice and simple.' }
     ],
     /** What "start with" can point to, and how to find it in the shop. */
     products: [
-        { id: 'glaze', label: 'Body butter glaze', find: p => p.category === 'glaze' },
-        { id: 'oil', label: 'Fragrance oil', find: p => p.category === 'oil' },
+        { id: 'glaze', label: 'Body Glaze', find: p => p.category === 'glaze' },
+        { id: 'oil', label: 'Body Gloss', find: p => p.category === 'oil' },
         { id: 'shea', label: 'Raw shea butter', find: p => p.category === 'raw' && /shea/i.test(p.name) },
         { id: 'mango', label: 'Raw mango butter', find: p => p.category === 'raw' && /mango/i.test(p.name) }
     ]

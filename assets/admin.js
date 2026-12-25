@@ -6,21 +6,28 @@
     const clone = o => JSON.parse(JSON.stringify(o));
     const view = $('#view');
     let token = sessionStorage.getItem('herbanAdminToken') || '';
-    let cfg = null, saved = null, notes = new Set(), inbox = null, orders = null, showing = 'new';
+    let cfg = null, saved = null, notes = new Set(), inbox = null, orders = null, reviews = null, showing = 'new';
     const isTest = () => token === 'test-admin'; // the preview copy's way in, with made-up orders and messages
     let wantsTest = new URLSearchParams(location.search).has('test');
 
-    const CATS = { glaze: 'Body glaze', limited: 'Limited edition', oil: 'Body oil', men: 'For him', raw: 'Raw butters', carrier: 'Carrier oils' };
-    const TYPES = { glaze: 'butter', limited: 'butter', oil: 'oil', men: 'men_glaze', raw: 'raw', carrier: 'carrier_oil' };
-    const PAGES = { index: 'Home', shop: 'Shop', about: 'About', ingredients: 'Ingredients', journal: 'Journal', contact: 'Contact', 'shipping-returns': 'Shipping & returns' };
+    const CATS = { glaze: 'Body Glaze', limited: 'Atlanta limited edition', oil: 'Body Gloss', hair: 'Hair', kids: 'Kids', sets: 'Variety packs', travel: 'Travel sizes', men: 'For him', raw: 'Herban Alchemy Raw, butters', carrier: 'Herban Alchemy Raw, oils' };
+    const TABS = { hair: 'Hair', kids: 'Kids', sets: 'Variety packs', travel: 'Travel sizes' }; // shop tabs that can also show products from another section
+    const TYPES = { glaze: 'butter', limited: 'butter', oil: 'oil', men: 'men_glaze', raw: 'raw', carrier: 'carrier_oil', hair: 'oil', kids: 'butter', sets: 'butter', travel: 'butter' };
+    const PAGES = { index: 'Home', shop: 'Shop', about: 'About', ingredients: 'Ingredients', reviews: 'Reviews', journal: 'Journal', contact: 'Contact', 'shipping-returns': 'Shipping & returns' };
     const POPUPS = [
         { id: 'list', enabled: true, title: 'Get first dibs', description: 'New scents hit the email list first.', buttonText: 'Join', ctaText: '' },
         { id: 'discount', enabled: false, title: '15% off your first order', description: 'Join the list and we’ll send you a code.', buttonText: 'Send my code', ctaText: '' }
     ];
-    const SPOTS = [
-        ['hero', 'Top of your homepage', 'Takes the place of the jar. A tall photo works best.', 'assets/pack/hero-cream.webp'],
-        ['story', 'Homepage, next to “The H is silent”', 'You, your hands, your kitchen. Not shown until you add one.', ''],
-        ['about', 'Our story page', 'A wide photo. Not shown until you add one.', '']
+    const SPOTS = [ // [name, where it is, what suits it, the picture there now]
+        ['hero', 'Top of your homepage', 'Skin works best here. A tall photo.', 'assets/photos/leg.webp', '#c5f716'],
+        ['wall-glaze', 'Homepage, Body Glaze', 'The big one. A tall photo.', 'assets/photos/glaze-s.webp'],
+        ['wall-gloss', 'Homepage, Body Gloss', 'A tall photo.', 'assets/photos/shoulders-s.webp'],
+        ['wall-kids', 'Homepage, Kids', 'A tall photo.', 'assets/photos/brown-baby-s.webp'],
+        ['wall-sets', 'Homepage, Variety packs', 'A tall photo.', 'assets/photos/duo-yellow-s.webp'],
+        ['howto', 'Homepage, next to the gold', 'Someone putting it on.', 'assets/photos/thigh-s.webp'],
+        ['story', 'Homepage, next to “The H is silent”', 'A wide photo.', 'assets/photos/couch-s.webp'],
+        ['about', 'Our story, first photo', 'A square photo.', 'assets/photos/duo-orange-s.webp'],
+        ['about-2', 'Our story, second photo', 'A square photo.', 'assets/photos/robe-s.webp']
     ];
     const THEME = { primaryColor: '#000000', accentColor: '#FC7ABA', backgroundColor: '#FFFFFF', textColor: '#000000', fontPairing: 'signature' };
     const CARRIERS = ['USPS', 'UPS', 'FedEx', 'DHL', 'Other'], COUNTRIES = { CA: 'Canada', GB: 'United Kingdom' };
@@ -28,11 +35,13 @@
         ['orders', 'Orders', 'Who paid, what to pack and where it goes'],
         ['edit', 'Edit your pages', 'Tap any words or picture on your site and change it'],
         ['products', 'Products', 'Prices, photos, scents, sold out, add or remove'],
-        ['photos', 'Photos', 'Add your own pictures to your pages and products'],
+        ['photos', 'Photos', 'Swap the pictures on your pages and products'],
+        ['ingredients', 'Ingredients', 'What goes in your products. Add, change or remove'],
+        ['reviews', 'Reviews', 'Read new ones and choose which show'],
         ['contact', 'Contact info', 'Email, phone, address, hours, social links'],
         ['shades', 'Complexion chart', 'Skin tones shown on your homepage'],
         ['banner', 'Banner and popups', 'Top message and the welcome popups'],
-        ['layout', 'Homepage sections', 'Show or hide parts of the homepage'],
+        ['layout', 'Sections and tabs', 'Show or hide parts of the homepage and shop'],
         ['look', 'Colors and fonts', 'Button color, main color and lettering'],
         ['inbox', 'Inbox', 'Customer messages and email signups'],
         ['undo', 'Undo and history', 'Bring back a deleted product or an earlier version'],
@@ -149,10 +158,12 @@
             <div class="row" style="margin-top:22px"><button class="btn" id="out">Sign out</button>${isTest() ? '<button class="btn" id="over">Start over</button>' : ''}</div>`;
             const count = () => { const el = $('.menu a[href="#orders"] span'); if (el && orders) el.textContent = toShip() ? `${toShip()} to ship` : orders.list.length ? 'All caught up' : 'No orders yet'; };
             count();
+            const unread = () => { const el = $('.menu a[href="#reviews"] span'), n = reviews && reviews.filter(r => r.status === 'new').length; if (el && reviews) el.textContent = n ? `${n} new to read` : reviews.length ? 'All read' : 'None yet'; };
+            unread(); loadReviews().then(unread).catch(() => { /* the Reviews page explains it */ });
             if (!orders || Date.now() - orders.at > 60000) loadOrders().then(count).catch(() => { /* the Orders page explains it */ });
             if (isTest()) $('#over').onclick = async () => {
                 if (!confirm('Put the test copy back to how the live store is now?')) return;
-                try { await api('admin/start-over', { method: 'POST' }); orders = null; await load(); toast('Done. The test copy matches the live store again.'); } catch (e) { toast(e.message, true); }
+                try { await api('admin/start-over', { method: 'POST' }); orders = reviews = null; await load(); toast('Done. The test copy matches the live store again.'); } catch (e) { toast(e.message, true); }
             };
             $('#out').onclick = () => { if (!isDirty() || confirm('You have unsaved changes. Sign out anyway?')) { cfg = null; signOut(); } };
         },
@@ -186,16 +197,16 @@
             if (other.length) groups.push(['Other', other]);
             view.innerHTML = head('Products', 'Tap a product to change anything about it.', '<button class="btn primary" id="add">Add product</button>') +
                 groups.map(([label, list]) => `<h2 class="group">${label}</h2><div class="list wide">${list.map(p => `
-                <button class="item" data-id="${p.id}">${HERBAN.picture(p, (p.scents || [])[0], { alt: '' })}<span><b>${esc(title(p))}</b><span class="muted">${money(p.price)}, ${esc(p.size)}${(p.scents || []).length > 1 ? `, ${p.scents.length} scents` : ''}</span><br>
-                ${p.hidden ? '<span class="tag bad">Hidden</span>' : ''} ${p.soldOut ? '<span class="tag bad">Sold out</span>' : ''} ${needsPhoto(p) ? '<span class="tag">Needs your photo</span>' : ''}</span><span class="muted">Edit</span></button>`).join('')}</div>`).join('');
+                <button class="item" data-id="${p.id}">${HERBAN.picture(p, (p.scents || [])[0], { alt: '' })}<span><b>${esc(title(p))}</b><span class="muted">${p.soon ? '' : money(p.price) + ', '}${esc(p.size)}${(p.scents || []).length > 1 ? `, ${p.scents.length} scents` : ''}</span><br>
+                ${p.soon ? '<span class="tag">Coming soon</span>' : p.hidden ? '<span class="tag bad">Hidden</span>' : ''} ${p.soldOut ? '<span class="tag bad">Sold out</span>' : ''} ${needsPhoto(p) ? '<span class="tag">Needs your photo</span>' : ''}</span><span class="muted">Edit</span></button>`).join('')}</div>`).join('');
             view.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => editProduct(Number(b.dataset.id)); });
             $('#add').onclick = () => editProduct(null);
         },
 
         photos() {
-            view.innerHTML = head('Photos', 'Add your own pictures. Until a product has one, a 3D picture of its packaging stands in.') + `
-            <h2 class="group">On your pages</h2><div class="photos">${SPOTS.map(([k, label, help, blank]) => { const mine = cfg.siteImages[k]; return `<div class="photo"><span class="pic ${mine ? 'pic-photo' : 'pic-pack'}" style="--c:var(--pink)">${mine || blank ? `<img src="${esc(mine || blank)}" alt="${esc(label)}">` : '<em>No photo yet</em>'}</span><div><b>${esc(label)}</b><span class="muted">${esc(help)}</span>
-            ${fileBtn(mine ? 'Change photo' : 'Add your photo', `data-spot="${k}"`)}${mine ? `<button class="btn" data-reset="${k}">Remove</button>` : ''}</div></div>`; }).join('')}</div>
+            view.innerHTML = head('Photos', 'These are the pictures on your site now. Tap one to put yours there instead.') + `
+            <h2 class="group">On your pages</h2><div class="photos">${SPOTS.map(([k, label, help, blank, back]) => { const mine = cfg.siteImages[k]; return `<div class="photo"><span class="pic pic-photo" style="--c:${back || 'var(--pink)'}"><img src="${esc(mine || blank)}" alt="${esc(label)}"></span><div><b>${esc(label)}</b><span class="muted">${esc(help)}</span>
+            ${fileBtn('Change photo', `data-spot="${k}"`)}${mine ? `<button class="btn" data-reset="${k}">Go back to the first one</button>` : ''}</div></div>`; }).join('')}</div>
             <h2 class="group">Products</h2><div class="photos">${cfg.products.map(p => `<div class="photo">${HERBAN.picture(p, (p.scents || [])[0])}<div><b>${esc(title(p))}</b>${needsPhoto(p) ? '<span><span class="tag">Needs your photo</span></span>' : ''}<button class="btn" data-id="${p.id}">Change photos</button></div></div>`).join('')}</div>`;
             view.querySelectorAll('[data-spot]').forEach(i => { i.onchange = () => takeFiles(i, ([url]) => { cfg.siteImages[i.dataset.spot] = url; changed('Photos'); screens.photos(); }); });
             view.querySelectorAll('[data-reset]').forEach(b => { b.onclick = () => { delete cfg.siteImages[b.dataset.reset]; changed('Photos'); screens.photos(); }; });
@@ -233,6 +244,41 @@
             $('#add').onclick = () => editShade(list, -1, keep);
         },
 
+        ingredients() {
+            const list = cfg.ingredients || clone(HERBAN_INGREDIENTS.LIST), inJar = list.filter(i => i.jar).length;
+            view.innerHTML = head('Ingredients', `Everything on your ingredients page. The ones marked “in the jar” are also on your homepage, up to 7.`, '<button class="btn primary" id="add">Add one</button>') +
+                `${inJar > 7 ? `<p class="note">${inJar} are marked “in the jar”. The homepage shows the first 7.</p>` : ''}<div class="list">${list.map((x, i) => `<div class="item ing" style="cursor:default">${face(x)}<span><b>${esc(x.name)}</b><span class="muted">${esc(x.text)}</span>${x.jar ? '<br><span class="tag ok">In the jar</span>' : ''}</span>
+                <span class="row"><button class="btn small" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Move ${esc(x.name)} up">↑</button><button class="btn small" data-i="${i}">Edit</button></span></div>`).join('')}</div>${cfg.ingredients ? '<div class="row" style="margin-top:16px"><button class="btn" id="first">Go back to the first list</button></div>' : ''}`;
+            const keep = () => { cfg.ingredients = list; changed('Ingredients'); screens.ingredients(); };
+            view.querySelectorAll('[data-up]').forEach(b => { b.onclick = () => { const i = +b.dataset.up; [list[i - 1], list[i]] = [list[i], list[i - 1]]; keep(); }; });
+            view.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => editIngredient(list, +b.dataset.i, keep); });
+            $('#add').onclick = () => editIngredient(list, -1, keep);
+            if ($('#first')) $('#first').onclick = () => { if (!confirm('Put back the list your site started with?')) return; delete cfg.ingredients; changed('Ingredients'); screens.ingredients(); };
+        },
+
+        async reviews() {
+            const top = head('Reviews', 'Nothing shows on your site until you say so.', '<button class="btn" id="add">Add one</button>');
+            view.innerHTML = top + '<p class="muted">Loading…</p>';
+            try { await loadReviews(true); } catch (e) { if (location.hash === '#reviews') view.innerHTML = top + `<p class="card">${esc(e.message)}</p>`; return; }
+            if (location.hash !== '#reviews') return;
+            const when = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const one = r => `<article class="card stack rev">${r.sample ? '<div><span class="tag">Sample, only in this test copy</span></div>' : ''}${r.stars ? HERBAN.stars(r.stars) : ''}<p class="msg">${esc(r.text)}</p><p><b>${esc(r.name)}</b><br><span class="muted">${esc([[r.product, r.scent].filter(Boolean).join(', '), when(r.at), r.by === 'owner' ? 'you added it' : ''].filter(Boolean).join('. '))}</span></p>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ''}
+                <div class="row">${r.status === 'shown' ? `<button class="btn" data-r="${esc(r.id)}" data-a="hide">Take it down</button>` : `<button class="btn primary" data-r="${esc(r.id)}" data-a="show">Show it</button>${r.status === 'new' ? `<button class="btn" data-r="${esc(r.id)}" data-a="hide">Keep it hidden</button>` : ''}`}${r.email ? `<a class="btn" href="mailto:${esc(encodeURIComponent(r.email).replace('%40', '@'))}">Email them</a>` : ''}<button class="btn danger" data-r="${esc(r.id)}" data-a="delete">Delete</button></div></article>`;
+            const part = (t, k, none) => { const list = reviews.filter(r => r.status === k); return list.length || none ? `<h2 class="group">${t}</h2><div class="list">${list.map(one).join('') || `<p class="card muted">${none}</p>`}</div>` : ''; };
+            view.innerHTML = top + part('New', 'new', 'No new reviews. When someone leaves one on your Reviews page, it waits here for you.') + part('On your site', 'shown') + part('Hidden', 'hidden');
+            const act = async body => { try { await api('admin/reviews', { method: 'POST', body }); await screens.reviews(); return true; } catch (e) { toast(e.message, true); } };
+            view.querySelectorAll('[data-r]').forEach(b => { b.onclick = async () => { const a = b.dataset.a; if (a === 'delete' && !confirm('Delete this review? It cannot be undone.')) return; b.disabled = true; if (await act({ id: b.dataset.r, action: a })) toast({ show: 'It’s on your site now.', hide: 'Hidden.', delete: 'Deleted.' }[a]); else b.disabled = false; }; });
+            $('#add').onclick = () => {
+                const card = sheet(`<div class="sheet-head"><h2 id="sheet-title">Add a review</h2><button class="btn small" data-close>Close</button></div>
+                <form class="stack" id="rev"><p class="note">Only add words a real customer sent you, and ask them first. Made-up reviews can bring FTC fines.</p>
+                <label>Their words<textarea name="text" rows="5" required maxlength="1200"></textarea></label><div class="two"><label>Their name<input name="name" required maxlength="60"><small>First name is fine.</small></label>
+                <label>Stars<select name="stars"><option value="">They didn’t say</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${n}</option>`).join('')}</select></label></div>
+                <label>What it’s about<select name="product"><option value="">Nothing in particular</option>${cfg.products.filter(p => !p.hidden || p.soon).map(p => `<option>${esc(title(p))}</option>`).join('')}</select></label>
+                <div class="sheet-foot"><button class="btn primary">Show it on my site</button></div></form>`);
+                $('#rev', card).onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); $('.primary', card).disabled = true; if (await act({ action: 'add', ...d })) { closeSheet(); toast('It’s on your site now.'); } else $('.primary', card).disabled = false; };
+            };
+        },
+
         banner() {
             const b = cfg.banner = cfg.banner || {};
             const pops = cfg.popups || clone(POPUPS);
@@ -251,9 +297,11 @@
 
         layout() {
             const p = cfg.placements = cfg.placements || {};
-            const rows = [['benefits', 'Moving band under the jar'], ['scents', 'Pick your scent'], ['scentQuiz', 'Scent quiz'], ['shades', 'Complexion chart'], ['limited', 'Atlanta Collection'], ['mensCollection', 'For him'], ['inTheJar', 'What’s in the jar'], ['rawIngredients', 'Raw butters'], ['carrierOils', 'Carrier oils'], ['story', 'The H is silent']];
-            view.innerHTML = head('Homepage sections', 'Turn a section off to hide it. Nothing is deleted. A product section also hides itself when it has no products.') + `<div class="card">${rows.map(([k, l]) => sw(l, p[k] !== false, `data-k="${k}"`)).join('')}</div>`;
-            view.onchange = e => { p[e.target.dataset.k] = e.target.checked; changed('Homepage sections'); };
+            const rows = [['benefits', 'Moving band'], ['wall', 'Shop by kind'], ['gold', 'Touch the butter'], ['scents', 'The Atlanta Collection'], ['moreScents', 'More scents'], ['scentQuiz', 'Scent quiz'], ['shades', 'Complexion chart'], ['mensCollection', 'For him'], ['inTheJar', 'What’s in the jar'], ['rawIngredients', 'Herban Alchemy Raw, butters'], ['carrierOils', 'Herban Alchemy Raw, oils'], ['reviews', 'Reviews'], ['story', 'The H is silent']];
+            const list = (r, note) => `<div class="card"><p class="muted" style="margin-bottom:8px">${note}</p>${r.map(([k, l]) => sw(l, p[k] !== false, `data-k="${k}"`)).join('')}</div>`;
+            view.innerHTML = head('Sections and tabs', 'Turn one off to hide it. Nothing is deleted.') + `<h2 class="group">Homepage</h2>${list(rows, 'In the order people see them. A section also hides itself when there is nothing in it.')}
+            <h2 class="group">Shop tabs</h2>${list([...Object.entries(TABS), ['reviewsPage', 'Reviews page']], 'A shop tab with no products yet says “on the way” and collects emails. You’ll find those in your Inbox.')}`;
+            view.onchange = e => { p[e.target.dataset.k] = e.target.checked; changed('Sections and tabs'); };
         },
 
         look() {
@@ -275,12 +323,12 @@
             view.innerHTML = head('Inbox', 'Messages from your contact page and people who joined your email list.') + `
             <h2 class="group">Messages</h2><div class="list">${msgs.map(m => `<div class="card stack"><div><b>${esc(m.name || m.email)}</b><p class="muted">${esc([m.subject, when(m.timestamp)].filter(Boolean).join(', '))}</p></div><p class="msg">${esc(m.message)}</p><div class="row"><a class="btn small" href="mailto:${esc(encodeURIComponent(m.email).replace('%40', '@'))}">Reply by email</a><button class="btn small danger" data-del="${esc(m.id)}">Delete</button></div></div>`).join('') || '<p class="card muted">No messages yet. New ones from your contact page will show here.</p>'}</div>
             <div class="row between group"><h2>Email list (${leads.length})</h2>${leads.length ? '<button class="btn small" id="csv">Download list</button>' : ''}</div>
-            <div class="card">${leads.length ? `<table class="table">${leads.map(l => `<tr><td>${esc(l.email)}<br><span class="muted">${esc(l.variantTitle || '')}, ${when(l.timestamp)}</span></td><td style="text-align:right"><button class="btn small danger" data-del="${esc(l.id)}" aria-label="Remove ${esc(l.email)}">Remove</button></td></tr>`).join('')}</table>` : '<p class="muted">Nobody has signed up yet.</p>'}</div>`;
+            <div class="card">${leads.length ? `<table class="table">${leads.map(l => `<tr><td>${esc(l.email)}<br><span class="muted">${esc(l.variantTitle || '')}, ${when(l.timestamp)}</span>${(l.wants || []).length ? `<br><span class="tag">Waiting for ${esc(l.wants.join(', '))}</span>` : ''}</td><td style="text-align:right"><button class="btn small danger" data-del="${esc(l.id)}" aria-label="Remove ${esc(l.email)}">Remove</button></td></tr>`).join('')}</table>` : '<p class="muted">Nobody has signed up yet.</p>'}</div>`;
             view.querySelectorAll('[data-del]').forEach(b => { b.onclick = async () => { if (!confirm('Delete this? It cannot be undone.')) return; try { await api('leads?id=' + encodeURIComponent(b.dataset.del), { method: 'DELETE' }); screens.inbox(); } catch (e) { toast(e.message, true); } }; });
             if (leads.length) $('#csv').onclick = () => {
                 const q = v => { v = String(v || ''); return '"' + (/^[=+\-@]/.test(v) ? "'" + v : v).replace(/"/g, '""') + '"'; };
                 const a = document.createElement('a');
-                a.href = URL.createObjectURL(new Blob([['Email,Signed up from,Date', ...leads.map(l => [l.email, l.variantTitle, l.timestamp].map(q).join(','))].join('\n')], { type: 'text/csv' }));
+                a.href = URL.createObjectURL(new Blob([['Email,Signed up from,Waiting for,Date', ...leads.map(l => [l.email, l.variantTitle, (l.wants || []).join('; '), l.timestamp].map(q).join(','))].join('\n')], { type: 'text/csv' }));
                 a.download = 'herban-email-list.csv'; a.click();
             };
         },
@@ -324,6 +372,8 @@
             };
         }
     };
+
+    async function loadReviews(now) { if (reviews && !now) return; reviews = (await api('admin/reviews')).reviews; }
 
     /* ---------- orders ---------- */
     const stage = o => (o.total > 0 && o.refunded >= o.total ? 'refunded' : o.shippedAt ? 'shipped' : 'new');
@@ -404,16 +454,19 @@
         const original = id == null ? null : cfg.products.find(p => p.id === id);
         const p = original ? clone(original) : { id: null, category: 'glaze', name: '', price: '', size: '8 oz', description: '', scents: [], images: [] };
         p.images = HERBAN.photos(p);            // only her own photos: files shipped with the site are never shown
+        p.gallery = [...(p.gallery || [])]; p.tabs = p.tabs || []; p.atlanta = p.atlanta || [];
         const own = (o, name) => (o && o[name]) || '';
-        const scents = (p.scents || []).map(name => ({ name, img: isStockImage(own(p.scentImages, name)) ? '' : own(p.scentImages, name), note: own(p.scentNotes, name), color: own(p.scentColors, name) }));
+        const scents = (p.scents || []).map(name => ({ name, atl: p.atlanta.includes(name), img: isStockImage(own(p.scentImages, name)) ? '' : own(p.scentImages, name), note: own(p.scentNotes, name), color: own(p.scentColors, name) }));
         const card = sheet(`<div class="sheet-head"><h2 id="sheet-title">${original ? esc(title(p)) : 'New product'}</h2><button class="btn small" data-close>Close</button></div>
-        <div class="card stack"><h3>Photos</h3><div class="shots" id="shots"></div>${fileBtn('Add photos', 'multiple id="addshot"', 'primary')}</div>
+        <div class="card stack"><h3>Photos</h3><div class="shots" id="shots"></div>${fileBtn('Add photos', 'multiple id="addshot"', 'primary')}
+        <h3>More photos</h3><p class="muted">People see these when they open the product. They don’t replace the main picture.</p><div class="shots" id="extra"></div>${fileBtn('Add more photos', 'multiple id="addextra"')}</div>
         <div class="card stack"><label>Name<input id="f-name" value="${esc(title(p))}"></label>${p.displayName ? `<label>Small line under the name<input id="f-sub" value="${esc(p.name)}"></label>` : ''}
-        <div class="two"><label>Price ($)<input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(p.price)}"></label><label>Size<input id="f-size" value="${esc(p.size)}"></label></div>
-        <label>Description<textarea id="f-desc" rows="4">${esc(p.description)}</textarea></label>
+        <div class="two"><label>Price ($)<input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" value="${p.price > 0 ? esc(p.price) : ''}"></label><label>Size<input id="f-size" value="${esc(p.size)}"></label></div>
+        <label>Description<textarea id="f-desc" rows="4">${esc(p.description)}</textarea></label><label>What’s inside<input id="f-inside" value="${esc(p.inside)}" placeholder="Mango butter, cupuaçu, vitamin E"><small>You can leave this empty.</small></label>
         <div class="two"><label>Section<select id="f-cat">${Object.entries({ ...CATS, ...(CATS[p.category] ? {} : { [p.category]: p.category }) }).map(([k, l]) => `<option value="${esc(k)}" ${k === p.category ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Badge<input id="f-badge" value="${esc(p.badge)}" placeholder="NEW, BEST SELLER"></label></div></div>
         <div class="card stack"><h3>Scents</h3><p class="muted">Each scent has its own color on your site, and can have its own photo and a short line. Leave this empty if there’s only one kind.</p><label id="onecolor" class="color">Background color<input type="color" id="f-color"></label><div class="stack" id="scents"></div><button class="btn" id="addscent">Add a scent</button></div>
-        <div class="card">${sw('Sold out', p.soldOut, 'id="f-sold"', 'Stays on the site, but nobody can buy it')}${sw('Hide from the site', p.hidden, 'id="f-hide"')}</div>
+        <div class="card"><h3>Where it shows</h3><div id="f-atlbox">${sw('In the Atlanta Collection', p.atlanta.length > 0, 'id="f-atl"', 'Its own record on your homepage')}</div>${Object.entries(TABS).map(([k, t]) => `<div data-tabrow="${k}">${sw(`Also in the ${t} tab`, p.tabs.includes(k), `data-tab="${k}"`)}</div>`).join('')}</div>
+        <div class="card">${sw('Coming soon', p.soon, 'id="f-soon"', 'Shows on the site with an email box instead of a price. Nobody can buy it yet')}${sw('Sold out', p.soldOut, 'id="f-sold"', 'Stays on the site, but nobody can buy it')}${sw('Hide from the site', p.hidden && !p.soon, 'id="f-hide"')}</div>
         ${original ? '<div class="row"><button class="btn" id="copy">Make a copy</button><button class="btn danger" id="del">Delete product</button></div>' : ''}
         <div class="sheet-foot"><button class="btn primary" id="done">${original ? 'Done' : 'Add product'}</button></div>`);
         const shape = () => ({ ...p, category: $('#f-cat', card).value, name: $('#f-name', card).value || p.name, displayName: '', type: '', images: [], image: '', scentImages: {}, scentColors: Object.fromEntries(scents.filter(s => s.color).map(s => [s.name, s.color])) });
@@ -423,11 +476,20 @@
             $('#shots', card).querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => { p.images.splice(+b.dataset.rm, 1); drawShots(); }; });
             $('#shots', card).querySelectorAll('[data-swap]').forEach(n => { n.onchange = () => takeFiles(n, ([u]) => { p.images[+n.dataset.swap] = u; drawShots(); }); });
         };
+        const drawExtra = () => {
+            $('#extra', card).innerHTML = p.gallery.map((x, i) => `<div class="shot"><img src="${esc(x)}" alt="More photo ${i + 1}"><button class="btn" data-gmain="${i}">Make main</button><button class="btn danger" data-grm="${i}">Remove</button></div>`).join('') || '<p class="muted" style="grid-column:1/-1">None yet.</p>';
+            $('#extra', card).querySelectorAll('[data-gmain]').forEach(b => { b.onclick = () => { p.images.unshift(...p.gallery.splice(+b.dataset.gmain, 1)); drawShots(); drawExtra(); drawScents(); }; });
+            $('#extra', card).querySelectorAll('[data-grm]').forEach(b => { b.onclick = () => { p.gallery.splice(+b.dataset.grm, 1); drawExtra(); }; });
+        };
+        /** One scent or none: a single switch. Several: each scent has its own. */
+        const where = () => { const cat = $('#f-cat', card).value; $('#f-atlbox', card).hidden = scents.length > 1 || ['raw', 'carrier', 'men', 'limited'].includes(cat); card.querySelectorAll('[data-tabrow]').forEach(r => { r.hidden = r.dataset.tabrow === cat; }); };
         const drawScents = () => {
-            const now = shape();
+            const now = shape(); where();
             $('#onecolor', card).hidden = scents.length > 0; $('#f-color', card).value = HERBAN.color(now, '').toLowerCase();
             $('#scents', card).innerHTML = scents.map((s, i) => `<div class="scent"><span class="pic ${s.img || p.images[0] ? 'pic-photo' : 'pic-pack'}" style="--c:${s.color || HERBAN.color(now, s.name)}"><img src="${esc(s.img || p.images[0] || HERBAN.packFor(now))}" alt=""></span><div class="stack"><input value="${esc(s.name)}" data-n="${i}" aria-label="Scent name" placeholder="Scent name"><input value="${esc(s.note)}" data-note="${i}" aria-label="Short line for ${esc(s.name)}" placeholder="Short line, like Bold. Luxe." maxlength="80">
+            ${scents.length > 1 ? `<label class="tick"><input type="checkbox" data-atl="${i}" ${s.atl ? 'checked' : ''}>Atlanta Collection</label>` : ''}
             <div class="row"><label class="color">Color<input type="color" data-color="${i}" value="${esc((s.color || HERBAN.color(now, s.name)).toLowerCase())}"></label>${fileBtn(s.img ? 'Swap photo' : 'Add photo', `data-si="${i}"`, 'small')}${s.img ? `<button class="btn small" data-nophoto="${i}">Remove photo</button>` : ''}<button class="btn small danger" data-sr="${i}" aria-label="Remove ${esc(s.name)}">Remove</button></div></div></div>`).join('');
+            card.querySelectorAll('[data-atl]').forEach(n => { n.onchange = () => { scents[+n.dataset.atl].atl = n.checked; }; });
             card.querySelectorAll('[data-note]').forEach(n => { n.oninput = () => { scents[+n.dataset.note].note = n.value; }; });
             card.querySelectorAll('[data-color]').forEach(n => { n.oninput = () => { scents[+n.dataset.color].color = n.value; n.closest('.scent').querySelector('.pic').style.setProperty('--c', n.value); }; });
             card.querySelectorAll('[data-nophoto]').forEach(b => { b.onclick = () => { scents[+b.dataset.nophoto].img = ''; drawScents(); }; });
@@ -435,23 +497,28 @@
             card.querySelectorAll('[data-sr]').forEach(b => { b.onclick = () => { scents.splice(+b.dataset.sr, 1); drawScents(); }; });
             card.querySelectorAll('[data-si]').forEach(n => { n.onchange = () => takeFiles(n, ([u]) => { scents[+n.dataset.si].img = u; drawScents(); }); });
         };
-        drawShots(); drawScents();
+        drawShots(); drawExtra(); drawScents();
+        $('#addextra', card).onchange = e => takeFiles(e.target, urls => { p.gallery = [...p.gallery, ...urls]; drawExtra(); });
+        $('#f-soon', card).onchange = e => { if (e.target.checked) $('#f-hide', card).checked = false; };
+        $('#f-hide', card).onchange = e => { if (e.target.checked) $('#f-soon', card).checked = false; };
         $('#addshot', card).onchange = e => takeFiles(e.target, urls => {
             p.images = [...p.images, ...urls];
             drawShots(); drawScents();
         });
         $('#f-color', card).oninput = e => { p.color = e.target.value; drawShots(); };
         $('#f-cat', card).onchange = () => { drawShots(); drawScents(); };
-        $('#addscent', card).onclick = () => { scents.push({ name: '', img: '', note: '', color: '' }); drawScents(); card.querySelector(`[data-n="${scents.length - 1}"]`).focus(); };
+        $('#addscent', card).onclick = () => { scents.push({ name: '', img: '', note: '', color: '', atl: false }); drawScents(); card.querySelector(`[data-n="${scents.length - 1}"]`).focus(); };
         const read = () => {
             const name = $('#f-name', card).value.trim(), price = Math.round(parseFloat($('#f-price', card).value) * 100) / 100;
             if (!name) { toast('Give the product a name first.', true); return null; }
-            if (!(price > 0)) { toast('Add a price above $0.', true); return null; }
+            const soon = $('#f-soon', card).checked, hide = $('#f-hide', card).checked;
+            if (!(price > 0) && !soon && !hide) { toast('Add a price above $0, or turn on “Coming soon”.', true); return null; }
             const category = $('#f-cat', card).value;
             const list = scents.filter(s => s.name.trim());
-            const out = { ...p, price, category, size: $('#f-size', card).value.trim(), description: $('#f-desc', card).value.trim(), badge: $('#f-badge', card).value.trim(), soldOut: $('#f-sold', card).checked, hidden: $('#f-hide', card).checked,
+            const out = { ...p, price: price > 0 ? price : 0, category, soon, inside: $('#f-inside', card).value.trim(), tabs: [...card.querySelectorAll('[data-tab]')].filter(t => t.checked && t.dataset.tab !== category).map(t => t.dataset.tab), size: $('#f-size', card).value.trim(), description: $('#f-desc', card).value.trim(), badge: $('#f-badge', card).value.trim(), soldOut: $('#f-sold', card).checked, hidden: soon || hide,
                 scents: list.map(s => s.name.trim()), ...Object.fromEntries([['scentImages', 'img'], ['scentNotes', 'note'], ['scentColors', 'color']].map(([k, f]) => [k, Object.fromEntries(list.filter(s => s[f].trim()).map(s => [s.name.trim(), s[f].trim()]))])), image: p.images[0] || '' };
             if (p.displayName) { if (out.scents.length === 1 && out.scents[0] === p.displayName) out.scents = [name]; out.displayName = name; out.name = $('#f-sub', card).value.trim() || name; } else out.name = name;
+            out.atlanta = out.scents.length > 1 ? list.filter(s => s.atl).map(s => s.name.trim()) : $('#f-atl', card).checked && !$('#f-atlbox', card).hidden ? [out.scents[0] || title(out)] : [];
             if (!original || original.category !== category) out.type = TYPES[category] || 'butter';
             return out;
         };
@@ -468,7 +535,7 @@
                 const out = read();
                 if (!out) return;
                 out[out.displayName ? 'displayName' : 'name'] += ' (copy)';
-                cfg.products.splice(cfg.products.indexOf(original) + 1, 0, { ...out, id: nextId(), hidden: true });
+                cfg.products.splice(cfg.products.indexOf(original) + 1, 0, { ...out, id: nextId(), hidden: true, soon: false });
                 finish('Copied ' + title(p)); toast('Copy added. It stays hidden until you turn it on.');
             };
             $('#del', card).onclick = () => {
@@ -479,13 +546,45 @@
         }
     }
 
+    /* ---------- ingredient editor: tap a drawing ---------- */
+    const ART = { cupuacu: 'Cupuaçu', mango: 'Mango', carrot: 'Carrot', capsule: 'Vitamin capsule', shea: 'Shea nut', cocoa: 'Cocoa', coconut: 'Coconut', jojoba: 'Jojoba', argan: 'Argan', 'argan-hip': 'Argan and rosehip', avocado: 'Avocado', aloe: 'Aloe', castor: 'Castor', beans: 'Beans', tonka: 'Tonka bean', vanilla: 'Vanilla', rose: 'Rose', lavender: 'Lavender', orchid: 'Orchid', ylang: 'Ylang flower', lotus: 'Lotus', tea: 'Leaves', citrus: 'Citrus', grapefruit: 'Grapefruit', peach: 'Peach', fig: 'Fig', anise: 'Star anise', saffron: 'Saffron', wood: 'Wood', drop: 'Drop', sun: 'Sun', spark: 'Spark' };
+    const face = x => (x.photo ? `<span class="pic pic-photo"><img src="${esc(x.photo)}" alt=""></span>` : `<span class="pic" style="--c:${esc(x.color)};--k:#000;--g:#000;--l:${esc(x.color)}">${HERBAN.art(x.art || 'spark')}</span>`);
+    function editIngredient(list, i, keep) {
+        const x = i < 0 ? { id: 'own' + Date.now().toString(36), name: '', symbol: '', art: 'spark', color: '#FFC63F', text: '', jar: false, at: '' } : clone(list[i]);
+        const card = sheet(`<div class="sheet-head"><h2 id="sheet-title">${i < 0 ? 'New ingredient' : esc(x.name)}</h2><button class="btn small" data-close>Close</button></div>
+        <div class="card stack"><label>Name<input id="g-name" value="${esc(x.name)}" maxlength="60"></label><label>One short line<input id="g-text" value="${esc(x.text)}" maxlength="120" placeholder="Light and never heavy."></label>
+        <div class="two"><label>Two letters for the corner<input id="g-symbol" value="${esc(x.symbol)}" maxlength="3" placeholder="Cb"></label><label>Button under it<select id="g-at"><option value="">No button</option>${Object.entries(HERBAN_INGREDIENTS.LINKS).map(([k, [t]]) => `<option value="${k}" ${k === x.at ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
+        ${sw('In the jar', x.jar, 'id="g-jar"', 'Also show it on your homepage')}</div>
+        <div class="card stack"><h3>Picture</h3><div class="row">${fileBtn('Use my photo', 'id="g-photo"')}<button type="button" class="btn" id="g-nophoto">Use a drawing</button><label class="color">Color<input type="color" id="g-color" value="${esc(x.color.toLowerCase())}"></label></div>
+        <div class="arts" id="g-art" role="group" aria-label="Drawing"></div></div>
+        ${i >= 0 ? '<button class="btn danger" id="g-del">Remove this ingredient</button>' : ''}
+        <div class="sheet-foot"><button class="btn primary" id="g-done">Done</button></div>`);
+        const draw = () => {
+            $('#g-nophoto', card).hidden = !x.photo;
+            $('#g-art', card).innerHTML = x.photo ? `<img class="mine" src="${esc(x.photo)}" alt="Your photo">` : Object.entries(ART).map(([k, t]) => `<button type="button" data-art="${k}" aria-pressed="${k === x.art}" aria-label="${esc(t)}" style="--c:${esc(x.color)};--k:#000;--g:#000;--l:${esc(x.color)}"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="assets/art.svg#${k}"/></svg></button>`).join('');
+        };
+        draw();
+        $('#g-art', card).onclick = e => { const b = e.target.closest('[data-art]'); if (b) { x.art = b.dataset.art; draw(); } };
+        $('#g-color', card).oninput = e => { x.color = e.target.value; draw(); };
+        $('#g-photo', card).onchange = e => takeFiles(e.target, ([u]) => { x.photo = u; draw(); });
+        $('#g-nophoto', card).onclick = () => { delete x.photo; draw(); };
+        $('#g-done', card).onclick = () => {
+            const v = k => $('#g-' + k, card).value.trim();
+            if (!v('name')) return toast('Give it a name first.', true);
+            Object.assign(x, { name: v('name'), text: v('text'), symbol: v('symbol') || v('name').replace(/[^a-z]/gi, '').slice(0, 2).replace(/^./, c => c.toUpperCase()), at: v('at'), jar: $('#g-jar', card).checked });
+            if (i < 0) list.push(x); else list[i] = x;
+            closeSheet(); keep();
+        };
+        if ($('#g-del', card)) $('#g-del', card).onclick = () => { if (list.length < 2) return toast('Keep at least one ingredient.', true); list.splice(i, 1); closeSheet(); keep(); };
+    }
+
     /* ---------- complexion editor ---------- */
     function editShade(list, i, keep) {
         const s = i < 0 ? { id: 'tone' + Date.now().toString(36), label: '', swatch: '#cc9a6e', profile: '', defaultProduct: 'glaze' } : clone(list[i]);
         const prods = HERBAN_SHADES.products;
         const card = sheet(`<div class="sheet-head"><h2 id="sheet-title">${i < 0 ? 'New tone' : esc(s.label)}</h2><button class="btn small" data-close>Close</button></div>
         <div class="card stack"><div class="row" style="gap:20px;align-items:end"><label style="flex:1">Name<input id="s-label" value="${esc(s.label)}" placeholder="Light Sand"></label><label>Tone<input type="color" id="s-swatch" value="${esc(s.swatch)}"></label></div>
-        <label>One short line for them<input id="s-profile" value="${esc(s.profile)}" placeholder="Best on damp skin." maxlength="60"><span class="muted">About five words. It sits under the name.</span></label>
+        <label>One short line for them<input id="s-profile" value="${esc(s.profile)}" placeholder="One scoop, whole body." maxlength="60"><span class="muted">About five words. It sits under the name.</span></label>
         <label>Start them with<select id="s-first">${prods.map(p => `<option value="${p.id}" ${p.id === s.defaultProduct ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label></div>
         ${i >= 0 && list.length > 1 ? '<button class="btn danger" id="s-del">Remove this tone</button>' : ''}
         <div class="sheet-foot"><button class="btn primary" id="s-done">Done</button></div>`);
@@ -513,8 +612,8 @@
         [data-e],[data-slot],[data-contact],[data-pid]{cursor:pointer!important}[data-e]:hover,[data-contact]:hover{outline:3px dashed #000!important;outline-offset:3px}
         [contenteditable=true]{outline:4px solid #000!important;outline-offset:4px;box-shadow:0 0 0 8px #fff;cursor:text!important;user-select:text!important}
         .lid-b,.tone-b{display:none}.lid{height:auto;min-height:250px}
-        .story-pic:not(.has-photo),.about-pic:not(.has-photo){display:grid!important;min-height:240px;place-items:center;border:3px dashed #000;margin:18px;background:#fc7aba}
-        .story-pic:not(.has-photo)::after,.about-pic:not(.has-photo)::after{content:"Tap to add your photo here";font-weight:750;font-size:18px}`;
+        .hero-art{pointer-events:auto!important}.hero h1{z-index:3!important}
+        .sea h2{pointer-events:auto!important}.sea h2 span{grid-area:auto!important;opacity:1!important}`;
         doc.head.append(css);
         const tools = $('#tools');
         let active = null;
@@ -522,7 +621,7 @@
         const go = (msg, hash) => { stop(); tools.innerHTML = `<span class="muted">${msg}</span><a class="btn small primary" href="#${hash}">Open</a>`; };
         const picture = (src, label) => {
             stop();
-            tools.innerHTML = `<b>${esc(label)}</b>${fileBtn('Use my photo', 'id="pic"', 'small primary')}${cfg.siteImages[src] ? '<button class="btn small" id="unpic">Remove my photo</button>' : ''}`;
+            tools.innerHTML = `<b>${esc(label)}</b>${fileBtn('Use my photo', 'id="pic"', 'small primary')}${cfg.siteImages[src] ? '<button class="btn small" id="unpic">Go back to the first one</button>' : ''}`;
             $('#pic').onchange = e => takeFiles(e.target, ([u]) => { cfg.siteImages[src] = u; changed('Photos'); refresh(); picture(src, label); });
             if ($('#unpic')) $('#unpic').onclick = () => { delete cfg.siteImages[src]; changed('Photos'); refresh(); picture(src, label); };
         };
@@ -538,8 +637,10 @@
                 return;
             }
             const text = t.closest('[data-e]'), prod = t.closest('[data-pid]'), spot = t.closest('[data-slot]');
-            if (spot) return picture(spot.dataset.slot, (SPOTS.find(x => x[0] === spot.dataset.slot) || [0, 'Picture'])[1]);
+            if (spot && !(text && spot.contains(text))) return picture(spot.dataset.slot, (SPOTS.find(x => x[0] === spot.dataset.slot) || [0, 'Picture'])[1]);
             if (prod) { stop(); return editProduct(Number(prod.dataset.pid)); }
+            if (t.closest('#lids article, #mix')) return go('This comes from your ingredient list.', 'ingredients');
+            if (t.closest('#words, #said')) return go('These are your reviews.', 'reviews');
             if (t.closest('#banner-text')) return go('This is your top banner.', 'banner');
             if (t.closest('#skin-spectrum-console')) return go('This is your complexion chart.', 'shades');
             if (t.closest('[data-contact]')) return go('This is your contact info.', 'contact');

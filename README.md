@@ -1,6 +1,6 @@
 # Herban Alchemy
 
-The online store for Herban Alchemy (say it like "urban"): whipped body butter and body oil from Atlanta.
+The online store for Herban Alchemy (say it like "urban"): Body Glaze (whipped body butter) and Body Gloss (body oil) from Atlanta.
 Live at https://www.herbanalchemyskincare.com. Pushing to `main` publishes it through Vercel.
 
 ## Run it on your computer
@@ -20,12 +20,16 @@ Then open http://localhost:3000. The admin is at `/admin.html`.
 | Header and footer | Edit them in `index.html`, then run `npm run shared` to copy them to every page. |
 | Look | `assets/site.css` (everything shared), `assets/home.css`, `assets/pages.css` |
 | Bag, menu, product sheet, forms, chat | `assets/site.js` |
-| Landing page | `assets/home.js`, plus `assets/glaze.js` for the butter that turns to gold |
+| Landing page | `assets/home.js`, plus `assets/glaze.js` for the butter that turns to gold (`assets/3d/sea-*` are its pictures) |
+| Shop tabs | `KINDS` and `SOON` in `assets/shop.js`. A tab with nothing in it says it is on the way and collects emails. |
+| Ingredients | Kiara edits them in the admin. `assets/ingredients.js` is the list it starts with. |
+| Reviews | `reviews.html`, `assets/reviews.js`, rules in `lib/reviews.js` |
 | Store admin | `admin.html`, `assets/admin.js`. Older tools: `admin-advanced.html` |
 | Products, prices, words, photos | Saved from the admin to Vercel Blob. `data/config.json` is only the starting point for a brand new store. |
 | Server | `api/index.js`, with the save rules in `lib/site-config.js` |
 | Drawings | `assets/art.svg`, written by `tools/art.py`. See below. |
-| Product pictures | `assets/pack/` holds 3D pictures of the packaging. They stand in until a real photo is added in the admin. |
+| Product pictures | `assets/3d/` holds 3D pictures of the packaging. They stand in until a real photo is added in the admin. |
+| Kiara's photos | `assets/photos/`, from her emails on Dec 25, 2026. `-s` and `-m` are smaller copies. The code treats these as her own photos, not placeholders. |
 
 ## Drawings, not sentences
 
@@ -35,6 +39,22 @@ Pages say things with pictures first. There are two ways a drawing is used:
 - **Behind a product.** Every scent stands in front of a drawing of what it smells like. `LOOKS` in `assets/herban-core.js` matches words in the scent's name to a color, a drawing and its inks. A scent with no match gets the spark. Once Kiara adds her own photo, the photo fills the frame instead.
 
 On the ingredients page a drawing opens when you tap it, and the details are inside. New words should be short: one line, and only what a picture can't say. The returns page is the exception. Every condition on it matters, so don't trim it without her say.
+
+## Coming soon
+
+A product marked "Coming soon" shows on the site with an email box instead of a price. It is saved as `soon: true` and
+`hidden: true` with a price of 0, so nothing that sells products, in this version or an older one, can ever sell it.
+Emails land in the admin inbox with what the person is waiting for.
+
+## Atlanta Collection and everything else
+
+Each product lists which of its scents are Atlanta ones (`atlanta`). Those become records on the homepage. Every other
+scent goes under "More scents" by itself, so a new fragrance needs no code.
+
+## Reviews
+
+Anyone can send one, and nothing shows until the owner taps "Show it". Emails never leave the admin. Don't add
+made-up reviews, and don't put a model's photo next to one.
 
 ## Previews are walled off
 
@@ -62,6 +82,9 @@ The site from before the redesign is commit `1993c3a`. To put it back, publish t
   only read, so its prices, words and pictures come back exactly as they were on launch day.
 - Logins, customers, orders, signups and messages are shared, so nothing from after launch is lost.
 - Prices or photos changed in the new admin after launch do not appear on the previous site.
+
+Going back to `8dd870f` (the redesign before Kiara's photos) also works, with one catch: that admin wants a price on
+every product, so delete the coming-soon ones there before saving anything.
 
 When the redesign is here to stay, set `STRONG_PASSWORDS` to `true` in `api/index.js`. The previous
 site cannot read that format, which is why it is off for now.

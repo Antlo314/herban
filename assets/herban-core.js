@@ -8,18 +8,18 @@
  */
 (function (root) {
     'use strict';
-    /** Files shipped with the site are not her own photos. */
-    const isStockImage = src => !src || /^\/?assets\//i.test(src) || /^data:/i.test(src);
+    /** Files shipped with the site are not her own photos. The ones in assets/photos are: she emailed those. */
+    const isStockImage = src => !src || /^\/?assets\/(?!photos\/)/i.test(src) || /^data:/i.test(src);
 
     /** Which packaging shot stands in for a product that has no photo yet. */
     function packFor(p) {
         const n = `${p.name || ''} ${p.displayName || ''}`.toLowerCase(), c = p.category || '', t = p.type || '';
         let f = 'jar';
-        if (c === 'men' || /^men/.test(t)) f = 'jar-black';
+        if (c === 'men' || /^men/.test(t) || /finessin/.test(n)) f = 'jar-black';
         else if (c === 'raw' || t === 'raw') f = /mango/.test(n) ? 'pouch-mango' : 'pouch-shea';
         else if (c === 'carrier' || t === 'carrier_oil') f = 'drop-' + (/black castor/.test(n) ? 'black-castor' : (n.match(/aloe|avocado|castor/) || [])[0] || (/shea/.test(n) ? 'shea-nut' : /vitamin|tocopherol/.test(n) ? 'vitamin-e' : 'argan'));
         else if (c === 'oil' || t === 'oil') f = 'oil';
-        return `assets/pack/${f}.webp`;
+        return `assets/3d/${f}.webp`;
     }
     if (typeof module !== 'undefined' && module.exports) { module.exports = { isStockImage, packFor }; return; }
 
@@ -35,8 +35,14 @@
 
     /* ---------- products ---------- */
     H.title = p => p.displayName || p.name;
-    H.products = category => ((H.config && H.config.products) || []).filter(p => !p.hidden && (!category || p.category === category));
+    /** Everything on the site. Coming-soon products are included: check H.canBuy before you offer a button. */
+    H.products = category => ((H.config && H.config.products) || []).filter(p => (!p.hidden || p.soon) && (!category || p.category === category));
+    H.canBuy = p => !!p && !p.hidden && !p.soon && !p.soldOut && p.price > 0;
+    H.isAtlanta = (p, scent) => p.category === 'limited' || (p.atlanta || []).includes(scent || H.title(p));
+    H.ingredients = () => { const mine = H.config && H.config.ingredients; return mine && mine.length ? mine : (root.HERBAN_INGREDIENTS || { LIST: [] }).LIST; };
+    const WAS = { 'Full Body Fragrance Oil': 'Body Gloss' }; // older bags and orders still say the old name
     H.findProduct = item => {
+        if (WAS[item.name]) item = { ...item, name: WAS[item.name] };
         const list = H.products();
         const same = list.filter(p => p.name === item.name || p.displayName === item.name);
         return list.find(p => item.pid != null && p.id === item.pid) || same.find(p => item.scent && (p.scents || []).includes(item.scent)) || same[0] || null;
@@ -52,6 +58,7 @@
         [/amber/, '#F9964A', 'anise', '#7E3210', '#FFD27A'], [/rose/, '#FF9FB2', 'rose', '#D31C48', '#3C7038'], [/coconut/, '#BFEAF5', 'coconut', '#1F8A68', '#8A5A32'],
         [/sandalwood/, '#E0A36B', 'wood', '#96501F', '#96501F'], [/teakwood|mahog/, '#E0A36B', 'grain', '#6B2E12', '#6B2E12', '#B06A38'], [/grapefruit/, '#FF8A70', 'grapefruit', '#D5331F', '#FF5B4C', '#FFEBDD'],
         [/ylang/, '#FFDB4D', 'ylang', '#FFF8D2', '#7F9E1C', '#E8B200'], [/tonka/, '#D3A176', 'tonka', '#4F2611', '#7A4120'], [/fig/, '#A9CF8F', 'fig', '#35733A', '#6D2A60', '#F6C6C4'],
+        [/finessin/, '#E9B949', 'gem', '#1B1204', '#1B1204', '#E9B949'], [/brown baby/, '#FFC9DD', 'bow', '#C2477F', '#8A2C58'],
         [/oud|saffron/, '#F0764C', 'saffron', '#6E2584', '#FFC933'], [/lotus/, '#93B9FF', 'lotus', '#2450C8', '#16358F'], [/tea\b/, '#D7EBC0', 'tea', '#4F9340', '#2F6E34'], [/lavender/, '#C5AEF7', 'lavender', '#6236CC', '#3D7A4B'],
         [/eucalyptus/, '#8FDCC3', 'tea'], [/jasmine/, '#D9C6FF', 'vanilla', '#FFFFFF', '#5D8A4A', '#B497F0'], [/patchouli/, '#BFCC80', 'tea'],
         [/black castor/, '#EDBC95', 'beans', '#38190D', '#63301B'], [/aloe/, '#BFE8A0', 'aloe', '#2A8A56', '#45A86C'], [/argan/, '#FFC45C', 'argan', '#94551A', '#587C28'],
@@ -77,7 +84,7 @@
     H.photos = p => (p.images && p.images.length ? p.images : [p.image]).filter(s => !isStockImage(s));
     /** Her photo for this scent, or for the product. Empty until she adds one. */
     H.photo = (p, scent) => { const s = scent && p.scentImages && p.scentImages[scent]; return s && !isStockImage(s) ? s : H.photos(p)[0] || ''; };
-    H.productImage = (p, scent) => p ? H.photo(p, scent) || packFor(p) : 'assets/pack/jar.webp';
+    H.productImage = (p, scent) => p ? H.photo(p, scent) || packFor(p) : 'assets/3d/jar.webp';
     const use = id => `<use href="assets/art.svg#${id}"/>`;
     H.art = id => `<svg class="art art-${id}" viewBox="0 0 200 200" aria-hidden="true">${use(id)}</svg>`;
     /** A drawing cut open like the H and A on her jar, with the words in the gap. Two drawings make a mix of both. */
@@ -88,6 +95,8 @@
         const alt = o.alt != null ? o.alt : scent ? `${H.title(p)}, ${scent}` : H.title(p);
         return `<span class="pic ${photo ? 'pic-photo' : 'pic-pack'}${o.cls ? ' ' + o.cls : ''}" style="${ink.css}">${photo || o.plain ? '' : H.art(ink.art)}<img src="${esc(photo || packFor(p))}" alt="${esc(alt)}" ${o.eager ? '' : 'loading="lazy"'} decoding="async"${photo ? '' : ' width="900" height="1080"'}></span>`;
     };
+
+    H.stars = n => `<p class="stars" role="img" aria-label="${n} out of 5 stars">${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 200 200" aria-hidden="true"${i > n ? ' class="off"' : ''}>${use('star5')}</svg>`).join('')}</p>`;
 
     /* ---------- wording, contact, and named photo spots ---------- */
     const seen = new WeakMap(); // original markup, so clearing an edit brings it back
@@ -106,11 +115,21 @@
             if (el.tagName === 'A') el.href = k === 'phone' ? 'tel:' + v.replace(/[^\d+]/g, '') : 'mailto:' + v;
         });
         scope.querySelectorAll('[data-slot]').forEach(el => {
-            const src = (c.siteImages || {})[el.dataset.slot] || '';
+            const src = (c.siteImages || {})[el.dataset.slot] || '', own = el.querySelectorAll('img.slot[data-was],img.slot:not([data-new])');
+            el.classList.toggle('her-photo', !!src);
+            if (own.length) {                                // a picture is built in here: hers takes its place, and it comes back if she removes hers
+                own.forEach(img => {
+                    if (!img.dataset.was) img.dataset.was = JSON.stringify([img.getAttribute('src'), img.getAttribute('srcset') || '']);
+                    const [s0, set0] = JSON.parse(img.dataset.was), want = src || s0;
+                    if (img.getAttribute('src') !== want) { src ? img.removeAttribute('srcset') : set0 && img.setAttribute('srcset', set0); img.src = want; }
+                });
+                el.querySelectorAll('source').forEach(x => { if (!x.dataset.was) x.dataset.was = x.srcset; x.srcset = src || x.dataset.was; });
+                return;
+            }
             el.classList.toggle('has-photo', !!src);
             let img = el.querySelector(':scope > img.slot');
             if (!src) { if (img) img.remove(); return; }
-            if (!img) { img = new Image(); img.className = 'slot'; img.alt = el.dataset.alt || ''; el.prepend(img); }
+            if (!img) { img = new Image(); img.className = 'slot'; img.dataset.new = ''; img.alt = el.dataset.alt || ''; el.prepend(img); }
             if (img.getAttribute('src') !== src) img.src = src;
         });
     };
