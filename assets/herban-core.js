@@ -1,7 +1,7 @@
 /**
  * Herban core: makes every page follow what is saved in the admin.
  * Loaded in <head> so prices, pictures and wording are right on first paint.
- *  - products: config.products, with a color and a picture for every scent
+ *  - products: config.products, with a color, a drawing and a picture for every scent
  *  - photos:   her own uploads (api/media/...). Until a product has one, a 3D shot of its packaging stands in.
  *  - wording:  config.content {"home.some-key": "text"} for elements with data-e
  *  - contact:  config.contact for elements with data-contact
@@ -42,29 +42,51 @@
         return list.find(p => item.pid != null && p.id === item.pid) || same.find(p => item.scent && (p.scents || []).includes(item.scent)) || same[0] || null;
     };
 
-    /* ---------- color: every scent gets its own ---------- */
-    const HUES = [
-        [/lenox/, '#FC7ABA'], [/peach/, '#FF9C62'], [/auburn/, '#FFC63F'], [/lithonia|stankon/, '#CFE02E'], [/mango/, '#FFB02E'], [/orchid/, '#E7B8F2'],
-        [/citrus|lemon/, '#FFE23D'], [/amber/, '#F9964A'], [/rose/, '#FF9FB2'], [/coconut/, '#BFEAF5'], [/sandalwood|teakwood|mahog/, '#E0A36B'], [/grapefruit/, '#FF8A70'],
-        [/ylang/, '#FFDB4D'], [/tonka/, '#D3A176'], [/fig/, '#A9CF8F'], [/oud|saffron/, '#F0764C'], [/lotus/, '#93B9FF'], [/tea\b/, '#D7EBC0'], [/lavender/, '#C5AEF7'],
-        [/eucalyptus/, '#8FDCC3'], [/jasmine/, '#D9C6FF'], [/patchouli/, '#BFCC80'], [/black castor/, '#EDBC95'], [/aloe/, '#BFE8A0'], [/argan/, '#FFC45C'], [/avocado/, '#C9DC5C'],
-        [/castor/, '#FBEB9A'], [/shea/, '#FFC9DD'], [/vitamin|tocopherol/, '#FFAB5E'], [/vanilla/, '#FFE9A8'], [/pink/, '#FC7ABA']
+    /* ---------- color and drawing: every scent gets its own ----------
+       [what to look for, tile color, drawing in assets/art.svg, main ink, second ink, light ink]
+       Inks left out are mixed from the tile color. New scents with none of these words get the spark. */
+    const LOOKS = [
+        [/lenox/, '#FC7ABA', 'buck', '#B0125E'], [/peachtree/, '#FF9C62', 'princess', '#E5502B', '#FFE17A', '#FFB88C'], [/peach/, '#FF9C62', 'peach', '#E5502B', '#3F7F2C', '#FFB88C'],
+        [/auburn/, '#FFC63F', 'vanilla', '#FFF7DF', '#6A3A17', '#F2A81D'], [/lithonia|stankon/, '#CFE02E', 'stone', '#4F6B0A', '#FF8A3C'],
+        [/mango/, '#FFB02E', 'mango', '#EF5B2A', '#3F7F2C', '#FFC25C'], [/orchid/, '#E7B8F2', 'orchid', '#9C3FC4', '#FFD23F'], [/citrus|lemon/, '#FFE23D', 'citrus', '#F29A00', '#FFB81C', '#FFFBE3'],
+        [/amber/, '#F9964A', 'anise', '#7E3210', '#FFD27A'], [/rose/, '#FF9FB2', 'rose', '#D31C48', '#3C7038'], [/coconut/, '#BFEAF5', 'coconut', '#1F8A68', '#8A5A32'],
+        [/sandalwood/, '#E0A36B', 'wood', '#96501F', '#96501F'], [/teakwood|mahog/, '#E0A36B', 'grain', '#6B2E12', '#6B2E12', '#B06A38'], [/grapefruit/, '#FF8A70', 'grapefruit', '#D5331F', '#FF5B4C', '#FFEBDD'],
+        [/ylang/, '#FFDB4D', 'ylang', '#FFF8D2', '#7F9E1C', '#E8B200'], [/tonka/, '#D3A176', 'tonka', '#4F2611', '#7A4120'], [/fig/, '#A9CF8F', 'fig', '#35733A', '#6D2A60', '#F6C6C4'],
+        [/oud|saffron/, '#F0764C', 'saffron', '#6E2584', '#FFC933'], [/lotus/, '#93B9FF', 'lotus', '#2450C8', '#16358F'], [/tea\b/, '#D7EBC0', 'tea', '#4F9340', '#2F6E34'], [/lavender/, '#C5AEF7', 'lavender', '#6236CC', '#3D7A4B'],
+        [/eucalyptus/, '#8FDCC3', 'tea'], [/jasmine/, '#D9C6FF', 'vanilla', '#FFFFFF', '#5D8A4A', '#B497F0'], [/patchouli/, '#BFCC80', 'tea'],
+        [/black castor/, '#EDBC95', 'beans', '#38190D', '#63301B'], [/aloe/, '#BFE8A0', 'aloe', '#2A8A56', '#45A86C'], [/argan/, '#FFC45C', 'argan', '#94551A', '#587C28'],
+        [/avocado/, '#C9DC5C', 'avocado', '#2B5A27', '#8A4B22', '#F1F3B0'], [/castor/, '#FBEB9A', 'castor', '#CB4A2F', '#97301D'], [/shea/, '#FFC9DD', 'shea', '#8A4024', '#4C8B3A'],
+        [/vitamin|tocopherol/, '#FFAB5E', 'capsule', '#E86800', '#FFF1CC', '#FFC98F'], [/vanilla/, '#FFE9A8', 'vanilla', '#FFFFFF', '#6A3A17', '#F2C14A'], [/pink/, '#FC7ABA', 'rose'],
+        // no color of their own: words she might use in a new scent
+        [/orange|lime|tangerine/, '', 'citrus'], [/spice|cinnamon|clove/, '', 'anise'], [/cedar|oak|wood|pine/, '', 'wood'], [/flower|floral|gardenia|magnolia|lily/, '', 'orchid'],
+        [/mint|sage|herb|leaf/, '', 'tea'], [/coffee|mocha|cocoa/, '', 'cup'], [/smoke|musk|fire/, '', 'flame'], [/night|moon/, '', 'moon'], [/sun|honey/, '', 'sun'], [/rain|ocean|water/, '', 'drop']
     ];
     const SPARE = ['#FC7ABA', '#FF9C62', '#FFC63F', '#CFE02E', '#C5AEF7', '#93D9F0'];
-    const hue = s => { s = String(s || '').toLowerCase(); const m = HUES.find(h => h[0].test(s)); return m && m[1]; };
+    const look = (s, i) => { s = String(s || '').toLowerCase(); return s && LOOKS.find(l => l[i] && l[0].test(s)); };
+    const hue = s => (look(s, 1) || [])[1];
     H.color = (p, scent) => (p.scentColors && p.scentColors[scent]) || hue(scent) || p.color || hue(H.title(p))
         || SPARE[[...(scent || p.name || '')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % SPARE.length];
+    const darker = (c, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, '0')).join('');
+    /** The drawing for a scent, and its inks as CSS. If she picks her own color, the inks are mixed from it. */
+    H.inks = (p, scent) => {
+        const c = H.color(p, scent), m = look(scent, 2) || look(H.title(p), 2) || [], as = m[1] === c && m[3];
+        return { art: m[2] || 'spark', css: `--c:${c};--k:${as ? m[3] : darker(c, .4)};--g:${as && m[4] || darker(c, .62)};--l:${as && m[5] || c}` };
+    };
 
     /* ---------- pictures ---------- */
     H.photos = p => (p.images && p.images.length ? p.images : [p.image]).filter(s => !isStockImage(s));
     /** Her photo for this scent, or for the product. Empty until she adds one. */
     H.photo = (p, scent) => { const s = scent && p.scentImages && p.scentImages[scent]; return s && !isStockImage(s) ? s : H.photos(p)[0] || ''; };
     H.productImage = (p, scent) => p ? H.photo(p, scent) || packFor(p) : 'assets/pack/jar.webp';
-    /** Ready-to-use picture: a photo fills the frame, a packaging shot stands on its scent color. */
+    const use = id => `<use href="assets/art.svg#${id}"/>`;
+    H.art = id => `<svg class="art art-${id}" viewBox="0 0 200 200" aria-hidden="true">${use(id)}</svg>`;
+    /** A drawing cut open like the H and A on her jar, with the words in the gap. Two drawings make a mix of both. */
+    H.cut = (top, words, bottom = top) => `<span class="cut"><svg viewBox="0 0 200 100" aria-hidden="true">${use(top)}</svg><span class="gap"><b>${words}</b></span><svg viewBox="0 100 200 100" aria-hidden="true">${use(bottom)}</svg></span>`;
+    /** Ready-to-use picture: a photo fills the frame, a packaging shot stands in front of its scent. */
     H.picture = (p, scent, o = {}) => {
-        const photo = H.photo(p, scent);
+        const photo = H.photo(p, scent), ink = H.inks(p, scent);
         const alt = o.alt != null ? o.alt : scent ? `${H.title(p)}, ${scent}` : H.title(p);
-        return `<span class="pic ${photo ? 'pic-photo' : 'pic-pack'}${o.cls ? ' ' + o.cls : ''}" style="--c:${H.color(p, scent)}"><img src="${esc(photo || packFor(p))}" alt="${esc(alt)}" ${o.eager ? '' : 'loading="lazy"'} decoding="async"${photo ? '' : ' width="900" height="1080"'}></span>`;
+        return `<span class="pic ${photo ? 'pic-photo' : 'pic-pack'}${o.cls ? ' ' + o.cls : ''}" style="${ink.css}">${photo || o.plain ? '' : H.art(ink.art)}<img src="${esc(photo || packFor(p))}" alt="${esc(alt)}" ${o.eager ? '' : 'loading="lazy"'} decoding="async"${photo ? '' : ' width="900" height="1080"'}></span>`;
     };
 
     /* ---------- wording, contact, and named photo spots ---------- */
@@ -96,6 +118,7 @@
     /* ---------- theme ---------- */
     const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
     H.on = hex => (lum(hex) > .3 ? '#000000' : '#ffffff');
+    H.ink = hex => (/^#[0-9a-f]{6}$/i.test(hex) && lum(hex) > .179 ? '#000' : '#fff'); // whichever reads better on it
     const FONTS = {
         'playfair-inter': ["'Playfair Display',Georgia,serif", "'Inter',system-ui,sans-serif", 'Playfair+Display:wght@800&family=Inter:wght@400;500;600;700;800'],
         'lora-outfit': ["'Lora',Georgia,serif", "'Outfit',system-ui,sans-serif", 'Lora:wght@700&family=Outfit:wght@400;500;600;700;800'],

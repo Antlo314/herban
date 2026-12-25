@@ -54,7 +54,7 @@
                 <div class="line-b"><b>${esc(p ? H.title(p) : i.name)}</b><span>${esc(i.scent && (!p || i.scent !== p.displayName) ? i.scent : p ? p.size : '')}</span>${i.gone ? '<span class="err">Sold out</span>' : `<div class="qty"><button data-step="-1" data-n="${n}" aria-label="One less">−</button><output>${i.qty}</output><button data-step="1" data-n="${n}" aria-label="One more">+</button></div>`}</div>
                 <div class="line-r"><span>${i.gone ? '' : money(i.price * i.qty)}</span><button data-rm="${n}" aria-label="Remove ${esc(i.name)} ${esc(i.scent)}">Remove</button></div></div>`; }).join('')}</div>
             <div class="bag-foot"><div class="bag-sum"><span>Total</span><span>${money(total)}</span></div><p class="err" id="pay-err" role="alert" hidden></p><button class="btn wide" id="pay">Check out</button><p>Secure checkout with Stripe. Shipping is added there.</p></div>`
-            : `<div class="bag-empty"><p class="lead">Nothing in here yet.</p><a class="btn" href="shop.html">Shop everything</a></div>`);
+            : `<div class="bag-empty"><p class="lead">Nothing in here yet.</p><a class="btn" href="shop.html">Shop all</a></div>`);
         drawer.onclick = e => {
             const b = e.target.closest('button');
             if (!b) return;
@@ -80,7 +80,7 @@
         const target = $('.top [data-bag]');
         if (!target) return;
         const done = () => { target.classList.remove('bump'); target.offsetWidth; target.classList.add('bump'); };
-        const src = from && (from.closest('[data-pid],.prod,.tone-pick,.result') || document).querySelector('.pic img');
+        const src = from && (from.closest('[data-pid],.prod,.tone,.result') || document).querySelector('.pic img');
         if (calm || !src || !src.animate) return done();
         $('.top').classList.remove('up');
         const a = src.getBoundingClientRect(), b = target.getBoundingClientRect(), el = document.createElement('div');
@@ -220,7 +220,7 @@
     });
 
     /* ---------- email popup ---------- */
-    H.POPUPS = [{ id: 'list', enabled: true, title: 'Get first dibs', description: 'New scents and restocks go to the email list before anyone else.', buttonText: 'Join', ctaText: '' }];
+    H.POPUPS = [{ id: 'list', enabled: true, title: 'Get first dibs', description: 'New scents hit the email list first.', buttonText: 'Join', ctaText: '' }];
     function popup() {
         const list = (cfg().popups || H.POPUPS).filter(p => p.enabled !== false && p.title);
         if (!list.length || H.preview || localStorage.getItem('herbanLaunchDismissed') || $('.pop') || count() || $('dialog[open]')) return;
@@ -280,14 +280,24 @@
     }
     H.openChat = openChat;
 
-    /* ---------- touch an ingredient tile and it turns to gold, from where your finger landed ---------- */
+    /* ---------- touch it and it turns to gold, from where your finger landed ---------- */
     H.aim = (el, e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--x', e.clientX ? (e.clientX - r.left) / r.width * 100 + '%' : '50%'); el.style.setProperty('--y', e.clientY ? (e.clientY - r.top) / r.height * 100 + '%' : '0%'); };
+    const lid = (el, on) => { const b = $('.lid-b', el); if (b) { el.classList.toggle('on', on); b.setAttribute('aria-expanded', on); } }; // tiles that are only links stay as they are
     document.addEventListener('click', e => {
-        const c = e.target.closest('button.cell');
-        if (!c || H.preview) return;
-        H.aim(c, e); c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true');
-        c.dispatchEvent(new CustomEvent('gold', { bubbles: true }));
+        const c = e.target.closest('button.cell'), l = e.target.closest('.lid-b');
+        if (H.preview) return;
+        if (c) { H.aim(c, e); c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); c.dispatchEvent(new CustomEvent('gold', { bubbles: true })); }
+        if (l) { const el = l.parentElement, on = !el.classList.contains('on'); H.aim(el, e); $$('.lid.on').forEach(x => lid(x, false)); lid(el, on); }
     });
+    { const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (el && el.matches('.lid')) lid(el, true); } // a link to one ingredient opens it
+    // Kiara can only edit words she can see, so in her editor every lid is open.
+    document.addEventListener('herban:config', () => { if (H.preview) $$('.lid').forEach(x => lid(x, true)); });
+
+    /* ---------- cut pictures arrive whole and open to show their word ---------- */
+    const seen = calm ? null : new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('shut'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -16% 0px', threshold: .35 });
+    H.openCuts = (r = document) => { if (seen && !H.preview) $$('.cut:not(.met)', r).forEach(c => { c.classList.add('met', 'shut'); seen.observe(c); }); };
+    H.openCuts();
+    document.addEventListener('herban:config', () => { if (H.preview) $$('.shut').forEach(c => c.classList.remove('shut')); });
 
     /* ---------- the H goes quiet as HERBAN scrolls into view ---------- */
     const herban = $('#herban');

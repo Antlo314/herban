@@ -14,7 +14,7 @@
     const TYPES = { glaze: 'butter', limited: 'butter', oil: 'oil', men: 'men_glaze', raw: 'raw', carrier: 'carrier_oil' };
     const PAGES = { index: 'Home', shop: 'Shop', about: 'About', ingredients: 'Ingredients', journal: 'Journal', contact: 'Contact', 'shipping-returns': 'Shipping & returns' };
     const POPUPS = [
-        { id: 'list', enabled: true, title: 'Get first dibs', description: 'New scents and restocks go to the email list before anyone else.', buttonText: 'Join', ctaText: '' },
+        { id: 'list', enabled: true, title: 'Get first dibs', description: 'New scents hit the email list first.', buttonText: 'Join', ctaText: '' },
         { id: 'discount', enabled: false, title: '15% off your first order', description: 'Join the list and we’ll send you a code.', buttonText: 'Send my code', ctaText: '' }
     ];
     const SPOTS = [
@@ -481,18 +481,18 @@
 
     /* ---------- complexion editor ---------- */
     function editShade(list, i, keep) {
-        const s = i < 0 ? { id: 'tone' + Date.now().toString(36), label: '', swatch: '#cc9a6e', profile: '', tip: '', defaultProduct: 'glaze' } : clone(list[i]);
+        const s = i < 0 ? { id: 'tone' + Date.now().toString(36), label: '', swatch: '#cc9a6e', profile: '', defaultProduct: 'glaze' } : clone(list[i]);
         const prods = HERBAN_SHADES.products;
         const card = sheet(`<div class="sheet-head"><h2 id="sheet-title">${i < 0 ? 'New tone' : esc(s.label)}</h2><button class="btn small" data-close>Close</button></div>
         <div class="card stack"><div class="row" style="gap:20px;align-items:end"><label style="flex:1">Name<input id="s-label" value="${esc(s.label)}" placeholder="Light Sand"></label><label>Tone<input type="color" id="s-swatch" value="${esc(s.swatch)}"></label></div>
-        <label>What you want to tell them<textarea id="s-profile" rows="4">${esc(s.profile)}</textarea></label><label>One tip<textarea id="s-tip" rows="2">${esc(s.tip)}</textarea></label>
+        <label>One short line for them<input id="s-profile" value="${esc(s.profile)}" placeholder="Best on damp skin." maxlength="60"><span class="muted">About five words. It sits under the name.</span></label>
         <label>Start them with<select id="s-first">${prods.map(p => `<option value="${p.id}" ${p.id === s.defaultProduct ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label></div>
         ${i >= 0 && list.length > 1 ? '<button class="btn danger" id="s-del">Remove this tone</button>' : ''}
         <div class="sheet-foot"><button class="btn primary" id="s-done">Done</button></div>`);
         $('#s-done', card).onclick = () => {
             s.label = $('#s-label', card).value.trim();
             if (!s.label) return toast('Give the tone a name first.', true);
-            Object.assign(s, { swatch: $('#s-swatch', card).value, profile: $('#s-profile', card).value.trim(), tip: $('#s-tip', card).value.trim(), defaultProduct: $('#s-first', card).value });
+            Object.assign(s, { swatch: $('#s-swatch', card).value, profile: $('#s-profile', card).value.trim(), defaultProduct: $('#s-first', card).value });
             if (i < 0) list.push(s); else list[i] = s;
             closeSheet(); keep();
         };
@@ -512,6 +512,7 @@
         css.textContent = `.pop,.chat-open,.flag{display:none!important}
         [data-e],[data-slot],[data-contact],[data-pid]{cursor:pointer!important}[data-e]:hover,[data-contact]:hover{outline:3px dashed #000!important;outline-offset:3px}
         [contenteditable=true]{outline:4px solid #000!important;outline-offset:4px;box-shadow:0 0 0 8px #fff;cursor:text!important;user-select:text!important}
+        .lid-b,.tone-b{display:none}.lid{height:auto;min-height:250px}
         .story-pic:not(.has-photo),.about-pic:not(.has-photo){display:grid!important;min-height:240px;place-items:center;border:3px dashed #000;margin:18px;background:#fc7aba}
         .story-pic:not(.has-photo)::after,.about-pic:not(.has-photo)::after{content:"Tap to add your photo here";font-weight:750;font-size:18px}`;
         doc.head.append(css);

@@ -33,28 +33,34 @@
 <!-- /top -->
 <main id="main">
 <section class="head"><h1 data-e="ship.title">Shipping and returns</h1></section>
-<section class="strip">
-    <div style="--c:#FC7ABA"><b data-ship="flat">$5.99</b><span>Flat rate</span></div>
-    <div style="--c:#FF9C62"><b>Free</b><span>On orders over <span data-ship="free">$65</span></span></div>
-    <div style="--c:#FFC63F"><b>1 to 2 days</b><span>To pack your order</span></div>
-    <div style="--c:#CFE02E"><b>3 to 5 days</b><span>On the way, business days</span></div>
+<section class="posters two strip" id="shipping">
+    <div class="poster" style="--c:#FC7ABA"><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#tag"/></svg><div class="gap"><b class="num"><span data-ship="flat">$5.99</span></b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#tag"/></svg></div><p>Free over <span data-ship="free">$65</span></p></div>
+    <div class="poster" style="--c:#FFC63F"><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#box"/></svg><div class="gap"><b class="num">1 to 2 days</b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#box"/></svg></div><p>To pack your order</p></div>
+    <div class="poster" style="--c:#CFE02E"><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#truck"/></svg><div class="gap"><b class="num">3 to 5 days</b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#truck"/></svg></div><p>To your door in the US</p></div>
+    <div class="poster" style="--c:#C5AEF7"><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#plane"/></svg><div class="gap"><b class="num">7 to 14 days</b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#plane"/></svg></div><p>To Canada and the UK</p></div>
 </section>
-<section class="policy prose" style="max-width:none">
-    <div class="prose" id="shipping">
-        <h2 data-e="ship.s-title">Shipping</h2>
-        <p data-e="ship.s-1">We ship to the United States, Canada and the United Kingdom. Orders are packed within 1 to 2 business days, not counting weekends and holidays, and usually arrive 3 to 5 business days after that. Canada and the UK can take 7 to 14.</p>
-        <p data-e="ship.s-2">Outside the US, duties and taxes may be charged when your order arrives. Those are paid by you, not included in the price.</p>
-    </div>
-    <div class="prose" id="returns">
-        <h2 data-e="ship.r-title">Returns and exchanges</h2>
-        <p data-e="ship.r-1">Changed your mind? Send back anything unopened within 30 days of delivery for a refund, or swap it for another scent or product of the same value.</p>
-        <ol><li>Email <a data-contact="service" data-or="email" href="mailto:customerservice@herbanalchemyskincare.com">customerservice@<wbr>herbanalchemyskincare.com</a> with your order number.</li><li>We’ll send instructions, plus a prepaid label if you’re in the US.</li><li>Send it back in its original packaging.</li><li>We refund the card you paid with 5 to 7 business days after it reaches us.</li></ol>
-        <p data-e="ship.r-2">Opened or used products can’t come back, to keep things clean for everyone. Final sale items can’t be returned either.</p>
-        <h3 data-e="ship.r-3t">Something wrong with your order?</h3>
-        <p data-e="ship.r-3">Email us your order number and a photo so we can sort it out.</p>
-        <p><a class="btn" href="contact.html">Contact us</a></p>
-    </div>
+<p class="fine" data-e="ship.s-1">We ship to the US, Canada and the UK. These are the usual times, in business days, so weekends and holidays don’t count. Outside the US, any duties and taxes are paid by you when it arrives. They’re not in the price.</p>
+<section class="thirty" id="returns">
+    <div class="cut"><svg viewBox="0 64 200 48" role="img" aria-label="30"><text x="100" y="154">30</text></svg><div class="gap"><h2 data-e="ship.r-title">days to change your mind</h2></div><svg viewBox="0 112 200 80" aria-hidden="true"><text x="100" y="154">30</text></svg></div>
+    <p class="lead" data-e="ship.r-1">From the day it’s delivered.</p>
 </section>
+<section class="posters two yesno">
+    <div class="poster" style="--c:#CFE02E"><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#jar"/></svg><div class="gap"><b>Unopened</b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#jar"/></svg></div><p>Get a refund</p></div>
+    <div class="poster" style="--c:#FFC63F"><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#swap"/></svg><div class="gap"><b>Or swap it</b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#swap"/></svg></div><p>For any scent or product of the same value</p></div>
+    <div class="poster dark" style="--c:#000"><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#jar-open"/></svg><div class="gap"><b>Opened or used</b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#jar-open"/></svg></div><p>Can’t come back</p></div>
+    <div class="poster dark" style="--c:#000"><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#tag"/></svg><div class="gap"><b>Final sale</b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#tag"/></svg></div><p>Can’t come back</p></div>
+</section>
+<section class="how">
+    <h2 data-e="ship.h-title">Send it back</h2>
+    <ol class="steps">
+        <li><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#mail"/></svg><div class="gap"><b></b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#mail"/></svg></div><p>Email us your order number.</p></li>
+        <li><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#tag"/></svg><div class="gap"><b></b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#tag"/></svg></div><p>We send instructions, plus a prepaid label if you’re in the US.</p></li>
+        <li><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#box"/></svg><div class="gap"><b></b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#box"/></svg></div><p>Pack it in its original packaging.</p></li>
+        <li><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#card"/></svg><div class="gap"><b></b></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#card"/></svg></div><p>We refund the card you paid with, 5 to 7 business days after it reaches us.</p></li>
+    </ol>
+    <a class="btn wide addr" data-contact="service" data-or="email" href="mailto:customerservice@herbanalchemyskincare.com">customerservice@<wbr>herbanalchemyskincare.com</a>
+</section>
+<section class="oops"><div class="cut"><svg viewBox="0 0 200 100" aria-hidden="true"><use href="assets/art.svg#camera"/></svg><div class="gap"><h2 data-e="ship.r-3t">Something wrong?</h2></div><svg viewBox="0 100 200 100" aria-hidden="true"><use href="assets/art.svg#camera"/></svg></div><p class="lead" data-e="ship.r-3">Email your order number and a photo. We’ll sort it out.</p><a class="btn" href="contact.html">Contact us</a></section>
 </main>
 <!-- foot -->
 <footer class="foot">
@@ -67,7 +73,7 @@
         </div>
         <div class="ha-bot"><svg viewBox="0 144 500 86" aria-hidden="true"><use href="#ha" width="500" height="230"/></svg></div>
     </div>
-    <nav class="foot-links" aria-label="More"><a href="shop.html">Shop everything</a><a href="index.html#quiz">Scent quiz</a><a href="ingredients.html">Ingredients</a><a href="about.html">Our story</a><a href="journal.html">Journal</a><a href="account.html">Account and orders</a><a href="shipping-returns.html">Shipping and returns</a><a href="contact.html">Contact</a></nav>
+    <nav class="foot-links" aria-label="More"><a href="shop.html">Shop all</a><a href="index.html#quiz">Scent quiz</a><a href="ingredients.html">Ingredients</a><a href="about.html">Our story</a><a href="journal.html">Journal</a><a href="account.html">Account and orders</a><a href="shipping-returns.html">Shipping and returns</a><a href="contact.html">Contact</a></nav>
     <div class="soc"></div>
     <p class="foot-end"><span data-e="all.copyright">© 2026 Herban Alchemy</span><span>Powered by <a href="https://www.lumenlabsatl.com" target="_blank" rel="noopener">Lumen Labs ATL</a></span></p>
 </footer>

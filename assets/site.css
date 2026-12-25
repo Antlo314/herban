@@ -53,7 +53,8 @@ a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .2em;
 
 /* ---------- pictures ---------- */
 .pic { position: relative; display: block; overflow: hidden; overflow: clip; background: var(--c, #eee); }
-.pic img { width: 100%; height: 100%; }
+.pic img { position: relative; width: 100%; height: 100%; }
+.art { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 1; max-width: none; transform: translateX(-50%) scale(var(--big, 1.14)); transition: transform .5s var(--ease); }
 .pic-photo img { object-fit: cover; }
 .pic-pack img { object-fit: contain; object-position: 50% 100%; }
 
@@ -226,31 +227,70 @@ select { background-image: linear-gradient(45deg, transparent 50%, currentColor 
 .foot-end { max-width: 1080px; margin: 26px auto 0; display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15px; color: #c9c9c9; }
 @media (min-width: 760px) { .foot-links { grid-template-columns: repeat(4, 1fr); } .ha-slit { grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; } }
 
-/* ---------- ingredient tiles, after the Au 79 on her jar: touch one and it turns to gold ---------- */
-.cell { position: relative; isolation: isolate; overflow: hidden; overflow: clip; display: grid; width: 100%; aspect-ratio: 1; padding: 11px 13px 12px; align-content: space-between; box-shadow: inset 0 0 0 3px var(--ink); }
-.cell::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gold); background-size: 180% 180%; clip-path: circle(0 at var(--x, 50%) var(--y, 0%)); transition: clip-path .75s var(--ease), background-position 1.6s; }
-.cell[aria-pressed=true]::before { clip-path: circle(150% at var(--x, 50%) var(--y, 0%)); background-position: 70% 60%; }
-.cell[aria-pressed=true] { color: #000; }
-.cell small { font-size: 15px; font-weight: 700; line-height: 1.1; }
-.cell b { font: 800 clamp(54px, 16.6vw, 104px)/1 var(--text); margin: -.06em 0 -.02em; letter-spacing: -.04em; }
-.cell span { font-size: clamp(18px, 4.8vw, 22px); font-weight: 800; line-height: 1.05; }
-.cell i { font-style: normal; font-size: 15px; font-weight: 600; line-height: 1.1; }
+/* ---------- cut pictures: every drawing opens the way the H and A on her jar do, with the word in the gap ---------- */
+.cut { --k: #000; --g: #000; --l: var(--c, var(--paper)); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: 64%; margin-inline: auto; text-align: center; }
+.cut > svg, .cut > .half { width: 100%; height: auto; aspect-ratio: 2; }
+.gap { display: grid; grid-template-rows: 1fr; align-items: center; justify-items: center; width: max-content; max-width: 152%; transition: grid-template-rows .75s var(--ease), padding .45s var(--ease); }
+.gap > * { min-height: 0; font: 800 19px/1.35 var(--text); letter-spacing: 0; text-wrap: balance; transition: opacity .3s .22s; }
+.shut .gap { grid-template-rows: 0fr; }
+.shut .gap > * { opacity: 0; }
+@media (hover: hover) { :is(a, button):hover > .cut .gap { padding-block: 5px; } }
+
+/* ---------- touch it and it turns to gold, from where your finger landed ---------- */
+.cell, .lid { position: relative; isolation: isolate; overflow: hidden; overflow: clip; display: grid; align-items: center; color: #000; }
+.cell::before, .lid::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gold); background-size: 180% 180%; clip-path: circle(0 at var(--x, 50%) var(--y, 0%)); transition: clip-path .75s var(--ease), background-position 1.6s; }
+.cell[aria-pressed=true]::before, .lid.on::before { clip-path: circle(150% at var(--x, 50%) var(--y, 0%)); background-position: 70% 60%; }
+.cell { width: 100%; aspect-ratio: 1; background: #fff; }
+
+/* ---------- a picture that opens to be read ---------- */
+.lids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lid { background: var(--c); height: max(66vw, 236px); }
+.lid.on .cut, .cell[aria-pressed=true] .cut { --l: #ffe59f; }
+.lid-b { position: absolute; inset: 0; z-index: 1; width: 100%; }
+.lid-b:focus-visible { outline-offset: -6px; }
+.lid .cut { width: 68%; }
+.lid .gap > b { font-size: 21px; }
+.lid .more { display: grid; grid-template-rows: 0fr; width: min(44vw, 100%); transition: grid-template-rows .6s var(--ease); }
+.lid .more > div { min-height: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .3s, visibility 0s .3s; }
+.lid.on .more { grid-template-rows: 1fr; }
+.lid.on .more > div { visibility: visible; opacity: 1; transition: opacity .35s .2s; }
+.lid .more p { font-weight: 650; line-height: 1.32; padding: 2px 0; }
+.lid .more a { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; text-underline-offset: 4px; }
+
+/* ---------- posters: one drawing, a few words ---------- */
+.posters { display: grid; }
+.poster { background: var(--c); color: #000; padding: clamp(40px, 11vw, 64px) var(--pad); display: grid; align-content: center; justify-items: center; gap: 18px; text-align: center; text-decoration: none; }
+.poster .cut { width: min(66%, 260px); }
+.poster .gap { padding-block: 5px 7px; }
+.poster .gap > * { font: 900 clamp(34px, 9.4vw, 46px)/1.16 var(--display); }
+.poster p { max-width: 17em; font-size: 18px; font-weight: 650; line-height: 1.36; text-wrap: balance; }
+.posters.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.posters.two .poster { padding: 30px 10px 26px; gap: 10px; }
+.posters.two .cut { width: min(70%, 220px); }
+.posters.two .gap { padding-block: 3px 4px; }
+.posters.two .gap > * { font-size: clamp(21px, 6.5vw, 40px); white-space: nowrap; }
+.posters.two p { font-size: 16px; }
+.poster.dark { background: #000; color: #fff; }
+.poster.dark .cut { --k: #fff; --g: #fff; --l: #000; }
+/* the display face draws old-style numbers, and its 1 looks like an I */
+.posters.two .gap > .num { font-family: var(--text); font-weight: 800; letter-spacing: -.025em; }
+@media (min-width: 860px) {
+  .lids { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lid { height: 26vw; }
+  .lid .cut { width: 56%; }
+  .lid .more { width: 18vw; }
+  .lid .gap > b { font-size: 24px; }
+  .lid .more p { font-size: 18px; }
+  .posters, .posters.two { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .poster, .posters.two .poster { padding: 56px 24px; }
+  .poster .gap > *, .posters.two .gap > * { font-size: clamp(24px, 2.5vw, 46px); }
+  .posters.two p { font-size: 17px; }
+}
 
 /* ---------- the giant name with the silent H ---------- */
 .big { font: 900 23.3vw/.8 var(--display); letter-spacing: -.025em; text-align: center; white-space: nowrap; }
 .big span { opacity: calc(1 - .9 * var(--hush, 0)); }
 
-/* ---------- inner pages ---------- */
-.wrap { max-width: 1240px; margin: 0 auto; }
-.prose { max-width: 66ch; display: grid; gap: 1.1em; }
-.prose h2 { font-size: clamp(34px, 9vw, 58px); margin-top: .7em; }
-.prose h3 { font-size: 25px; margin-top: .5em; }
-.prose ul { display: grid; gap: .5em; }
-.prose ul li { padding-left: 24px; position: relative; }
-.prose ul li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 9px; height: 9px; background: var(--pop); }
-.prose ol { counter-reset: n; display: grid; gap: .7em; }
-.prose ol li { counter-increment: n; padding-left: 38px; position: relative; }
-.prose ol li::before { content: counter(n); position: absolute; left: 0; top: -.08em; font: 900 25px/1.2 var(--display); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

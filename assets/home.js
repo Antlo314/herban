@@ -8,7 +8,6 @@
 
     /* ---------- hero ---------- */
     const hint = $('#hint');
-    if (matchMedia('(hover: hover)').matches) hint.textContent = 'Run your cursor over the butter.';
     if (!((H.config || {}).siteImages || {}).hero && window.HerbanGlaze) HerbanGlaze($('#jar'), { onTouch: () => { hint.textContent = 'That’s alchemy.'; } });
 
     /* ---------- scent panels ---------- */
@@ -20,8 +19,8 @@
     const sheet = k => sheets[k] || (sheets[k] = new Promise(ok => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = `assets/pack/spin-${k}.webp`; }));
 
     function panel(p, s) {
-        const photo = H.photo(p, s), pack = H.packFor(p), kind = /\/(jar|oil)\.webp$/.exec(pack), name = s || H.title(p);
-        return `<article class="panel" data-pid="${p.id}" data-name="${esc(name)}" style="--c:${H.color(p, s)}"><h3>${esc(name)}</h3>
+        const photo = H.photo(p, s), pack = H.packFor(p), kind = /\/(jar|oil)\.webp$/.exec(pack), name = s || H.title(p), ink = H.inks(p, s);
+        return `<article class="panel" data-pid="${p.id}" data-name="${esc(name)}" style="${ink.css}">${photo ? '' : H.art(ink.art)}<h3>${esc(name)}</h3>
             <div class="spot" data-view="${p.id}" data-scent="${esc(s)}">${photo ? `<span class="pic pic-photo"><img src="${esc(photo)}" alt="${esc(name)}" loading="lazy"></span>`
             : `<span class="spin pic-pack pic" style="background:none"${kind ? ` data-spin="${kind[1]}"` : ''}><img src="${pack}" srcset="${pack.replace('.webp', '-s.webp')} 420w, ${pack} 900w" sizes="(min-width: 1000px) 340px, 70vw" alt="${esc(name)}" loading="lazy" width="900" height="1080">${kind ? '<i></i>' : ''}</span>`}</div>
             <p class="note">${esc(note(p, s))}</p>
@@ -99,63 +98,65 @@
     $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.kind === kind) return; kind = b.dataset.kind; scents(); });
     $('.track-nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) track.scrollBy({ left: b.dataset.go * track.clientWidth * .66, behavior: calm ? 'auto' : 'smooth' }); });
 
-    /* ---------- quiz ---------- */
-    const MOODS = { sweet: [/mango|peach|coconut|vanilla|orchid|tonka/i, 'sweet and juicy'], warm: [/amber|auburn|sandalwood|tonka|mahog|vanilla/i, 'warm and cozy'], soft: [/rose|lenox|orchid|lavender|lotus|ylang|tea/i, 'soft and floral'], bold: [/lithonia|stankon|oud|saffron|citrus|grapefruit|amber/i, 'bold and spicy'] };
+    /* ---------- quiz: tap a picture ---------- */
+    const MOODS = { sweet: /mango|peach|coconut|vanilla|orchid|tonka/i, warm: /amber|auburn|sandalwood|tonka|mahog|vanilla/i, soft: /rose|lenox|orchid|lavender|lotus|ylang|tea/i, bold: /lithonia|stankon|oud|saffron|citrus|grapefruit|amber/i };
     const STEPS = [
-        ['What does your skin need most?', [['Moisture that lasts', 'dry', '#fff'], ['Softer rough spots', 'rough', '#FFC63F'], ['More glow', 'glow', '#FF9C62'], ['Something gentle', 'gentle', '#FC7ABA']]],
-        ['Butter or oil?', [['Rich, whipped butter', 'glaze', '#fff'], ['Light oil that sinks in', 'oil', '#FFC63F'], ['Both, please', 'both', '#FF9C62']]],
-        ['Pick a mood', [['Sweet and juicy', 'sweet', '#FF9C62'], ['Warm and cozy', 'warm', '#FFC63F'], ['Soft and floral', 'soft', '#FC7ABA'], ['Bold and spicy', 'bold', '#fff']]]
+        ['What needs love?', [['Dry skin', 'dry', '#fff', 'drop'], ['Rough spots', 'rough', '#FFC63F', 'cactus'], ['My glow', 'glow', '#FF9C62', 'sun'], ['Sensitive skin', 'gentle', '#FC7ABA', 'butterfly']]],
+        ['Butter or oil?', [['Butter', 'glaze', '#FC7ABA', 'jar', 'jar'], ['Oil', 'oil', '#FFC63F', 'oil', 'oil'], ['Both', 'both', '#CFE02E', 'oil', 'jar']]],
+        ['Pick a mood', [['Sweet', 'sweet', '#FF9C62', 'peach'], ['Warm', 'warm', '#FFC63F', 'flame'], ['Soft', 'soft', '#FC7ABA', 'rose'], ['Bold', 'bold', '#CFE02E', 'anise']]]
     ];
-    const TIPS = { dry: 'Put it on within three minutes of your shower, while your skin is still damp.', rough: 'Rub a little extra into elbows, knees and heels, then pull on socks.', glow: 'Let it sink in for a minute, then add a second thin layer on your shoulders and shins.', gentle: 'Try it on the inside of your arm first and give it a day.' };
+    const TIPS = { dry: 'Best on damp skin.', rough: 'Extra on elbows, knees and heels.', glow: 'Two thin layers.', gentle: 'Try a little on your arm first.' };
     const box = $('#quiz-box'); let ans = [];
+    /** Her real jar and bottle, cut the same way as the drawings. "Both" is the top of one on the bottom of the other. */
+    const packs = (a, b, words) => `<span class="cut packs"><i class="half" style="background-image:url(assets/pack/${a}-s.webp)"></i><span class="gap"><b>${words}</b></span><i class="half" style="background-image:url(assets/pack/${b}-s.webp)"></i></span>`;
     function ask() {
         const [q, opts] = STEPS[ans.length];
-        box.innerHTML = `<div><p class="quiz-n">${ans.length + 1} of ${STEPS.length}</p><h3>${q}</h3><div class="picks">${opts.map(([t, v, c]) => `<button data-v="${v}" style="--c:${c}">${t}</button>`).join('')}</div>${ans.length ? '<button class="lnk quiz-back" data-back>Go back</button>' : ''}</div>`;
-        if (ans.length && !calm) $('.picks', box).animate([{ transform: 'translateX(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.7,.1,1)' });
+        box.innerHTML = `<div><div class="quiz-q"><h3>${q}</h3><p class="pips" role="img" aria-label="Question ${ans.length + 1} of ${STEPS.length}">${STEPS.map((_, i) => `<i${i < ans.length ? ' class="on"' : ''}></i>`).join('')}</p></div><div class="picks">${opts.map(([t, v, c, a, b], i) => `<button data-v="${v}" style="--c:${c};--i:${i}">${b ? packs(a, b, t) : H.cut(a, t)}</button>`).join('')}</div>${ans.length ? '<button class="lnk quiz-back" data-back>Go back</button>' : ''}</div>`;
+        if (ans.length && !calm && !H.preview) { const cuts = $$('.cut', box); cuts.forEach(c => c.classList.add('met', 'shut')); setTimeout(() => cuts.forEach(c => c.classList.remove('shut')), 60); } else if (H.openCuts) H.openCuts(box);
     }
     function answer() {
-        const [need, form, mood] = ans, kinds = form === 'both' ? ['glaze', 'oil'] : [form], re = MOODS[mood][0];
+        const [need, form, mood] = ans, kinds = form === 'both' ? ['glaze', 'oil'] : [form], re = MOODS[mood];
         const pick = k => { const all = pairs(H.products(k).filter(p => !p.soldOut)); return all.find(([p, s]) => re.test(s || H.title(p))) || all[0]; };
         const got = kinds.map(pick).filter(Boolean);
         if (!got.length) { box.innerHTML = '<div><h3>That one is sold out right now.</h3><a class="btn" href="shop.html">See what’s in stock</a></div>'; return; }
         const [p, s] = got[0], other = got[1];
         const match = re.test(s || H.title(p));
-        box.innerHTML = `<div><div class="result" style="--c:${H.color(p, s)}">${H.picture(p, s)}<div class="result-b"><p><b>Your scent</b></p><h3>${esc(s || H.title(p))}</h3><p>${match ? `${MOODS[mood][1][0].toUpperCase() + MOODS[mood][1].slice(1)}, just like you asked.` : 'Our closest match to what you asked for.'} ${TIPS[need]}</p>${other ? `<p><b>Layer it with ${esc(other[1] || H.title(other[0]))}</b>, our ${other[0].category === 'oil' ? 'body oil' : 'body butter'}, on top.</p>` : ''}
-            <button class="btn" data-add="${p.id}" data-scent="${esc(s)}">Add to bag, ${money(p.price)}</button>${other ? `<button class="btn ghost" data-add="${other[0].id}" data-scent="${esc(other[1])}">Add the ${other[0].category === 'oil' ? 'oil' : 'butter'}, ${money(other[0].price)}</button>` : ''}</div></div><button class="lnk quiz-back" data-again>Start over</button></div>`;
-        if (!calm) $('.result img', box).animate([{ transform: 'translateY(60%) rotate(-7deg)' }, { transform: 'translateY(-3%) rotate(2deg)', offset: .7 }, { transform: 'none' }], { duration: 720, easing: 'cubic-bezier(.2,.7,.1,1)' });
+        box.innerHTML = `<div><div class="result" style="--c:${H.color(p, s)}">${H.picture(p, s)}<div class="result-b"><h3>${esc(s || H.title(p))}</h3><p>${match ? '' : 'The closest we have. '}${TIPS[need]}</p>
+            <button class="btn" data-add="${p.id}" data-scent="${esc(s)}">Add to bag, ${money(p.price)}</button>${other ? `<p>Layer it with <b>${esc(other[1] || H.title(other[0]))}</b>.</p><button class="btn ghost" data-add="${other[0].id}" data-scent="${esc(other[1])}">Add the ${other[0].category === 'oil' ? 'oil' : 'butter'}, ${money(other[0].price)}</button>` : ''}</div></div><button class="lnk quiz-back" data-again>Start over</button></div>`;
+        if (!calm) $('.result .pic img', box).animate([{ transform: 'translateY(60%) rotate(-7deg)' }, { transform: 'translateY(-3%) rotate(2deg)', offset: .7 }, { transform: 'none' }], { duration: 720, easing: 'cubic-bezier(.2,.7,.1,1)' });
     }
     box.addEventListener('click', e => {
         const b = e.target.closest('button');
         if (!b || H.preview) return;
-        if (b.dataset.v) { if (box.busy) return; box.busy = true; H.aim(b, e); b.classList.add('hit'); ans.push(b.dataset.v); setTimeout(() => { box.busy = false; ans.length < STEPS.length ? ask() : answer(); }, calm ? 0 : 360); }
+        if (b.dataset.v) { if (box.busy) return; box.busy = true; H.aim(b, e); b.classList.add('hit'); ans.push(b.dataset.v); setTimeout(() => { box.busy = false; ans.length < STEPS.length ? ask() : answer(); }, calm ? 0 : 420); }
         if ('back' in b.dataset) { ans.pop(); ask(); }
         if ('again' in b.dataset) { ans = []; ask(); }
     });
     ask();
 
-    /* ---------- skin tones ---------- */
-    const S = window.HERBAN_SHADES;
+    /* ---------- skin tones: one is open, with the right jar standing in it ---------- */
+    const S = window.HERBAN_SHADES, tonesBox = $('.tones');
     let tone = 1, tonesFor = '';
-    const shades = () => (H.config && H.config.shades && H.config.shades.length ? H.config.shades : S.shades);
     function tones() {
-        const list = shades(), key = JSON.stringify(list);
+        const list = H.config && H.config.shades && H.config.shades.length ? H.config.shades : S.shades;
+        const pick = t => { const def = S.products.find(x => x.id === t.defaultProduct) || S.products[0]; return H.products().find(x => def.find(x) && !x.soldOut) || H.products('glaze')[0]; };
         tone = Math.min(tone, list.length - 1);
-        if (key !== tonesFor) { tonesFor = key; $('#tones').innerHTML = list.map((t, i) => `<button class="tone" data-i="${i}" style="--t:${t.swatch};color:${H.on(t.swatch)}" aria-label="${esc(t.label)}" aria-pressed="${i === tone}"><span aria-hidden="true">${esc(t.label)}</span></button>`).join(''); }
-        about(list[tone]);
+        const html = list.map((t, i) => {
+            const p = pick(t), many = p && (p.scents || []).length > 1, s = p && (p.scents || [])[0] || '';
+            return `<div class="tone${i === tone ? ' on' : ''}" style="--t:${esc(t.swatch)};--on:${H.ink(t.swatch)}"><button class="tone-b" data-i="${i}" aria-pressed="${i === tone}" aria-label="${esc(t.label)}"></button>
+                <div class="tone-in"><div class="tone-say"><h3>${esc(t.label)}</h3><p>${esc(t.profile)}</p>${p ? many ? `<button class="btn" data-view="${p.id}">Pick a scent</button>` : `<button class="btn" data-add="${p.id}" data-scent="${esc(s)}">Add, ${money(p.price)}</button>` : ''}</div>${p ? `<div class="tone-pic" data-view="${p.id}">${H.picture(p, s, { alt: H.title(p), plain: true })}</div>` : ''}</div></div>`;
+        }).join('');
+        if (html === tonesFor) return;
+        tonesFor = html; tonesBox.style.setProperty('--n', list.length); tonesBox.innerHTML = html;
     }
-    function about(t) {
-        const def = S.products.find(x => x.id === t.defaultProduct) || S.products[0], p = H.products().find(x => def.find(x) && !x.soldOut) || H.products('glaze')[0], s = p && (p.scents || [])[0] || '';
-        const tip = t.tip !== undefined ? t.tip : (S.shades.find(x => x.id === t.id) || {}).tip;
-        $('#tone-info').innerHTML = `<div class="tone-say"><p class="lead">${esc(t.profile)}</p>${tip ? `<p><b>Try this.</b> ${esc(tip)}</p>` : ''}</div>${p ? `<div class="tone-pick" data-pid="${p.id}">${H.picture(p, s, { alt: '' })}<div><p>Start with</p><b>${esc(H.title(p))}</b><p>${money(p.price)}, ${esc(p.size)}</p>${(p.scents || []).length > 1 ? `<button class="btn" data-view="${p.id}">Choose a scent</button>` : `<button class="btn" data-add="${p.id}" data-scent="${esc(s)}">Add to bag</button>`}</div></div>` : ''}`;
-    }
-    $('#tones').addEventListener('click', e => { const b = e.target.closest('.tone'); if (!b) return; tone = +b.dataset.i; $$('.tone').forEach(x => x.setAttribute('aria-pressed', x === b)); about(shades()[tone]); });
+    tonesBox.addEventListener('click', e => { const b = e.target.closest('.tone-b'); if (!b || H.preview) return; tone = +b.dataset.i; tonesFor = ''; $$('.tone', tonesBox).forEach((x, i) => { x.classList.toggle('on', i === tone); $('.tone-b', x).setAttribute('aria-pressed', i === tone); }); });
 
     /* ---------- what's in the jar ---------- */
-    const mix = $('#mix'), sum = $('.sum .cell', mix);
+    const mix = $('#mix'), sum = $('.sum', mix);
     mix.addEventListener('gold', () => {
         const n = $$('button[aria-pressed=true]', mix).length;
-        sum.className = 'cell' + (n ? ' part' + n : '');
-        $('#mix-note').textContent = n === 3 ? 'That’s alchemy.' : n ? `${['', 'Two more', 'One more'][n]} to go.` : 'Touch all three to finish the mix.';
+        sum.className = 'cell sum' + (n ? ' part' + n : '');
+        $('#mix-note').textContent = ['Touch all three', 'Two more', 'One more', 'That’s alchemy'][n];
     });
 
     /* ---------- shelf, limited drops, men ---------- */
@@ -166,7 +167,7 @@
         const atl = H.products('limited'), sec = $('#atlanta-collection'); sec.hidden = !atl.length || !on('limited');
         if (atl.length) { const t = $('#atl-track'), html = pairs(atl).map(([p, s]) => panel(p, p.displayName ? '' : s)).join(''); if (t.html !== html) { t.html = html; t.innerHTML = html; wire(t); } }
         const men = H.products('men')[0], m = $('#mens-collection'); m.hidden = !men || !on('mensCollection');
-        if (men) m.innerHTML = `<div class="men-copy"><h2>For him</h2><p class="lead">${esc(men.description)}</p><p class="lead"><b>${money(men.price)}</b>, ${esc(men.size)}</p><a class="btn" href="shop.html#men">Shop for him</a></div>${H.picture(men, (men.scents || [])[0])}`;
+        if (men) m.innerHTML = `<div class="men-copy"><h2>For him</h2><p class="lead"><b>${money(men.price)}</b>, ${esc(men.size)}</p><a class="btn" href="shop.html#men">Shop for him</a></div>${H.picture(men, (men.scents || [])[0])}`;
     }
 
     /* ---------- everything that follows Kiara's settings ---------- */
@@ -188,6 +189,6 @@
     if (!calm) {
         addEventListener('scroll', move, { passive: true }); addEventListener('resize', move); move();
         const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('go'); io.unobserve(e.target); e.target.addEventListener('animationend', () => e.target.classList.remove('glint', 'go'), { once: true }); } }), { rootMargin: '0px 0px -22% 0px' });
-        $$('main h2').forEach(h => { h.classList.add('glint'); io.observe(h); });
+        $$('main .sec-head h2, main .sec > h2, main .story h2').forEach(h => { h.classList.add('glint'); io.observe(h); });
     }
 })();
