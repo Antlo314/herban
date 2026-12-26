@@ -208,6 +208,7 @@
                 <nav class="menu-big"><a href="shop.html">Shop</a><a href="shop.html#hair">Hair</a><a href="shop.html#kids">Kids</a><a href="reviews.html">Reviews</a><a href="ingredients.html">Ingredients</a><a href="about.html">Our story</a></nav>
                 <nav class="menu-small"><a href="index.html#atlanta-collection">Atlanta Collection</a><a href="shop.html#body-glaze">Body Glaze</a><a href="shop.html#body-gloss">Body Gloss</a><a href="shop.html#variety-packs">Variety packs</a><a href="shop.html#travel">Travel sizes</a><a href="shop.html#raw">Herban Alchemy Raw</a>${men ? '<a href="shop.html#men">For him</a>' : ''}<a href="index.html#quiz">Scent quiz</a><a href="index.html#every-shade">Your shade</a><a href="journal.html">Journal</a><a href="account.html">Account and orders</a><a href="shipping-returns.html">Shipping and returns</a><a href="contact.html">Contact</a>${chatOn() ? '<button data-chat>Ask Aura</button>' : ''}</nav></div>`;
             menu.addEventListener('click', e => { if (e.target.closest('a')) menu.close(); });
+            H.applyContent(menu);
         }
         hideDeadLinks(menu);
         menu.open_();

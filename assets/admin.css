@@ -41,9 +41,10 @@ main{padding:20px 16px 130px;max-width:980px;margin:0 auto;outline:0}
 .group{margin:22px 0 10px}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:600;font-size:16px;padding:6px 0;cursor:pointer}
 .switch span small{display:block}
-.switch input{appearance:none;flex:none;width:52px;height:31px;border-radius:99px;background:#9a9a9a;position:relative;margin:0;cursor:pointer;transition:background .15s}
-.switch input::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .15s}
-.switch input:checked{background:var(--ok)}.switch input:checked::after{transform:translateX(21px)}
+.cat{display:flex;align-items:center;gap:14px}.cat label{flex:1;min-width:0}
+.switch input,.cat>input{appearance:none;flex:none;width:52px;height:31px;border-radius:99px;background:#9a9a9a;position:relative;margin:0;cursor:pointer;transition:background .15s}
+.switch input::after,.cat>input::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .15s}
+:is(.switch input,.cat>input):checked{background:var(--ok)}:is(.switch input,.cat>input):checked::after{transform:translateX(21px)}
 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .photo{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
 .photo .pic{width:100%;aspect-ratio:4/5}.photo div{padding:10px;display:grid;gap:8px;align-content:start}

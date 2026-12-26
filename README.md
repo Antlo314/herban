@@ -21,7 +21,7 @@ Then open http://localhost:3000. The admin is at `/admin.html`.
 | Look | `assets/site.css` (everything shared), `assets/home.css`, `assets/pages.css` |
 | Bag, menu, product sheet, forms, chat | `assets/site.js` |
 | Landing page | `assets/home.js`, plus `assets/glaze.js` for the butter that turns to gold (`assets/3d/sea-*` are its pictures) |
-| Shop tabs | `KINDS` and `SOON` in `assets/shop.js`. A tab with nothing in it says it is on the way and collects emails. |
+| Shop categories | The names are `KIND` in `assets/herban-core.js`. The owner renames them in the admin (Categories and sections), saved as `config.names`, and the tabs, headings, menu, footer and homepage follow. Their order and the empty ones are `KINDS` and `SOON` in `assets/shop.js`. The oils (`carrier`) are a shelf inside `raw` with a name of its own, "Customize your own". A category with nothing in it says it is on the way and collects emails. |
 | Ingredients | Kiara edits them in the admin. `assets/ingredients.js` is the list it starts with. |
 | Reviews and ratings | In every product (`H.openProduct` in `assets/site.js`) and on `reviews.html`. Rules in `lib/reviews.js` |
 | Store admin | `admin.html`, `assets/admin.js`. Older tools: `admin-advanced.html` |

@@ -44,6 +44,12 @@
 .fill-in .stand { display: grid; align-items: center; }
 .fill-in .cut { --k: var(--pop); --g: var(--pop); --l: #fff; width: min(80%, 290px); }
 .fill-in .gap > * { font: 900 clamp(22px, 6.4vw, 44px)/1.25 var(--display); white-space: nowrap; }
+/* the oils' own name, cut into a drop of oil. It takes whatever is left of the butters' shelf, or a shelf of its own on a phone */
+.own { scroll-margin-top: 10px; } /* on top of the 84px every page leaves for its header */
+.own .stand { height: auto; min-height: calc(71vw + 30px); padding: 8px 0 22px; cursor: default; } /* its full height from the start, so nothing below moves when the drop opens */
+.own .cut { --k: #FFC63F; --g: #FFC63F; width: 58%; }
+.own .gap { max-width: calc(100vw - 2 * var(--pad)); }
+.own .gap > * { font-size: calc(8.7vw * var(--fit, 1)); line-height: 1.12; padding: .1em 0 .16em; white-space: normal; overflow-wrap: anywhere; } /* a longer name of hers gets smaller, then takes a second line */
 .cover { display: grid; }
 .cover-b { display: grid; gap: 26px; padding: 30px var(--pad) 58px; align-content: center; justify-items: center; }
 .cover .cut { width: min(58%, 260px); }
@@ -56,10 +62,10 @@
 @media (min-width: 860px) { .cover.has { grid-template-columns: 1fr 1fr; } .cover img { max-height: 680px; } .cover-b { padding-block: 70px; } .coming button { padding: 40px 20px 34px; } .coming .cut { width: min(50%, 220px); } }
 ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .7, .1, 1); }
 @media (hover: hover) { .sku:hover .tin { transform: translateY(0) scale(1.05) rotate(-2.5deg); } .sku:hover .pic-photo img { transform: scale(1.04); } }
-@media (min-width: 700px) { .wall { --cols: 3; --in: 22px; } .stand .pic { inset: 22px 18px 0; } .stand .pic-photo { inset: 24px 22px 0; } .stand .mark-s { top: 22px; width: 46px; height: 46px; } .sku-b { padding: 18px 20px 46px var(--in); } .rack-h { padding-top: 70px; } .fill-in .gap > * { font-size: clamp(28px, 2.7vw, 44px); }
+@media (min-width: 700px) { .wall { --cols: 3; --in: 22px; } .own .stand { height: var(--tall); min-height: 0; padding: 0; } .own .cut { width: min(70%, 220px); } .own .gap { max-width: calc(33vw - 30px); } .own .gap > * { font-size: calc(4.7vw * var(--fit, 1)); line-height: 1; max-width: 5.6em; padding: 6px 0 9px; } .stand .pic { inset: 22px 18px 0; } .stand .pic-photo { inset: 24px 22px 0; } .stand .mark-s { top: 22px; width: 46px; height: 46px; } .sku-b { padding: 18px 20px 46px var(--in); } .rack-h { padding-top: 70px; } .fill-in .gap > * { font-size: clamp(28px, 2.7vw, 44px); }
   .sku.wide:has(.pic-photo) { flex-direction: row; } .sku.wide:has(.pic-photo) > div { flex: 1 1 50%; } .sku.wide:has(.pic-photo) .sku-b { justify-content: center; padding: 40px var(--pad); } .sku.wide:has(.pic-photo) h3 { font-size: clamp(36px, 4.4vw, 84px); } .sku.wide:has(.pic-photo) .sku-r { margin: 0; padding-top: 30px; } }
-@media (min-width: 1000px) { .wall { --cols: 4; } .top:not(.up) ~ main .filters { top: 76px; } .filters button { padding: 0 22px; } .sku h3 { font-size: clamp(28px, 2.5vw, 42px); } .sku.wide .stand { height: calc(100vw / 3.4); } }
-@media (min-width: 1600px) { .wall { --cols: 5; } }
+@media (min-width: 1000px) { .wall { --cols: 4; } .own .cut { width: min(44%, 330px); } .own .gap { max-width: calc(50vw - 40px); } .own .gap > * { font-size: calc(clamp(42px, 4.4vw, 78px) * var(--fit, 1)); line-height: 1.08; max-width: none; padding: .1em 0 .16em; } .top:not(.up) ~ main .filters { top: 76px; } .filters button { padding: 0 22px; } .sku h3 { font-size: clamp(28px, 2.5vw, 42px); } .sku.wide .stand { height: calc(100vw / 3.4); } }
+@media (min-width: 1600px) { .wall { --cols: 5; } .own .cut { width: 280px; } }
 
 /* ---------- story ---------- */
 .name { background: var(--lime); color: #000; padding: clamp(40px, 10vw, 80px) 0 clamp(44px, 11vw, 90px); overflow: hidden; overflow: clip; }

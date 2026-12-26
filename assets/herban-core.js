@@ -28,7 +28,10 @@
         if (scent && (p.scents || []).length > 1) return '';
         return (p.images && p.images.length ? p.images : [p.image]).find(src => !isStockImage(src)) || '';
     }
-    if (typeof module !== 'undefined' && module.exports) { module.exports = { isStockImage, packFor, photoFor }; return; }
+    /** The categories and what they are called. Kiara can rename any of them in her admin: config.names {raw: "…"}. "carrier" is the oils, on their own shelf inside the raw category. */
+    const KIND = { atlanta: 'Atlanta Collection', glaze: 'Body Glaze', oil: 'Body Gloss', hair: 'Hair', kids: 'Kids', sets: 'Variety packs', travel: 'Travel sizes', raw: 'Herban Alchemy Raw', carrier: 'Customize your own', men: 'For him' };
+    const kindName = (config, k) => ((config && config.names) || {})[k] || KIND[k] || '';
+    if (typeof module !== 'undefined' && module.exports) { module.exports = { isStockImage, packFor, photoFor, KIND, kindName }; return; }
 
     const CACHE = 'herbanConfigCache';
     const H = root.HERBAN = { config: null, isStockImage, packFor };
@@ -43,6 +46,10 @@
 
     /* ---------- products ---------- */
     H.title = p => p.displayName || p.name;
+    H.KIND = KIND;
+    H.kind = k => kindName(H.config, k);
+    /** How big a name may be where the room is fixed: 1 for the usual ones, less for a long one or a long word. */
+    H.fit = name => Math.min(1, 22 / name.length, 10 / Math.max(...name.split(/[\s-]+/).map(w => w.length))).toFixed(2);
     /** Everything on the site. Coming-soon products are included: check H.canBuy before you offer a button. */
     H.products = category => ((H.config && H.config.products) || []).filter(p => (!p.hidden || p.soon) && (!category || p.category === category));
     H.canBuy = p => !!p && !p.hidden && !p.soon && !p.soldOut && p.price > 0;
@@ -130,13 +137,21 @@
 
     /* ---------- wording, contact, and named photo spots ---------- */
     const seen = new WeakMap(); // original markup, so clearing an edit brings it back
+    /** Where the category names are written on the pages: links by the place they lead to, headings by their key. */
+    const LEADS = { 'atlanta-collection': 'atlanta', 'body-glaze': 'glaze', 'body-gloss': 'oil', hair: 'hair', kids: 'kids', 'variety-packs': 'sets', travel: 'travel', raw: 'raw', men: 'men' };
+    const HEADS = { 'home.atlanta-title': 'atlanta', 'home.wall-glaze': 'glaze', 'home.wall-gloss': 'oil', 'home.wall-hair': 'hair', 'home.wall-kids': 'kids', 'home.wall-sets': 'sets', 'home.wall-travel': 'travel', 'home.wall-raw': 'raw', 'home.shelf-title': 'raw' };
     H.applyContent = (scope = document) => {
-        const c = H.config || {}, content = c.content || {}, contact = c.contact;
+        const c = H.config || {}, content = c.content || {}, contact = c.contact, names = c.names || {};
         scope.querySelectorAll('[data-e]').forEach(el => {
             if (el.isContentEditable) return;
             if (!seen.has(el)) seen.set(el, el.innerHTML);
-            const v = content[el.dataset.e], html = v === undefined ? seen.get(el) : v;
+            const k = el.dataset.e, v = content[k], renamed = names[HEADS[k]], html = v !== undefined ? v : renamed ? esc(renamed) : seen.get(el); // words changed under Wording win
             if (el.innerHTML !== html) el.innerHTML = html;
+        });
+        scope.querySelectorAll('nav a[href*="#"]').forEach(a => {
+            const k = LEADS[a.hash.slice(1)];
+            if (!k || (!a.dataset.named && a.textContent !== KIND[k])) return;
+            a.dataset.named = k; if (a.textContent !== H.kind(k)) a.textContent = H.kind(k);
         });
         if (contact) scope.querySelectorAll('[data-contact]').forEach(el => {
             const k = el.dataset.contact, v = (contact[k] || contact[el.dataset.or] || '').trim(); // data-or: what to show when this one is empty

@@ -209,11 +209,12 @@
 
     /* ---------- shelf, men ---------- */
     function shelf() {
-        const on = k => (H.config.placements || {})[k] !== false, list = [...(on('rawIngredients') ? H.products('raw') : []), ...(on('carrierOils') ? H.products('carrier') : [])];
-        $('.shelf').hidden = !list.length;
-        $('.shelf-row').innerHTML = list.map(p => `<article class="item" data-pid="${p.id}" style="--c:${H.color(p)}"><div data-view="${p.id}">${H.picture(p)}</div><div class="item-b"><b>${esc(H.title(p))}</b><span>${money(p.price)}, ${esc(p.size)}</span>${p.soldOut ? '<button class="btn" disabled>Sold out</button>' : `<button class="btn" data-add="${p.id}" aria-label="Add ${esc(H.title(p))} to bag">Add</button>`}</div></article>`).join('');
+        const on = k => (H.config.placements || {})[k] !== false, raw = on('rawIngredients') ? H.products('raw') : [], oils = on('carrierOils') ? H.products('carrier') : [];
+        $('.shelf').hidden = !raw.length && !oils.length;
+        const item = p => `<article class="item" data-pid="${p.id}" style="--c:${H.color(p)}"><div data-view="${p.id}">${H.picture(p)}</div><div class="item-b"><b>${esc(H.title(p))}</b><span>${money(p.price)}, ${esc(p.size)}</span>${p.soldOut ? '<button class="btn" disabled>Sold out</button>' : `<button class="btn" data-add="${p.id}" aria-label="Add ${esc(H.title(p))} to bag">Add</button>`}</div></article>`;
+        $('.shelf-row').innerHTML = raw.map(item).join('') + (oils.length ? `<a class="item own" href="shop.html#customize-your-own" style="--fit:${H.fit(H.kind('carrier'))}">${H.cut('drop', esc(H.kind('carrier')))}</a>` : '') + oils.map(item).join('');
         const men = H.products('men').find(p => !p.soon), m = $('#mens-collection'); m.hidden = !men || !on('mensCollection');
-        if (men) m.innerHTML = `<div class="men-copy"><h2>For him</h2><p class="lead"><b>${money(men.price)}</b>, ${esc(men.size)}</p><a class="btn" href="shop.html#men">Shop for him</a></div>${H.picture(men, (men.scents || [])[0])}`;
+        if (men) m.innerHTML = `<div class="men-copy"><h2>${esc(H.kind('men'))}</h2><p class="lead"><b>${money(men.price)}</b>, ${esc(men.size)}</p><a class="btn" href="shop.html#men">Shop for him</a></div>${H.picture(men, (men.scents || [])[0])}`;
     }
 
     /** Tiles for kinds she has switched off step out, and the rest close up. */

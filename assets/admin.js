@@ -10,8 +10,9 @@
     const isTest = () => token === 'test-admin'; // the preview copy's way in, with made-up orders and messages
     let wantsTest = new URLSearchParams(location.search).has('test');
 
-    const CATS = { glaze: 'Body Glaze', limited: 'Atlanta limited edition', oil: 'Body Gloss', hair: 'Hair', kids: 'Kids', sets: 'Variety packs', travel: 'Travel sizes', men: 'For him', raw: 'Herban Alchemy Raw, butters', carrier: 'Herban Alchemy Raw, oils' };
-    const TABS = { hair: 'Hair', kids: 'Kids', sets: 'Variety packs', travel: 'Travel sizes' }; // shop tabs that can also show products from another section
+    /** Category names as she has them now. The oils are a shelf inside the raw category. */
+    const kind = k => HERBAN.kind(k), cats = () => ({ glaze: kind('glaze'), limited: 'Atlanta limited edition', oil: kind('oil'), hair: kind('hair'), kids: kind('kids'), sets: kind('sets'), travel: kind('travel'), men: kind('men'), raw: kind('raw'), carrier: `${kind('raw')}: ${kind('carrier')}` });
+    const TABS = ['hair', 'kids', 'sets', 'travel']; // categories that can also show products from another one, and that she can hide
     const TYPES = { glaze: 'butter', limited: 'butter', oil: 'oil', men: 'men_glaze', raw: 'raw', carrier: 'carrier_oil', hair: 'oil', kids: 'butter', sets: 'butter', travel: 'butter' };
     const PAGES = { index: 'Home', shop: 'Shop', about: 'About', ingredients: 'Ingredients', reviews: 'Reviews', journal: 'Journal', contact: 'Contact', 'shipping-returns': 'Shipping & returns' };
     const POPUPS = [
@@ -41,7 +42,7 @@
         ['contact', 'Contact info', 'Email, phone, address, hours, social links'],
         ['shades', 'Complexion chart', 'Skin tones shown on your homepage'],
         ['banner', 'Banner and popups', 'Top message and the welcome popups'],
-        ['layout', 'Sections and tabs', 'Show or hide parts of the homepage and shop'],
+        ['layout', 'Categories and sections', 'Rename your shop categories, or hide parts of the site'],
         ['look', 'Colors and fonts', 'Button color, main color and lettering'],
         ['inbox', 'Inbox', 'Customer messages and email signups'],
         ['undo', 'Undo and history', 'Bring back a deleted product or an earlier version'],
@@ -220,8 +221,8 @@
         },
 
         products() {
-            const groups = Object.entries(CATS).map(([k, label]) => [label, cfg.products.filter(p => p.category === k)]).filter(g => g[1].length);
-            const other = cfg.products.filter(p => !CATS[p.category]);
+            const groups = Object.entries(cats()).map(([k, label]) => [esc(label), cfg.products.filter(p => p.category === k)]).filter(g => g[1].length);
+            const other = cfg.products.filter(p => !cats()[p.category]);
             if (other.length) groups.push(['Other', other]);
             const line = p => `<div class="card line-bar"><div><b>${esc(title(p))}</b><span class="muted">${p.soon ? '' : money(p.price) + ', '}${esc(p.size)}, ${p.scents.length} scents</span>${tagsOf(p)}</div><button class="btn" data-id="${p.id}">Price, size and words</button></div>`;
             view.innerHTML = head('Products', 'Every item has its own picture. Changing one never changes another.', '<button class="btn primary" id="add">Add product</button>') +
@@ -324,12 +325,27 @@
         },
 
         layout() {
-            const p = cfg.placements = cfg.placements || {};
-            const rows = [['benefits', 'Moving band'], ['wall', 'Shop by kind'], ['gold', 'Touch the butter'], ['scents', 'The Atlanta Collection'], ['moreScents', 'More scents'], ['scentQuiz', 'Scent quiz'], ['shades', 'Complexion chart'], ['mensCollection', 'For him'], ['inTheJar', 'What’s in the jar'], ['rawIngredients', 'Herban Alchemy Raw, butters'], ['carrierOils', 'Herban Alchemy Raw, oils'], ['reviews', 'Reviews'], ['story', 'The H is silent']];
-            const list = (r, note) => `<div class="card"><p class="muted" style="margin-bottom:8px">${note}</p>${r.map(([k, l]) => sw(l, p[k] !== false, `data-k="${k}"`)).join('')}</div>`;
-            view.innerHTML = head('Sections and tabs', 'Turn one off to hide it. Nothing is deleted.') + `<h2 class="group">Homepage</h2>${list(rows, 'In the order people see them. A section also hides itself when there is nothing in it.')}
-            <h2 class="group">Shop tabs</h2>${list([...Object.entries(TABS), ['reviewsPage', 'Reviews page']], 'A shop tab with no products yet says “on the way” and collects emails. You’ll find those in your Inbox.')}`;
-            view.onchange = e => { p[e.target.dataset.k] = e.target.checked; changed('Sections and tabs'); };
+            const p = cfg.placements = cfg.placements || {}, K = HERBAN.KIND;
+            const rows = [['benefits', 'Moving band'], ['wall', 'Shop by kind'], ['gold', 'Touch the butter'], ['scents', kind('atlanta')], ['moreScents', 'More scents'], ['scentQuiz', 'Scent quiz'], ['shades', 'Complexion chart'], ['mensCollection', kind('men')], ['inTheJar', 'What’s in the jar'], ['rawIngredients', kind('raw')], ['carrierOils', `${kind('raw')}: ${kind('carrier')}`], ['reviews', 'Reviews'], ['story', 'The H is silent']];
+            const list = r => r.map(([k, l]) => sw(esc(l), p[k] !== false, `data-k="${k}"`)).join('');
+            const cat = (k, note) => `<div class="cat"><label><input data-name="${k}" value="${esc(kind(k))}" maxlength="32" autocomplete="off" aria-label="Name of the ${esc(K[k])} category">${note ? `<small>${note}</small>` : ''}</label>${TABS.includes(k) ? `<input type="checkbox" data-k="${k}" ${p[k] !== false ? 'checked' : ''} aria-label="Show ${esc(kind(k))}">` : ''}</div>`;
+            view.innerHTML = head('Categories and sections', 'Nothing you hide here is deleted.') + `<h2 class="group">Shop categories</h2>
+            <div class="card stack"><p class="muted">Type a new name and it changes in the shop, the menu and on your homepage. Turn a switch off to hide that one.</p>
+            ${cat('atlanta')}${cat('glaze')}${cat('oil')}${TABS.map(k => cat(k)).join('')}${cat('raw', 'Your raw butters and the oils')}${cat('carrier', 'The oils’ own shelf inside it')}${cat('men')}
+            <p class="muted">One with no products yet says “on the way” and collects emails. You’ll find those in your Inbox.</p>${sw('Reviews page', p.reviewsPage !== false, 'data-k="reviewsPage"')}</div>
+            <h2 class="group">Homepage sections</h2><div class="card"><p class="muted" style="margin-bottom:8px">In the order people see them. A section also hides itself when there is nothing in it.</p>${list(rows)}</div>`;
+            view.oninput = e => {
+                const k = e.target.dataset.name; if (!k) return;
+                const v = e.target.value.trim(), n = cfg.names || {};
+                if (v && v !== K[k]) n[k] = v; else delete n[k];     // empty, or back to the first name: nothing to keep
+                if (Object.keys(n).length) cfg.names = n; else delete cfg.names;
+                changed('Category names');
+            };
+            view.onchange = e => {
+                const d = e.target.dataset;
+                if (d.k) { p[d.k] = e.target.checked; changed('Categories and sections'); }
+                if (d.name && !e.target.value.trim()) e.target.value = kind(d.name);
+            };
         },
 
         look() {
@@ -535,9 +551,9 @@
         <div class="card stack"><label>Name<input id="f-name" value="${esc(title(p))}"></label>${p.displayName ? `<label>Small line under the name<input id="f-sub" value="${esc(p.name)}"></label>` : ''}
         <div class="two"><label>Price ($)<input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" value="${p.price > 0 ? esc(p.price) : ''}"></label><label>Size<input id="f-size" value="${esc(p.size)}"></label></div>
         <label>Description<textarea id="f-desc" rows="4">${esc(p.description)}</textarea></label><label>What’s inside<input id="f-inside" value="${esc(p.inside)}" placeholder="Mango butter, cupuaçu, vitamin E"><small>You can leave this empty.</small></label>
-        <div class="two"><label>Section<select id="f-cat">${Object.entries({ ...CATS, ...(CATS[p.category] ? {} : { [p.category]: p.category }) }).map(([k, l]) => `<option value="${esc(k)}" ${k === p.category ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Badge<input id="f-badge" value="${esc(p.badge)}" placeholder="NEW, BEST SELLER"></label></div></div>
+        <div class="two"><label>Category<select id="f-cat">${Object.entries({ [p.category]: p.category, ...cats() }).map(([k, l]) => `<option value="${esc(k)}" ${k === p.category ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Badge<input id="f-badge" value="${esc(p.badge)}" placeholder="NEW, BEST SELLER"></label></div></div>
         <div class="card stack"><h3>Scents</h3><p class="muted">Each scent is its own item, with its own photo, label color and short line. Leave this empty if there’s only one kind.</p><label id="onecolor" class="color">Label color<input type="color" id="f-color"></label><div class="stack" id="scents"></div><button class="btn" id="addscent">Add a scent</button></div>
-        <div class="card"><h3>Where it shows</h3><div id="f-atlbox">${sw('In the Atlanta Collection', p.atlanta.length > 0, 'id="f-atl"', 'Its own record on your homepage')}</div>${Object.entries(TABS).map(([k, t]) => `<div data-tabrow="${k}">${sw(`Also in the ${t} tab`, p.tabs.includes(k), `data-tab="${k}"`)}</div>`).join('')}</div>
+        <div class="card"><h3>Where it shows</h3><div id="f-atlbox">${sw('In the Atlanta Collection', p.atlanta.length > 0, 'id="f-atl"', 'Its own record on your homepage')}</div>${TABS.map(k => `<div data-tabrow="${k}">${sw(`Also in the ${esc(kind(k))} tab`, p.tabs.includes(k), `data-tab="${k}"`)}</div>`).join('')}</div>
         <div class="card">${sw('Coming soon', p.soon, 'id="f-soon"', 'Shows on the site with an email box instead of a price. Nobody can buy it yet')}${sw('Sold out', p.soldOut, 'id="f-sold"', 'Stays on the site, but nobody can buy it')}${sw('Hide from the site', p.hidden && !p.soon, 'id="f-hide"')}</div>
         ${original ? '<div class="row"><button class="btn" id="copy">Make a copy</button><button class="btn danger" id="del">Delete product</button></div>' : ''}
         <div class="sheet-foot"><button class="btn primary" id="done">${original ? 'Done' : 'Add product'}</button></div>`);

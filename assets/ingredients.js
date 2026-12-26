@@ -6,7 +6,7 @@
  */
 (function (root) {
     'use strict';
-    const LINKS = { glaze: ['In the glaze', 'body-glaze'], gloss: ['In the gloss', 'body-gloss'], raw: ['Buy it raw', 'raw'], carrier: ['Buy a bottle', 'raw'], men: ['In the men’s glaze', 'men'], kids: ['In Brown Baby', 'kids'], hair: ['For hair', 'hair'] };
+    const LINKS = { glaze: ['In the glaze', 'body-glaze'], gloss: ['In the gloss', 'body-gloss'], raw: ['Buy it raw', 'raw'], carrier: ['Buy a bottle', 'customize-your-own'], men: ['In the men’s glaze', 'men'], kids: ['In Brown Baby', 'kids'], hair: ['For hair', 'hair'] };
     const LIST = [
         { id: 'cupuacu', name: 'Cupuaçu', symbol: 'Cp', art: 'cupuacu', color: '#FC7ABA', text: 'Cacao’s rainforest cousin. Holds on to water, so soft lasts.', jar: true, at: 'glaze' },
         { id: 'mango', name: 'Mango butter', symbol: 'Mb', art: 'mango', color: '#FFC63F', text: 'Lighter than shea. Rich going on, never greasy.', jar: true, at: 'raw' },

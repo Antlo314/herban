@@ -46,7 +46,7 @@ app.use(express.static(path.join(process.cwd(), './')));
 const siteConfig = require('../lib/site-config');
 const { orderNumber, fromCheckout, isStoreOrder, sampleOrders, sampleInbox } = require('../lib/orders');
 const { makeReview, isRepeat, ratings, forShoppers, withSamples } = require('../lib/reviews');
-const { packFor, photoFor } = require('../assets/herban-core.js');
+const { packFor, photoFor, kindName } = require('../assets/herban-core.js');
 
 const CONFIG_PATH = path.join(__dirname, '..', 'data', 'config.json');
 const SECRETS_PATH = path.join(__dirname, '..', 'data', 'secrets.json');
@@ -1152,7 +1152,7 @@ app.post('/api/chat', async (req, res) => {
     const soon = (config.products || []).filter(p => p.soon).map(p => `${p.displayName || p.name} (${p.size})`).join(', ');
     const systemPrompt = (req.body.systemPrompt || chatbot.systemPrompt || 'You are Aura, an AI assistant for Herban Alchemy.')
         + (isThemeGen ? '' : '\n\nHouse style: never use the words "ritual" or "melanated". Say "routine" and "every skin tone" instead.'
-            + ' The body oil is called Body Gloss, the whipped butter is Body Glaze, and the raw butters and carrier oils are Herban Alchemy Raw.'
+            + ` In the shop, the whipped butter is under "${kindName(config, 'glaze')}", the body oil under "${kindName(config, 'oil')}", and the raw butters and carrier oils under "${kindName(config, 'raw')}", where the oils are called "${kindName(config, 'carrier')}".`
             + (soon ? `\n\nComing soon, not for sale yet: ${soon}. Never give a price or a date for these.` : '')
             + `\n\nHow customers reach the store: ${reach}. Never give out any other email, phone number or address.`);
     const activeModel = chatbot.model || 'gemini';

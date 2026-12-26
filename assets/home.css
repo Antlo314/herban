@@ -278,6 +278,10 @@
 .item-b b { font-size: 18px; line-height: 1.16; }
 .item-b span { font-size: 15px; font-weight: 600; margin: 6px 0 14px; }
 .item-b .btn { margin-top: auto; min-height: 48px; padding: 0 14px; font-size: 16px; }
+.item.own { background: #000; color: #fff; justify-content: center; text-decoration: none; padding: 20px 8px; }
+.item.own .cut { --k: #FFC63F; --g: #FFC63F; --l: #000; width: 72%; }
+.item.own .gap { max-width: none; }
+.item.own .gap > * { font: 900 calc(clamp(27px, 7.4vw, 36px) * var(--fit, 1))/1 var(--display); max-width: min(5.4em, calc(44vw - 16px)); padding: 7px 0 11px; overflow-wrap: anywhere; }
 @media (min-width: 1000px) { .item { flex: 1 0 200px; max-width: none; } .item .pic { height: 270px; } }
 
 /* ---------- reviews: only when there are real ones ---------- */
