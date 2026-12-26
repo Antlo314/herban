@@ -60,6 +60,7 @@ a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: .2em;
 /* our 3D stand-ins: the label is see-through in the picture, and its color sits right behind it */
 .tin { position: relative; display: block; width: 100%; height: 100%; transition: transform .5s var(--ease); transform-origin: 50% 100%; }
 .dye { position: absolute; inset: 0; width: 100%; height: 100%; } .dye path { fill: var(--dye, #fff); }
+.tin img { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; } /* always in front of the color */
 /* the drawing of a scent, small and black, like the symbol on an ingredient tile */
 .mark-s { --k: #000; --g: #000; --l: #fff; display: block; width: 34px; height: 34px; }
 
@@ -152,6 +153,7 @@ dialog[open]::backdrop { opacity: .5; }
 .thumbs { display: flex; gap: 8px; padding: 10px; overflow-x: auto; }
 .thumbs button { flex: none; width: 58px; height: 70px; }
 .thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.thumbs .tin img { object-fit: contain; object-position: 50% 100%; }
 .prod-pic .pic-photo img { object-position: 50% 26%; }
 .thumbs [aria-current] { box-shadow: 0 0 0 3px #000; }
 .prod-b { padding: 22px var(--pad) max(26px, env(safe-area-inset-bottom)); display: grid; gap: 16px; align-content: center; }

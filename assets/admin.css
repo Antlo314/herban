@@ -65,7 +65,7 @@ main{padding:20px 16px 130px;max-width:980px;margin:0 auto;outline:0}
 .color{display:flex;align-items:center;gap:10px}.color input{width:46px;height:40px}
 .pic{position:relative;display:block;overflow:hidden;background:var(--c,#eee)}.pic .art{position:absolute;left:50%;top:0;height:100%;aspect-ratio:1;transform:translateX(-50%) scale(1.1)}.pic img{position:relative;width:100%;height:100%;object-fit:contain;object-position:50% 100%}.pic-photo img{object-fit:cover;object-position:50% 50%}.pic em{display:grid;place-items:center;height:100%;font-style:normal;font-weight:700}
 /* our 3D stand-ins, with the label in its scent's color (same as site.css) */
-.tin{position:relative;display:block;width:100%;height:100%}.dye{position:absolute;inset:0;width:100%;height:100%}.dye path{fill:var(--dye,#fff)}
+.tin{position:relative;display:block;width:100%;height:100%}.dye{position:absolute;inset:0;width:100%;height:100%}.dye path{fill:var(--dye,#fff)}.tin img{position:relative}
 .pic:has(.tin){background:#fff}
 .units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .unit{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line)}
