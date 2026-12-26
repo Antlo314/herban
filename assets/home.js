@@ -31,15 +31,17 @@
     const find = (list, s) => (list.find(x => x[0].test(s)) || [])[1] || '';
     const note = (p, s) => (p.scentNotes && p.scentNotes[s] !== undefined ? p.scentNotes[s] : find(NOTES, s || H.title(p)));
     const sheets = {};                                      // spin pictures, loaded only when needed
-    const sheet = k => sheets[k] || (sheets[k] = new Promise(ok => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = `assets/3d/spin-${k}.webp`; }));
+    const sheet = k => sheets[k] || (sheets[k] = new Promise(ok => { const i = new Image(); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = `assets/3d/turn-${k}.webp`; }));
+    // where the bottle's label is in each of the 15 pictures; the jar's goes all the way round, so it never moves
+    const TURN = { oil: 'M346.4,487.1 344.9,488.6 343.4,492.7 343.9,700.8 345.9,704.9 345.9,709 348.5,711.1 358.2,713.6 389.9,717.7 423.7,719.7 477.4,719.2 478.9,717.2 478.4,493.7 477.4,492.7 433.4,492.7 378.7,491.2 354.1,489.1 350,488.1 349,487.1Z|M346.4,487.6 343.9,491.2 343.4,494.2 343.9,700.8 345.9,704.9 345.9,709 350,711.6 366.4,715.1 410.4,719.2 475.8,719.7 489.1,718.7 490.7,716.7 490.7,493.7 488.6,492.2 433.4,492.7 378.7,491.2 358.7,489.6Z|M345.9,488.1 343.4,494.7 343.9,700.3 345.9,704.9 345.9,709 350,711.6 366.4,715.1 410.4,719.2 475.8,719.7 499.9,718.2 501.4,716.7 501.4,493.2 500.4,492.2 433.4,492.7 390.9,491.7 358.7,489.6 348.5,487.6Z|M346.4,488.1 343.9,493.2 344.4,701.3 345.9,704.9 345.9,709 350,711.6 366.4,715.1 410.4,719.2 475.8,719.7 510.1,717.7 511.6,716.2 512.1,713.6 512.6,498.8 511.6,492.2 493.2,491.7 470.7,492.7 433.4,492.7 370.5,490.7Z|M346.4,488.6 345.4,489.6 345.9,709 350,711.6 366.4,715.1 410.4,719.2 475.8,719.7 511.6,717.7 520.3,716.2 521.3,715.1 521.8,712.1 521.8,492.2 519.8,491.2 470.7,492.7 433.4,492.7 378.7,491.2 353.6,488.6Z|M346.4,489.1 345.4,490.1 345.9,709 350,711.6 366.4,715.1 389.4,717.7 423.7,719.7 488.6,719.2 516.7,717.2 529,715.1 530.5,713.1 531.1,492.2 530,491.2 508.6,491.2 470.7,492.7 433.4,492.7 370.5,490.7 358.2,489.1Z|M350,489.6 349,490.7 348.5,499.3 350,710.5 352.6,712.1 366.4,715.1 389.4,717.7 423.7,719.7 488.6,719.2 516.7,717.2 519.8,716.2 532.6,715.1 537.7,713.6 538.7,631.3 538.7,491.7 537.2,490.7 520.8,490.7 492.7,492.2 433.4,492.7 378.7,491.2 357.7,489.1Z|M355.7,490.1 354.1,492.7 354.6,708 355.7,712.1 358.2,713.6 366.4,715.1 375.6,715.7 383.8,717.2 423.7,719.7 488.6,719.2 516.7,717.2 543.3,713.1 544.9,711.1 545.4,693.7 545.4,491.2 544.3,490.1 531.6,490.1 492.7,492.2 433.4,492.7 378.7,491.2 365.4,489.6Z|M550,489.6 541.3,489.1 531.1,490.7 470.7,492.7 433.4,492.7 378.2,490.7 362.8,490.7 361.3,491.7 360.8,515.2 361.8,712.1 363.3,714.1 366.4,715.1 375.6,715.7 383.8,717.2 404.7,718.2 410.4,719.2 475.8,719.7 516.7,717.2 519.8,716.2 541.8,713.6 547.9,712.1 550,710.5 551.5,494.7 551,490.7Z|M553.6,489.1 540.8,489.1 531.1,490.7 470.7,492.7 433.4,492.7 390.4,491.2 369.5,491.7 368.9,652.2 369.5,713.1 371,715.1 383.8,717.2 404.7,718.2 410.4,719.2 475.8,719.7 511.6,717.7 532.6,715.1 551.5,711.1 554.1,709 554.6,490.1Z|M554.1,488.6 549.5,488.1 531.1,490.7 492.7,492.2 433.4,492.7 380.2,491.2 378.2,492.7 378.2,713.1 379.2,716.2 389.9,717.7 423.7,719.7 475.8,719.7 516.7,717.2 519.8,716.2 541.8,713.6 553.6,710 554.6,619.5Z|M554.1,488.1 551,487.6 545.9,489.1 531.1,490.7 492.7,492.2 433.4,492.7 388.9,491.7 387.9,492.7 387.9,714.1 389.4,717.2 423.7,719.7 488.6,719.2 511.6,717.7 541.8,713.6 553.6,710 554.1,704.4 555.6,701.3 556.1,492.7Z|M554.1,488.1 550.5,487.6 545.9,489.1 531.1,490.7 492.7,492.2 433.4,492.7 401.2,491.7 398.6,493.2 398.1,610.8 398.6,716.2 399.6,717.7 410.4,719.2 423.7,719.7 488.6,719.2 511.6,717.7 541.8,713.6 553.6,710 554.1,704.9 556.1,700.3 556.6,493.2Z|M553.6,487.6 531.1,490.7 470.7,492.7 411.9,492.2 409.9,493.2 409.3,715.7 410.9,718.7 423.7,719.7 488.6,719.2 511.6,717.7 541.8,713.6 553.6,710 554.1,704.9 556.1,700.3 556.6,493.2Z|M553.6,487.1 551,487.1 545.9,489.1 531.1,490.7 470.7,492.7 425.2,492.2 422.6,492.7 421.1,494.2 421.1,716.7 422.6,719.2 475.8,719.7 504.5,718.2 532.6,715.1 541.8,713.6 553.6,710 554.1,704.9 556.1,700.3 556.6,492.7 555.1,488.6Z'.split('|') };
 
     /** One half of a record. The scent's drawing is its picture label, and it rolls as you swipe. */
     const wax = (art, half) => `<span class="lp-half ${half}" aria-hidden="true"><span class="lp"><b><svg viewBox="0 0 200 200"><use href="assets/art.svg#${art}"/></svg></b></span></span>`;
     function panel(p, s) {
-        const photo = H.photo(p, s), pack = H.packFor(p), kind = /\/(jar|oil)\.webp$/.exec(pack), name = s || H.title(p), ink = H.inks(p, s), said = note(p, s);
+        const photo = H.photo(p, s), kind = /\/(jar|oil)\.webp$/.exec(H.packFor(p)), name = s || H.title(p), ink = H.inks(p, s), said = note(p, s);
         return `<article class="panel${H.bag && H.bag.items.some(i => i.pid === p.id && (!s || i.scent === s)) ? ' gold' : ''}" data-pid="${p.id}" data-name="${esc(name)}" data-s="${esc(s)}" style="${ink.css}">${wax(ink.art, 'up')}<h3${name.length < 12 ? ' class="one"' : ''}>${esc(name)}</h3>
             <div class="low">${wax(ink.art, 'dn')}<div class="spot" data-view="${p.id}" data-scent="${esc(s)}">${photo ? `<span class="pic sleeve"><img src="${esc(photo)}" alt="${esc(name)}" loading="lazy"></span>`
-            : `<span class="spin pic-pack pic"${kind ? ` data-spin="${kind[1]}"` : ''}><img src="${pack}" srcset="${pack.replace('.webp', '-s.webp')} 420w, ${pack} 900w" sizes="(min-width: 1000px) 260px, 56vw" alt="${esc(name)}" loading="lazy" width="900" height="1080">${kind ? '<i></i>' : ''}</span>`}</div></div>
+            : `<span class="spin pic-pack pic"${kind ? ` data-spin="${kind[1]}"` : ''}>${H.tin(p, s, `alt="${esc(name)}" loading="lazy"`, '(min-width: 1000px) 260px, 56vw')}${kind ? `<i>${H.dye(kind[1], '0 0 900 1080')}</i>` : ''}</span>`}</div></div>
             ${said ? `<p class="note">${esc(said)}</p>` : '<p class="note"></p>'}
             <div class="buy">${p.soon ? `<p><b class="soon">Coming soon</b><small>${esc(p.size)}</small></p><button class="btn" data-view="${p.id}" aria-label="Tell me first when ${esc(name)} is here">Tell me first</button>`
             : `<p><b>${money(p.price)}</b><small>${esc(p.size)}</small></p>${p.soldOut ? '<button class="btn" disabled>Sold out</button>' : `<button class="btn" data-add="${p.id}" data-scent="${esc(s)}" aria-label="Add ${esc(name)} to bag">Add to bag</button>`}`}</div></article>`;
@@ -50,11 +52,12 @@
         const n = clamp(Math.round(7 + f * 7), 0, 14), i = $('i', spin);
         if (!i || !spin.ok) return;
         spin.classList.toggle('turning', n !== 7);
-        i.style.backgroundPosition = `${(n % 5) * 25}% ${Math.floor(n / 5) * 50}%`;
+        i.style.setProperty('--turn', `${(n % 5) * 25}% ${Math.floor(n / 5) * 50}%`);
+        const at = TURN[spin.dataset.spin]; if (at) $('path', i).setAttribute('d', at[n]);
     }
     function wire(track) {
         const spins = () => $$('.spin[data-spin]', track);
-        const load = () => spins().forEach(s => sheet(s.dataset.spin).then(ok => { if (ok && !calm) { $('i', s).style.setProperty('--sheet', `url(${new URL(`assets/3d/spin-${s.dataset.spin}.webp`, document.baseURI)})`); s.ok = true; } }));
+        const load = () => spins().forEach(s => sheet(s.dataset.spin).then(ok => { if (ok && !calm) { const i = $('i', s); i.style.setProperty('--sheet', `url(${new URL(`assets/3d/turn-${s.dataset.spin}.webp`, document.baseURI)})`); i.style.setProperty('--dye', $('.tin', s).style.getPropertyValue('--dye')); s.ok = true; } }));
         track.load = load;
         if (!track.wired) {
             track.wired = true;
@@ -145,7 +148,7 @@
         const match = re.test(s || H.title(p));
         box.innerHTML = `<div><div class="result" style="--c:${H.color(p, s)}">${H.picture(p, s)}<div class="result-b"><h3>${esc(s || H.title(p))}</h3><p>${match ? '' : 'The closest we have. '}${TIPS[need]}</p>
             <button class="btn" data-add="${p.id}" data-scent="${esc(s)}">Add to bag, ${money(p.price)}</button>${other ? `<p>Layer it with <b>${esc(other[1] || H.title(other[0]))}</b>.</p><button class="btn ghost" data-add="${other[0].id}" data-scent="${esc(other[1])}">Add the ${other[0].category === 'oil' ? 'gloss' : 'glaze'}, ${money(other[0].price)}</button>` : ''}</div></div><button class="lnk quiz-back" data-again>Start over</button></div>`;
-        if (!calm) $('.result .pic img', box).animate([{ transform: 'translateY(60%) rotate(-7deg)' }, { transform: 'translateY(-3%) rotate(2deg)', offset: .7 }, { transform: 'none' }], { duration: 720, easing: 'cubic-bezier(.2,.7,.1,1)' });
+        if (!calm) $('.result .tin, .result .pic img', box).animate([{ transform: 'translateY(60%) rotate(-7deg)' }, { transform: 'translateY(-3%) rotate(2deg)', offset: .7 }, { transform: 'none' }], { duration: 720, easing: 'cubic-bezier(.2,.7,.1,1)' });
     }
     box.addEventListener('click', e => {
         const b = e.target.closest('button');
@@ -197,9 +200,9 @@
     async function said() {
         const sec = $('#reviews');
         try {
-            const { reviews = [] } = await (await fetch('/api/reviews')).json();
-            if (!reviews.length || ((H.config || {}).placements || {}).reviews === false) return;
-            $('#said').innerHTML = reviews.slice(0, 8).map(r => H.review(r)).join(''); sec.hidden = false;
+            const list = ((await (await fetch('/api/reviews')).json()).reviews || []).filter(r => r.text).slice(0, 8);
+            if (!list.length || ((H.config || {}).placements || {}).reviews === false) return;
+            $('#said').innerHTML = list.map(r => H.review(r)).join(''); sec.hidden = false;
         } catch (e) { /* the page is fine without them */ }
     }
     new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); said(); } }, { rootMargin: '1400px 0px' }).observe($('#raw-ingredients'));

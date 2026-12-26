@@ -45,8 +45,8 @@ app.use(express.static(path.join(process.cwd(), './')));
 
 const siteConfig = require('../lib/site-config');
 const { orderNumber, fromCheckout, isStoreOrder, sampleOrders, sampleInbox } = require('../lib/orders');
-const { makeReview, forShoppers, sampleReviews } = require('../lib/reviews');
-const { isStockImage, packFor } = require('../assets/herban-core.js');
+const { makeReview, isRepeat, ratings, forShoppers, withSamples } = require('../lib/reviews');
+const { packFor, photoFor } = require('../assets/herban-core.js');
 
 const CONFIG_PATH = path.join(__dirname, '..', 'data', 'config.json');
 const SECRETS_PATH = path.join(__dirname, '..', 'data', 'secrets.json');
@@ -650,8 +650,9 @@ async function checkAuth(req, res, next) {
 
 // PUBLIC CONFIG
 app.get('/api/config', async (req, res) => {
-    const config = await getMergedConfig();
+    const [config, { reviews = [] }] = await Promise.all([getMergedConfig(), readReviews().catch(() => ({}))]);
     delete config.trash; // admin only
+    config.ratings = ratings(reviews, config.products || []);
     if (PREVIEW) config.preview = true;
     res.set('Cache-Control', 'no-store').json(config);
 });
@@ -773,8 +774,6 @@ app.post('/api/secrets', checkAuth, notInTest, async (req, res) => {
 
 // TEST ADMIN — a few made-up messages, and a way to put the preview copy back to how the live store is now
 async function fillTestInbox() {
-    const seen = await readJSON(REVIEWS_PATH, { reviews: [] });
-    if (!seen.filled) await writeJSON(REVIEWS_PATH, { filled: true, reviews: [...sampleReviews(), ...(seen.reviews || [])] });
     const now = await readJSON(LEADS_PATH, { leads: [] });
     if (now.filled) return;
     const made = sampleInbox();
@@ -1084,28 +1083,32 @@ app.delete('/api/leads', checkAuth, async (req, res) => {
 });
 
 // REVIEWS. Anyone can send one. It shows on the site only after the owner reads it and says so.
+async function readReviews() {
+    const data = await readJSON(REVIEWS_PATH, { reviews: [] });
+    return PREVIEW ? withSamples(data) : data;
+}
 app.get('/api/reviews', async (req, res) => {
-    const { reviews = [] } = await readJSON(REVIEWS_PATH, { reviews: [] });
-    res.set('Cache-Control', 'no-store').json({ reviews: forShoppers(reviews) });
+    const [{ reviews = [] }, config] = await Promise.all([readReviews(), getMergedConfig()]);
+    res.set('Cache-Control', 'no-store').json({ reviews: forShoppers(reviews, config.products) });
 });
 app.post('/api/reviews', async (req, res) => {
     const body = req.body || {};
     if (body.website) return res.json({ success: true }); // a box people never see: only robots fill it in
     let review;
     try { review = makeReview(body); } catch (err) { return res.status(400).json({ error: err.message }); }
-    const data = await readJSON(REVIEWS_PATH, { reviews: [] }), list = data.reviews || [];
+    const data = await readReviews(), list = data.reviews || [];
     if (list.filter(r => r.status === 'new').length >= 300) return res.status(429).json({ error: 'We have a lot of reviews to read right now. Please try again in a few days.' });
-    if (!list.some(r => r.text === review.text && r.name === review.name)) { // a double tap sends it once
+    if (!isRepeat(list, review)) { // a double tap sends it once
         if (!(await writeJSON(REVIEWS_PATH, { ...data, reviews: [...list, review] }))) return res.status(500).json({ error: 'That did not send. Please try again.' });
     }
     res.json({ success: true });
 });
 app.get('/api/admin/reviews', checkAuth, async (req, res) => {
-    const { reviews = [] } = await readJSON(REVIEWS_PATH, { reviews: [] });
+    const { reviews = [] } = await readReviews();
     res.set('Cache-Control', 'no-store').json({ reviews: [...reviews].sort((a, b) => b.at.localeCompare(a.at)) });
 });
 app.post('/api/admin/reviews', checkAuth, async (req, res) => {
-    const { id, action } = req.body || {}, data = await readJSON(REVIEWS_PATH, { reviews: [] });
+    const { id, action } = req.body || {}, data = await readReviews();
     let list = data.reviews || [];
     if (action === 'add') {
         try { list = [...list, { ...makeReview(req.body, { by: 'owner' }), status: 'shown' }]; } catch (err) { return res.status(400).json({ error: err.message }); }
@@ -1472,8 +1475,7 @@ app.post('/api/create-checkout-session', async (req, res) => {
         items = items.map(item => {
             const product = siteConfig.findCartProduct(config.products || [], item);
             if (!product || product.soldOut) { unavailable.push(item.scent ? `${item.name} (${item.scent})` : item.name); return null; }
-            const photo = [(product.scentImages || {})[item.scent], ...(product.images || []), product.image].find(src => !isStockImage(src));
-            return { ...item, name: product.displayName || product.name, price: product.price, image: photo || packFor(product), qty: Math.max(1, Math.min(99, parseInt(item.qty, 10) || 1)) };
+            return { ...item, name: product.displayName || product.name, price: product.price, image: photoFor(product, item.scent) || packFor(product), qty: Math.max(1, Math.min(99, parseInt(item.qty, 10) || 1)) };
         }).filter(Boolean);
         if (unavailable.length) {
             return res.status(400).json({ error: `No longer available: ${unavailable.join(', ')}. Please remove it from your cart to check out` });

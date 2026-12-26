@@ -118,10 +118,11 @@
 .spot { position: absolute; inset: auto 0 0; display: grid; place-items: end center; cursor: pointer; }
 .panel .pic { background: none; }
 .spin { position: relative; display: block; width: 60cqw; aspect-ratio: 440 / 528; margin-bottom: -2cqw; }
-.spin img, .spin i { position: absolute; inset: 0; width: 100%; height: 100%; }
-.spin i { background: var(--sheet) no-repeat 0 0 / 500% 300%; opacity: 0; }
+.spin .tin, .spin i { position: absolute; inset: 0; width: 100%; height: 100%; transition: none; }
+.spin i { opacity: 0; }
+.spin i::after { content: ""; position: absolute; inset: 0; background: var(--sheet) no-repeat var(--turn, 0 0) / 500% 300%; } /* the label's color sits behind and turns with it */
 .spin.turning i { opacity: 1; }
-.spin.turning img { opacity: 0; }
+.spin.turning .tin { opacity: 0; }
 .sleeve { width: 47cqw; aspect-ratio: 1; box-shadow: 0 0 0 1cqw #fff; margin-bottom: 1cqw; transform: rotate(-3deg); }
 .sleeve img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
 .panel .note { padding: 12px 16px 0; font-weight: 700; min-height: 37px; }
@@ -146,7 +147,7 @@
 .mrow::-webkit-scrollbar { display: none; }
 .m-lead { position: relative; flex: 0 0 74vw; background: var(--c); color: #000; overflow: hidden; overflow: clip; scroll-snap-align: start; }
 .m-lead img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 100%; }
-.m-lead .pic { position: absolute; inset: 0; background: none; } .m-lead .pic img { object-fit: contain; object-position: 100% 100%; }
+.m-lead .pic { position: absolute; inset: 0; background: none; } .m-lead .tin { width: 62%; margin-left: auto; } .m-lead .tin img { object-fit: contain; object-position: 50% 100%; }
 .m-lead span:last-child { position: absolute; left: 18px; top: 16px; display: grid; gap: 6px; max-width: 5em; }
 .m-lead b { font: 900 clamp(34px, 9.8vw, 62px)/.94 var(--display); }
 .m-lead small { font-size: 17px; font-weight: 750; white-space: nowrap; }
@@ -189,7 +190,7 @@
 .quiz-box:has(.quiz-back) { padding-bottom: 18px; }
 .result { display: grid; background: var(--c); }
 .result .pic { height: 340px; }
-.result .pic-pack img { padding-top: 26px; }
+.result .pic-pack { padding-top: 26px; }
 .result-b { background: #fff; color: #000; --ink: #000; padding: 26px var(--pad); display: grid; gap: 14px; justify-items: start; align-content: center; }
 .result-b h3 { margin: 0; font-size: clamp(42px, 12vw, 72px); }
 @media (min-width: 860px) {

@@ -130,7 +130,35 @@
     const head = (title, help, extra = '') => `<div class="head"><a class="back" href="#home">‹ All sections</a><div class="row between"><h1>${title}</h1>${extra}</div><p class="muted">${help}</p></div>`;
     const sw = (label, on, attrs, help = '') => `<label class="switch"><span>${label}${help ? `<small>${help}</small>` : ''}</span><input type="checkbox" ${on ? 'checked' : ''} ${attrs}></label>`;
     const title = p => p.displayName || p.name;
-    const needsPhoto = p => !HERBAN.photos(p).length && !(p.scents || []).some(x => HERBAN.photo(p, x));
+    /* An item is one thing on the shelf: a single scent, or a product that comes in one kind. */
+    const kinds = p => ((p.scents || []).length > 1 ? p.scents : ['']);
+    const itemPhoto = (p, s) => HERBAN.photo(p, s || (p.scents || [])[0]);
+    /** Puts a photo on one item, and only that one. */
+    function setPhoto(p, s, url) {
+        if (s) { p.scentImages = { ...p.scentImages }; if (url) p.scentImages[s] = url; else delete p.scentImages[s]; return; }
+        const only = (p.scents || [])[0]; if (only && p.scentImages) delete p.scentImages[only];
+        p.images = [url, ...HERBAN.photos(p).slice(1)]; p.image = url;
+    }
+    const tagsOf = p => (p.soon ? '<span class="tag">Coming soon</span>' : p.hidden ? '<span class="tag bad">Hidden</span>' : '') + (p.soldOut ? '<span class="tag bad">Sold out</span>' : '');
+    function unit(p, s) {
+        const name = s || title(p), mine = itemPhoto(p, s);
+        return `<div class="unit" data-unit="${esc(JSON.stringify([p.id, s]))}"><button class="unit-pic" data-open aria-label="Edit ${esc(name)}">${HERBAN.picture(p, s || (p.scents || [])[0], { alt: '', plain: true })}</button>
+            <div class="unit-b"><b>${esc(name)}</b>${s ? '' : `<span class="muted">${p.soon ? '' : money(p.price) + ', '}${esc(p.size)}</span>${tagsOf(p)}`}${mine ? '' : '<span class="tag">Needs its photo</span>'}</div>
+            <div class="unit-f">${fileBtn(mine ? 'Change photo' : 'Add photo', `data-up title="${esc(name)}"`, 'small')}<button class="btn small" data-open>Edit</button></div></div>`;
+    }
+    const units = list => `<div class="units">${list.map(([p, s]) => unit(p, s)).join('')}</div>`;
+    /** Taps on the item cards, for the Products and Photos screens. */
+    function wireUnits() {
+        const at = el => { const [id, s] = JSON.parse(el.dataset.unit); return [cfg.products.find(p => p.id === id), s]; };
+        view.onchange = e => {
+            const box = 'up' in e.target.dataset && e.target.closest('.unit'); if (!box) return;
+            const [p, s] = at(box);
+            takeFiles(e.target, ([url]) => { setPhoto(p, s, url); changed('Photo of ' + (s || title(p))); if (box.isConnected) box.outerHTML = unit(p, s); });
+        };
+        view.onclick = e => { const box = e.target.closest('[data-open]') && e.target.closest('.unit'); if (box) openItem(...at(box)); };
+        view.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => editProduct(Number(b.dataset.id)); });
+    }
+    const openItem = (p, s) => (s && kinds(p).includes(s) ? editScent(p, s) : editProduct(p.id));
 
     function sheet(html) {
         const s = $('#sheet');
@@ -149,9 +177,9 @@
     /* ---------- screens ---------- */
     const screens = {
         home() {
-            const waiting = cfg.products.filter(p => !p.hidden && needsPhoto(p)).length;
+            const items = cfg.products.filter(p => !p.hidden || p.soon).flatMap(p => kinds(p).map(s => [p, s])), waiting = items.filter(([p, s]) => !itemPhoto(p, s)).length;
             const info = {
-                products: `${cfg.products.length} products` + (waiting ? `, ${waiting} need a real photo` : ''),
+                products: `${items.length} items` + (waiting ? `, ${waiting} need their own photo` : ''),
                 contact: [cfg.contact.email, cfg.contact.phone || 'no phone yet'].filter(Boolean).join(', ')
             };
             view.innerHTML = `${isTest() ? '<p class="note">This is the test admin. The orders and messages are made up, and nothing here touches the live store. Try anything you like.</p>' : cfg.preview ? '<p class="note">This is the preview copy. Try anything you like. Nothing here touches your live store.</p>' : ''}<h1>What do you want to do?</h1><div class="menu">${SECTIONS.map(([id, t, d], i) => `<a href="#${id}" class="${i < 2 ? 'lead' : ''}"><b>${t}</b><span>${esc(info[id] || d)}</span><i>›</i></a>`).join('')}</div>
@@ -195,22 +223,22 @@
             const groups = Object.entries(CATS).map(([k, label]) => [label, cfg.products.filter(p => p.category === k)]).filter(g => g[1].length);
             const other = cfg.products.filter(p => !CATS[p.category]);
             if (other.length) groups.push(['Other', other]);
-            view.innerHTML = head('Products', 'Tap a product to change anything about it.', '<button class="btn primary" id="add">Add product</button>') +
-                groups.map(([label, list]) => `<h2 class="group">${label}</h2><div class="list wide">${list.map(p => `
-                <button class="item" data-id="${p.id}">${HERBAN.picture(p, (p.scents || [])[0], { alt: '' })}<span><b>${esc(title(p))}</b><span class="muted">${p.soon ? '' : money(p.price) + ', '}${esc(p.size)}${(p.scents || []).length > 1 ? `, ${p.scents.length} scents` : ''}</span><br>
-                ${p.soon ? '<span class="tag">Coming soon</span>' : p.hidden ? '<span class="tag bad">Hidden</span>' : ''} ${p.soldOut ? '<span class="tag bad">Sold out</span>' : ''} ${needsPhoto(p) ? '<span class="tag">Needs your photo</span>' : ''}</span><span class="muted">Edit</span></button>`).join('')}</div>`).join('');
-            view.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => editProduct(Number(b.dataset.id)); });
+            const line = p => `<div class="card line-bar"><div><b>${esc(title(p))}</b><span class="muted">${p.soon ? '' : money(p.price) + ', '}${esc(p.size)}, ${p.scents.length} scents</span>${tagsOf(p)}</div><button class="btn" data-id="${p.id}">Price, size and words</button></div>`;
+            view.innerHTML = head('Products', 'Every item has its own picture. Changing one never changes another.', '<button class="btn primary" id="add">Add product</button>') +
+                groups.map(([label, list]) => { const one = list.filter(p => kinds(p).length < 2); return `<h2 class="group">${label}</h2>${list.filter(p => kinds(p).length > 1).map(p => line(p) + units(kinds(p).map(s => [p, s]))).join('')}${one.length ? units(one.map(p => [p, ''])) : ''}`; }).join('');
+            wireUnits();
             $('#add').onclick = () => editProduct(null);
         },
 
         photos() {
+            const all = cfg.products.filter(p => !p.hidden || p.soon).flatMap(p => kinds(p).map(s => [p, s])), left = all.filter(([p, s]) => !itemPhoto(p, s)).length;
             view.innerHTML = head('Photos', 'These are the pictures on your site now. Tap one to put yours there instead.') + `
             <h2 class="group">On your pages</h2><div class="photos">${SPOTS.map(([k, label, help, blank, back]) => { const mine = cfg.siteImages[k]; return `<div class="photo"><span class="pic pic-photo" style="--c:${back || 'var(--pink)'}"><img src="${esc(mine || blank)}" alt="${esc(label)}"></span><div><b>${esc(label)}</b><span class="muted">${esc(help)}</span>
             ${fileBtn('Change photo', `data-spot="${k}"`)}${mine ? `<button class="btn" data-reset="${k}">Go back to the first one</button>` : ''}</div></div>`; }).join('')}</div>
-            <h2 class="group">Products</h2><div class="photos">${cfg.products.map(p => `<div class="photo">${HERBAN.picture(p, (p.scents || [])[0])}<div><b>${esc(title(p))}</b>${needsPhoto(p) ? '<span><span class="tag">Needs your photo</span></span>' : ''}<button class="btn" data-id="${p.id}">Change photos</button></div></div>`).join('')}</div>`;
+            <h2 class="group">Your items</h2><p class="muted" style="margin-bottom:12px">Each one has its own picture. Changing one never changes another.${left ? ` ${left} still show our 3D picture.` : ''}</p>${units(all)}`;
+            wireUnits();
             view.querySelectorAll('[data-spot]').forEach(i => { i.onchange = () => takeFiles(i, ([url]) => { cfg.siteImages[i.dataset.spot] = url; changed('Photos'); screens.photos(); }); });
             view.querySelectorAll('[data-reset]').forEach(b => { b.onclick = () => { delete cfg.siteImages[b.dataset.reset]; changed('Photos'); screens.photos(); }; });
-            view.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => editProduct(Number(b.dataset.id)); });
         },
 
         contact() {
@@ -257,15 +285,15 @@
         },
 
         async reviews() {
-            const top = head('Reviews', 'Nothing shows on your site until you say so.', '<button class="btn" id="add">Add one</button>');
+            const top = head('Reviews', 'People can rate any product. Nothing shows on your site until you say so.', '<button class="btn" id="add">Add one</button>') + '<p class="note">Keep out spam and rude words, but show the honest ones, low stars too. Hiding reviews because they’re bad can bring FTC fines.</p>';
             view.innerHTML = top + '<p class="muted">Loading…</p>';
             try { await loadReviews(true); } catch (e) { if (location.hash === '#reviews') view.innerHTML = top + `<p class="card">${esc(e.message)}</p>`; return; }
             if (location.hash !== '#reviews') return;
             const when = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-            const one = r => `<article class="card stack rev">${r.sample ? '<div><span class="tag">Sample, only in this test copy</span></div>' : ''}${r.stars ? HERBAN.stars(r.stars) : ''}<p class="msg">${esc(r.text)}</p><p><b>${esc(r.name)}</b><br><span class="muted">${esc([[r.product, r.scent].filter(Boolean).join(', '), when(r.at), r.by === 'owner' ? 'you added it' : ''].filter(Boolean).join('. '))}</span></p>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ''}
+            const one = r => `<article class="card stack rev">${r.sample ? '<div><span class="tag">Sample, only in this test copy</span></div>' : ''}${r.stars ? HERBAN.stars(r.stars) : ''}${r.text ? `<p class="msg">${esc(r.text)}</p>` : '<p class="muted">Stars only, no words.</p>'}<p><b>${esc(r.name)}</b><br><span class="muted">${esc([[r.product, r.scent].filter(Boolean).join(', '), when(r.at), r.by === 'owner' ? 'you added it' : ''].filter(Boolean).join('. '))}</span></p>${r.note ? `<p class="muted">${esc(r.note)}</p>` : ''}
                 <div class="row">${r.status === 'shown' ? `<button class="btn" data-r="${esc(r.id)}" data-a="hide">Take it down</button>` : `<button class="btn primary" data-r="${esc(r.id)}" data-a="show">Show it</button>${r.status === 'new' ? `<button class="btn" data-r="${esc(r.id)}" data-a="hide">Keep it hidden</button>` : ''}`}${r.email ? `<a class="btn" href="mailto:${esc(encodeURIComponent(r.email).replace('%40', '@'))}">Email them</a>` : ''}<button class="btn danger" data-r="${esc(r.id)}" data-a="delete">Delete</button></div></article>`;
             const part = (t, k, none) => { const list = reviews.filter(r => r.status === k); return list.length || none ? `<h2 class="group">${t}</h2><div class="list">${list.map(one).join('') || `<p class="card muted">${none}</p>`}</div>` : ''; };
-            view.innerHTML = top + part('New', 'new', 'No new reviews. When someone leaves one on your Reviews page, it waits here for you.') + part('On your site', 'shown') + part('Hidden', 'hidden');
+            view.innerHTML = top + part('New', 'new', 'No new reviews. When someone rates a product or leaves a review, it waits here for you.') + part('On your site', 'shown') + part('Hidden', 'hidden');
             const act = async body => { try { await api('admin/reviews', { method: 'POST', body }); await screens.reviews(); return true; } catch (e) { toast(e.message, true); } };
             view.querySelectorAll('[data-r]').forEach(b => { b.onclick = async () => { const a = b.dataset.a; if (a === 'delete' && !confirm('Delete this review? It cannot be undone.')) return; b.disabled = true; if (await act({ id: b.dataset.r, action: a })) toast({ show: 'It’s on your site now.', hide: 'Hidden.', delete: 'Deleted.' }[a]); else b.disabled = false; }; });
             $('#add').onclick = () => {
@@ -273,9 +301,9 @@
                 <form class="stack" id="rev"><p class="note">Only add words a real customer sent you, and ask them first. Made-up reviews can bring FTC fines.</p>
                 <label>Their words<textarea name="text" rows="5" required maxlength="1200"></textarea></label><div class="two"><label>Their name<input name="name" required maxlength="60"><small>First name is fine.</small></label>
                 <label>Stars<select name="stars"><option value="">They didn’t say</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${n}</option>`).join('')}</select></label></div>
-                <label>What it’s about<select name="product"><option value="">Nothing in particular</option>${cfg.products.filter(p => !p.hidden || p.soon).map(p => `<option>${esc(title(p))}</option>`).join('')}</select></label>
+                <label>What it’s about<select name="what"><option value="">Nothing in particular</option>${cfg.products.filter(p => !p.hidden || p.soon).map(p => { const one = s => `<option value="${esc(JSON.stringify([p.id, title(p), s]))}">${esc(s || title(p))}</option>`; return kinds(p).length > 1 ? `<optgroup label="${esc(title(p))}">${one('')}${kinds(p).map(one).join('')}</optgroup>` : one(''); }).join('')}</select></label>
                 <div class="sheet-foot"><button class="btn primary">Show it on my site</button></div></form>`);
-                $('#rev', card).onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); $('.primary', card).disabled = true; if (await act({ action: 'add', ...d })) { closeSheet(); toast('It’s on your site now.'); } else $('.primary', card).disabled = false; };
+                $('#rev', card).onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), [pid, product, scent] = d.what ? JSON.parse(d.what) : []; $('.primary', card).disabled = true; if (await act({ action: 'add', ...d, pid, product, scent })) { closeSheet(); toast('It’s on your site now.'); } else $('.primary', card).disabled = false; };
             };
         },
 
@@ -449,29 +477,73 @@
         };
     }
 
+    /* ---------- one scent on its own ---------- */
+    /** Remembers old names, so ratings stay with a scent after it is renamed. { old name: current name } */
+    const renamed = (was, from, to) => { if (!from || !to || from === to) return was; const out = Object.fromEntries(Object.entries({ ...was, [from]: from }).map(([k, v]) => [k, v === from ? to : v])); delete out[to]; return out; };
+    function editScent(p, s) {
+        const of = o => (o && o[s]) || '', line = title(p), i = p.scents.indexOf(s), x = { img: HERBAN.photo(p, s), color: of(p.scentColors) };
+        const card = sheet(`<div class="sheet-head"><h2 id="sheet-title">${esc(s)}</h2><button class="btn small" data-close>Close</button></div>
+        <p class="note">Only ${esc(s)} changes here. Your other ${esc(line)} scents stay as they are.</p>
+        <div class="card stack"><div class="one-pic" id="s-pic"></div><div class="row" id="s-btns"></div></div>
+        <div class="card stack"><label>Name<input id="s-name" value="${esc(s)}" maxlength="80"></label><label>Short line<input id="s-note" value="${esc(of(p.scentNotes))}" maxlength="80" placeholder="Bold. Luxe."><small>You can leave this empty.</small></label>
+        <label class="color">Label color<input type="color" id="s-color" value="${esc(HERBAN.color(p, s).toLowerCase())}"></label><p class="muted">Pick the color of the real label. It shows until you add a photo, and it colors this scent on your homepage.</p>
+        ${sw('In the Atlanta Collection', (p.atlanta || []).includes(s), 'id="s-atl"', 'Its own record on your homepage')}</div>
+        <div class="row"><button class="btn" id="s-line">Price, size and words for ${esc(line)}</button><button class="btn danger" id="s-del">Remove this scent</button></div>
+        <div class="sheet-foot"><button class="btn primary" id="s-done">Done</button></div>`);
+        const draw = () => {
+            $('#s-pic', card).innerHTML = x.img ? `<span class="pic pic-photo"><img src="${esc(x.img)}" alt="${esc(s)}"></span>` : HERBAN.picture({ ...p, scentImages: {}, scentColors: { ...p.scentColors, ...(x.color ? { [s]: x.color } : {}) } }, s, { plain: true });
+            $('#s-btns', card).innerHTML = fileBtn(x.img ? 'Change photo' : `Add a photo of ${esc(s)}`, 'id="s-up"', 'primary') + (x.img ? '<button class="btn" id="s-no">Remove photo</button>' : '');
+            $('#s-up', card).onchange = e => takeFiles(e.target, ([u]) => { x.img = u; draw(); });
+            if ($('#s-no', card)) $('#s-no', card).onclick = () => { x.img = ''; draw(); };
+        };
+        draw();
+        $('#s-color', card).oninput = e => { x.color = e.target.value; const tin = $('.tin', card); if (tin) tin.style.setProperty('--dye', x.color); };
+        const keep = () => {
+            const name = $('#s-name', card).value.trim(), note = $('#s-note', card).value.trim();
+            if (!name) { toast('Give this scent a name first.', true); return false; }
+            if (p.scents.some((y, n) => n !== i && y === name)) { toast(`You already have a scent called ${name}.`, true); return false; }
+            const atl = $('#s-atl', card).checked, list = p.atlanta || [];
+            if (name === s && note === of(p.scentNotes) && x.img === HERBAN.photo(p, s) && x.color === of(p.scentColors) && atl === list.includes(s)) return true; // nothing changed
+            const move = (o, v) => Object.fromEntries([...Object.entries(o || {}).filter(([k]) => k !== s), ...(v ? [[name, v]] : [])]);
+            Object.assign(p, { scents: p.scents.map((y, n) => (n === i ? name : y)), scentImages: move(p.scentImages, x.img), scentNotes: move(p.scentNotes, note), scentColors: move(p.scentColors, x.color),
+                atlanta: [...list.filter(y => y !== s), ...(atl ? [name] : [])] });
+            if (name !== s) p.scentWas = renamed(p.scentWas || {}, s, name);
+            changed('Edited ' + name);
+            return true;
+        };
+        $('#s-done', card).onclick = () => { if (keep()) { closeSheet(); const y = scrollY; render(); scrollTo(0, y); } };
+        $('#s-line', card).onclick = () => { if (keep()) editProduct(p.id); };
+        $('#s-del', card).onclick = () => {
+            if (!confirm(`Remove ${s}? Its photo and color go with it.`)) return;
+            Object.assign(p, { scents: p.scents.filter((y, n) => n !== i), atlanta: (p.atlanta || []).filter(y => y !== s) });
+            ['scentImages', 'scentNotes', 'scentColors'].forEach(k => { if (p[k]) delete p[k][s]; });
+            closeSheet(); changed('Removed ' + s); render(); toast('Removed. Tap Undo before you save if that was a mistake.');
+        };
+    }
+
     /* ---------- product editor ---------- */
     function editProduct(id) {
         const original = id == null ? null : cfg.products.find(p => p.id === id);
         const p = original ? clone(original) : { id: null, category: 'glaze', name: '', price: '', size: '8 oz', description: '', scents: [], images: [] };
         p.images = HERBAN.photos(p);            // only her own photos: files shipped with the site are never shown
         p.gallery = [...(p.gallery || [])]; p.tabs = p.tabs || []; p.atlanta = p.atlanta || [];
-        const own = (o, name) => (o && o[name]) || '';
-        const scents = (p.scents || []).map(name => ({ name, atl: p.atlanta.includes(name), img: isStockImage(own(p.scentImages, name)) ? '' : own(p.scentImages, name), note: own(p.scentNotes, name), color: own(p.scentColors, name) }));
+        const own = (o, name) => (o && o[name]) || '', many = (p.scents || []).length > 1;
+        const scents = (p.scents || []).map(name => ({ name, was: name, atl: p.atlanta.includes(name), img: isStockImage(own(p.scentImages, name)) ? '' : own(p.scentImages, name), note: own(p.scentNotes, name), color: own(p.scentColors, name) }));
         const card = sheet(`<div class="sheet-head"><h2 id="sheet-title">${original ? esc(title(p)) : 'New product'}</h2><button class="btn small" data-close>Close</button></div>
-        <div class="card stack"><h3>Photos</h3><div class="shots" id="shots"></div>${fileBtn('Add photos', 'multiple id="addshot"', 'primary')}
+        <div class="card stack"><h3>${many ? 'Photos of the whole line' : 'Photos'}</h3>${many ? `<p class="muted">These show next to the name “${esc(title(p))}” and when someone opens it. They never replace a scent’s own picture. Each scent has its photo button below.</p>` : ''}<div class="shots" id="shots"></div>${fileBtn('Add photos', 'multiple id="addshot"', many ? '' : 'primary')}
         <h3>More photos</h3><p class="muted">People see these when they open the product. They don’t replace the main picture.</p><div class="shots" id="extra"></div>${fileBtn('Add more photos', 'multiple id="addextra"')}</div>
         <div class="card stack"><label>Name<input id="f-name" value="${esc(title(p))}"></label>${p.displayName ? `<label>Small line under the name<input id="f-sub" value="${esc(p.name)}"></label>` : ''}
         <div class="two"><label>Price ($)<input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" value="${p.price > 0 ? esc(p.price) : ''}"></label><label>Size<input id="f-size" value="${esc(p.size)}"></label></div>
         <label>Description<textarea id="f-desc" rows="4">${esc(p.description)}</textarea></label><label>What’s inside<input id="f-inside" value="${esc(p.inside)}" placeholder="Mango butter, cupuaçu, vitamin E"><small>You can leave this empty.</small></label>
         <div class="two"><label>Section<select id="f-cat">${Object.entries({ ...CATS, ...(CATS[p.category] ? {} : { [p.category]: p.category }) }).map(([k, l]) => `<option value="${esc(k)}" ${k === p.category ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Badge<input id="f-badge" value="${esc(p.badge)}" placeholder="NEW, BEST SELLER"></label></div></div>
-        <div class="card stack"><h3>Scents</h3><p class="muted">Each scent has its own color on your site, and can have its own photo and a short line. Leave this empty if there’s only one kind.</p><label id="onecolor" class="color">Background color<input type="color" id="f-color"></label><div class="stack" id="scents"></div><button class="btn" id="addscent">Add a scent</button></div>
+        <div class="card stack"><h3>Scents</h3><p class="muted">Each scent is its own item, with its own photo, label color and short line. Leave this empty if there’s only one kind.</p><label id="onecolor" class="color">Label color<input type="color" id="f-color"></label><div class="stack" id="scents"></div><button class="btn" id="addscent">Add a scent</button></div>
         <div class="card"><h3>Where it shows</h3><div id="f-atlbox">${sw('In the Atlanta Collection', p.atlanta.length > 0, 'id="f-atl"', 'Its own record on your homepage')}</div>${Object.entries(TABS).map(([k, t]) => `<div data-tabrow="${k}">${sw(`Also in the ${t} tab`, p.tabs.includes(k), `data-tab="${k}"`)}</div>`).join('')}</div>
         <div class="card">${sw('Coming soon', p.soon, 'id="f-soon"', 'Shows on the site with an email box instead of a price. Nobody can buy it yet')}${sw('Sold out', p.soldOut, 'id="f-sold"', 'Stays on the site, but nobody can buy it')}${sw('Hide from the site', p.hidden && !p.soon, 'id="f-hide"')}</div>
         ${original ? '<div class="row"><button class="btn" id="copy">Make a copy</button><button class="btn danger" id="del">Delete product</button></div>' : ''}
         <div class="sheet-foot"><button class="btn primary" id="done">${original ? 'Done' : 'Add product'}</button></div>`);
         const shape = () => ({ ...p, category: $('#f-cat', card).value, name: $('#f-name', card).value || p.name, displayName: '', type: '', images: [], image: '', scentImages: {}, scentColors: Object.fromEntries(scents.filter(s => s.color).map(s => [s.name, s.color])) });
         const drawShots = () => {
-            $('#shots', card).innerHTML = p.images.map((s, i) => `<div class="shot">${i ? '' : '<span class="tag ok">Main</span>'}<img src="${esc(s)}" alt="Photo ${i + 1}">${i ? `<button class="btn" data-main="${i}">Make main</button>` : ''}${fileBtn('Swap', `data-swap="${i}"`)}<button class="btn danger" data-rm="${i}">Remove</button></div>`).join('') || `<div class="shot">${HERBAN.picture(shape(), scents[0] && scents[0].name, { alt: '' })}</div><p class="muted stand">This 3D picture stands in until you add a photo.</p>`;
+            $('#shots', card).innerHTML = p.images.map((s, i) => `<div class="shot">${i ? '' : '<span class="tag ok">Main</span>'}<img src="${esc(s)}" alt="Photo ${i + 1}">${i ? `<button class="btn" data-main="${i}">Make main</button>` : ''}${fileBtn('Swap', `data-swap="${i}"`)}<button class="btn danger" data-rm="${i}">Remove</button></div>`).join('') || (many ? '<p class="muted" style="grid-column:1/-1">None yet.</p>' : `<div class="shot">${HERBAN.picture(shape(), scents[0] && scents[0].name, { alt: '', plain: true })}</div><p class="muted stand">This 3D picture stands in until you add a photo.</p>`);
             $('#shots', card).querySelectorAll('[data-main]').forEach(b => { b.onclick = () => { p.images.unshift(...p.images.splice(+b.dataset.main, 1)); drawShots(); }; });
             $('#shots', card).querySelectorAll('[data-rm]').forEach(b => { b.onclick = () => { p.images.splice(+b.dataset.rm, 1); drawShots(); }; });
             $('#shots', card).querySelectorAll('[data-swap]').forEach(n => { n.onchange = () => takeFiles(n, ([u]) => { p.images[+n.dataset.swap] = u; drawShots(); }); });
@@ -486,12 +558,12 @@
         const drawScents = () => {
             const now = shape(); where();
             $('#onecolor', card).hidden = scents.length > 0; $('#f-color', card).value = HERBAN.color(now, '').toLowerCase();
-            $('#scents', card).innerHTML = scents.map((s, i) => `<div class="scent"><span class="pic ${s.img || p.images[0] ? 'pic-photo' : 'pic-pack'}" style="--c:${s.color || HERBAN.color(now, s.name)}"><img src="${esc(s.img || p.images[0] || HERBAN.packFor(now))}" alt=""></span><div class="stack"><input value="${esc(s.name)}" data-n="${i}" aria-label="Scent name" placeholder="Scent name"><input value="${esc(s.note)}" data-note="${i}" aria-label="Short line for ${esc(s.name)}" placeholder="Short line, like Bold. Luxe." maxlength="80">
+            $('#scents', card).innerHTML = scents.map((s, i) => `<div class="scent">${s.img ? `<span class="pic pic-photo"><img src="${esc(s.img)}" alt=""></span>` : scents.length < 2 && p.images[0] ? `<span class="pic pic-photo"><img src="${esc(p.images[0])}" alt=""></span>` : HERBAN.picture(now, s.name, { alt: '', plain: true })}<div class="stack"><input value="${esc(s.name)}" data-n="${i}" aria-label="Scent name" placeholder="Scent name"><input value="${esc(s.note)}" data-note="${i}" aria-label="Short line for ${esc(s.name)}" placeholder="Short line, like Bold. Luxe." maxlength="80">
             ${scents.length > 1 ? `<label class="tick"><input type="checkbox" data-atl="${i}" ${s.atl ? 'checked' : ''}>Atlanta Collection</label>` : ''}
-            <div class="row"><label class="color">Color<input type="color" data-color="${i}" value="${esc((s.color || HERBAN.color(now, s.name)).toLowerCase())}"></label>${fileBtn(s.img ? 'Swap photo' : 'Add photo', `data-si="${i}"`, 'small')}${s.img ? `<button class="btn small" data-nophoto="${i}">Remove photo</button>` : ''}<button class="btn small danger" data-sr="${i}" aria-label="Remove ${esc(s.name)}">Remove</button></div></div></div>`).join('');
+            <div class="row"><label class="color">Label color<input type="color" data-color="${i}" value="${esc((s.color || HERBAN.color(now, s.name)).toLowerCase())}"></label>${fileBtn(s.img ? 'Swap photo' : 'Add photo', `data-si="${i}"`, 'small')}${s.img ? `<button class="btn small" data-nophoto="${i}">Remove photo</button>` : ''}<button class="btn small danger" data-sr="${i}" aria-label="Remove ${esc(s.name)}">Remove</button></div></div></div>`).join('');
             card.querySelectorAll('[data-atl]').forEach(n => { n.onchange = () => { scents[+n.dataset.atl].atl = n.checked; }; });
             card.querySelectorAll('[data-note]').forEach(n => { n.oninput = () => { scents[+n.dataset.note].note = n.value; }; });
-            card.querySelectorAll('[data-color]').forEach(n => { n.oninput = () => { scents[+n.dataset.color].color = n.value; n.closest('.scent').querySelector('.pic').style.setProperty('--c', n.value); }; });
+            card.querySelectorAll('[data-color]').forEach(n => { n.oninput = () => { scents[+n.dataset.color].color = n.value; const tin = n.closest('.scent').querySelector('.tin'); if (tin) tin.style.setProperty('--dye', n.value); }; });
             card.querySelectorAll('[data-nophoto]').forEach(b => { b.onclick = () => { scents[+b.dataset.nophoto].img = ''; drawScents(); }; });
             card.querySelectorAll('[data-n]').forEach(n => { n.oninput = () => { scents[+n.dataset.n].name = n.value; }; });
             card.querySelectorAll('[data-sr]').forEach(b => { b.onclick = () => { scents.splice(+b.dataset.sr, 1); drawScents(); }; });
@@ -520,6 +592,8 @@
             if (p.displayName) { if (out.scents.length === 1 && out.scents[0] === p.displayName) out.scents = [name]; out.displayName = name; out.name = $('#f-sub', card).value.trim() || name; } else out.name = name;
             out.atlanta = out.scents.length > 1 ? list.filter(s => s.atl).map(s => s.name.trim()) : $('#f-atl', card).checked && !$('#f-atlbox', card).hidden ? [out.scents[0] || title(out)] : [];
             if (!original || original.category !== category) out.type = TYPES[category] || 'butter';
+            const was = list.reduce((o, s) => renamed(o, s.was, s.name.trim()), p.scentWas || {});
+            if (Object.keys(was).length) out.scentWas = was;
             return out;
         };
         const nextId = () => Math.max(1000, ...cfg.products.map(x => x.id), ...(cfg.trash || []).map(x => x.id)) + 1;
@@ -638,7 +712,7 @@
             }
             const text = t.closest('[data-e]'), prod = t.closest('[data-pid]'), spot = t.closest('[data-slot]');
             if (spot && !(text && spot.contains(text))) return picture(spot.dataset.slot, (SPOTS.find(x => x[0] === spot.dataset.slot) || [0, 'Picture'])[1]);
-            if (prod) { stop(); return editProduct(Number(prod.dataset.pid)); }
+            if (prod) { stop(); const p = cfg.products.find(x => x.id === Number(prod.dataset.pid)), in_ = t.closest('[data-scent]') || prod.querySelector('[data-scent]'); return p && openItem(p, prod.dataset.s || (in_ && in_.dataset.scent)); }
             if (t.closest('#lids article, #mix')) return go('This comes from your ingredient list.', 'ingredients');
             if (t.closest('#words, #said')) return go('These are your reviews.', 'reviews');
             if (t.closest('#banner-text')) return go('This is your top banner.', 'banner');
@@ -667,7 +741,7 @@
         const id = screens[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
         $('#nav').innerHTML = [['home', 'Home'], ...SECTIONS].map(([k, l]) => `<a href="#${k}" ${k === id ? 'aria-current="page"' : ''}>${l}</a>`).join('');
         if (id === 'edit' && $('#frame')) return wireEditor.refresh && wireEditor.refresh();
-        view.oninput = view.onchange = null;
+        view.oninput = view.onchange = view.onclick = null;
         screens[id]();
     }
     addEventListener('hashchange', () => { closeSheet(); view.innerHTML = ''; render(); scrollTo(0, 0); });

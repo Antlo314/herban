@@ -80,11 +80,11 @@
         const target = $('.top [data-bag]');
         if (!target) return;
         const done = () => { target.classList.remove('bump'); target.offsetWidth; target.classList.add('bump'); };
-        const src = from && (from.closest('[data-pid],.prod,.tone,.result') || document).querySelector('.pic img');
+        const src = from && (from.closest('[data-pid],.prod,.tone,.result') || document).querySelector('.tin, .pic img');
         if (calm || !src || !src.animate) return done();
         $('.top').classList.remove('up');
         const a = src.getBoundingClientRect(), b = target.getBoundingClientRect(), el = document.createElement('div');
-        el.className = 'fly'; el.innerHTML = `<img src="${esc(src.currentSrc || src.src)}" alt="">`;
+        el.className = 'fly'; el.append(src.cloneNode(true)); $('img', el).loading = 'eager'; $('img', el).alt = '';
         // A dialog sits above the page, so the flight has to start inside it.
         (from.closest('dialog') || document.body).append(el);
         const x0 = a.left + a.width / 2 - 60, y0 = a.top + a.height / 2 - 72, x1 = b.left + b.width / 2 - 60, y1 = Math.max(b.top, 10) + b.height / 2 - 72;
@@ -107,42 +107,83 @@
     let forms = 0;
     /** An email box that remembers what the person is waiting for. It lands in the admin inbox. */
     H.tellMe = (what, id) => { const n = 'tell-' + (++forms); return `<form class="join" data-join="${esc(id)}" data-from="${esc('Tell me first: ' + what)}" data-wants="${esc(what)}" data-done="You’re first"><label class="vh" for="${n}">Email</label><input id="${n}" name="email" type="email" placeholder="Your email" autocomplete="email" required><button class="btn">Tell me first</button></form>`; };
-    H.review = r => `<article class="review">${r.sample ? '<p class="mock">Sample, only in the test copy</p>' : ''}${r.stars ? H.stars(r.stars) : ''}<blockquote>“${esc(r.text)}”</blockquote><p class="by"><b>${esc(r.name)}</b>${r.product ? `<span>${esc([r.product, r.scent].filter(Boolean).join(', '))}</span>` : ''}</p></article>`;
+    H.review = r => `<article class="review">${r.sample ? '<p class="mock">Sample, only in the test copy</p>' : ''}${r.stars ? H.stars(r.stars) : ''}${r.text ? `<blockquote>“${esc(r.text)}”</blockquote>` : ''}<p class="by"><b>${esc(r.name)}</b>${r.product ? `<span>${esc([r.product, r.scent].filter(Boolean).join(', '))}</span>` : ''}</p></article>`;
 
-    /* ---------- product sheet ---------- */
+    /** Five stars to tap. */
+    H.rateStars = legend => `<fieldset class="rate"><legend>${legend}</legend>${[1, 2, 3, 4, 5].map(n => `<label><input class="vh" type="radio" name="stars" value="${n}" required><svg viewBox="0 0 200 200" aria-hidden="true"><use href="assets/art.svg#star5"/></svg><span class="vh">${n} star${n > 1 ? 's' : ''}</span></label>`).join('')}</fieldset>`;
+    let got;
+    const allReviews = () => got || (got = fetch('/api/reviews').then(r => r.json()).then(d => d.reviews || []).catch(() => { got = null; return []; }));
+    H.sendReview = async body => {
+        const res = await fetch('/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => { throw new Error('No connection. Check your internet and try again.'); });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'That did not send. Please try again.');
+    };
+
+    /* ---------- product sheet: one item at a time, on white, with its own picture, stars and reviews ---------- */
     let sheet;
     H.openProduct = (id, scent) => {
         const p = H.products().find(x => x.id === Number(id));
         if (!p) return;
-        const scents = p.scents || [];
+        const scents = p.scents || [], many = scents.length > 1;
         let pick = scents.includes(scent) ? scent : scents[0] || '';
+        const name = () => (pick && !p.displayName ? pick : H.title(p)), line = () => [name() === H.title(p) ? '' : H.title(p), p.size].filter(Boolean).join(', ');
         sheet = sheet || makeDialog('sheet', 'Product');
         const { flat, free } = H.shipping();
-        // the picture of this scent first, then every photo she has of the product
+        // this scent's own picture first, then the photos of the whole line
         const shots = () => { const own = H.photo(p, pick), all = [...H.photos(p), ...(p.gallery || [])].filter(x => x !== own); return [own || '', ...new Set(all)]; };
         sheet.innerHTML = `<button class="x" data-close aria-label="Close">${X}</button><div class="prod" data-id="${p.id}">
             <div class="prod-pic"></div>
-            <div class="prod-b"><h2>${esc(H.title(p))}</h2><p class="price">${p.soon ? 'Coming soon' : money(p.price)}<small>${esc(p.size)}</small></p><p>${esc(p.description)}</p>${p.inside ? `<p class="prod-note"><b>Inside:</b> ${esc(p.inside)}</p>` : ''}${p.packaging ? `<p class="prod-note">${esc(p.packaging)}</p>` : ''}
-            ${scents.length > 1 ? `<div class="chips" role="group" aria-label="Scent">${scents.map(s => `<button class="chip" style="--c:${H.color(p, s)}" data-scent="${esc(s)}" aria-pressed="${s === pick}">${esc(s)}</button>`).join('')}</div>` : ''}
+            <div class="prod-b"><h2 data-name></h2><p class="price">${p.soon ? 'Coming soon' : money(p.price)}<small data-line></small></p>${p.soon ? '' : '<button class="to-rev" data-torev></button>'}<p>${esc(p.description)}</p>${p.inside ? `<p class="prod-note"><b>Inside:</b> ${esc(p.inside)}</p>` : ''}${p.packaging ? `<p class="prod-note">${esc(p.packaging)}</p>` : ''}
+            ${many ? `<div class="chips" role="group" aria-label="Scent">${scents.map(s => `<button class="chip" style="--c:${H.color(p, s)}" data-scent="${esc(s)}" aria-pressed="${s === pick}">${esc(s)}</button>`).join('')}</div>` : ''}
             ${p.soon ? `<div class="prod-buy"><p class="prod-note">Be the first to know when it’s here.</p>${H.tellMe(H.title(p), 'soon-' + p.id)}</div>`
             : `<p class="prod-note">${money(flat)} flat shipping, free over ${money(free)}.</p>
-            <div class="prod-buy">${p.soldOut ? '<button class="btn wide" disabled>Sold out</button>' : '<button class="btn wide" data-put>Add to bag</button>'}</div>`}</div></div>`;
-        const pic = $('.prod-pic', sheet);
+            <div class="prod-buy">${p.soldOut ? '<button class="btn wide" disabled>Sold out</button>' : '<button class="btn wide" data-put>Add to bag</button>'}</div>`}</div>
+            ${p.soon ? '' : `<section class="prod-rev" aria-label="Reviews"><div class="left"><h3>Reviews</h3><div data-score></div>
+                <form class="rate-it">${H.rateStars('')}<div class="rest" hidden><label class="field">Your name<input name="name" autocomplete="given-name" required maxlength="60"></label><label class="field">Say more<small>You can leave this empty.</small><textarea name="text" rows="3" maxlength="1200"></textarea></label><label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label><p class="err" role="alert" hidden></p><button class="btn">Send it</button><p class="prod-note">We read every review before it goes up.</p></div></form></div><div class="rev-list" data-revs></div></section>`}</div>`;
+        const pic = $('.prod-pic', sheet), form = $('.rate-it', sheet);
         const show = (n = 0) => {
             const list = shots(), src = list[n];
-            pic.style.setProperty('--c', H.color(p, pick));
-            pic.innerHTML = (n ? `<span class="pic pic-photo"><img src="${esc(src)}" alt="${esc(H.title(p))}, photo ${n + 1}"></span>` : H.picture(p, pick, { eager: true })) + (list.length > 1 ? `<div class="thumbs">${list.map((x, i) => `<button data-shot="${i}" ${i === n ? 'aria-current="true"' : ''} aria-label="Photo ${i + 1}"><img src="${esc((x || H.packFor(p)).replace(/^(assets\/(?:photos|3d)\/[\w-]+)\.webp$/, '$1-s.webp'))}" alt=""${x ? '' : ' class="fit"'}></button>`).join('')}</div>` : '');
-            if (!calm) $('.pic img', pic).animate([{ transform: 'translateY(16px) rotate(-3deg)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.7,.1,1)' });
+            pic.innerHTML = (n ? `<span class="pic pic-photo"><img src="${esc(src)}" alt="${esc(H.title(p))}, photo ${n + 1}"></span>` : (list[0] ? '' : H.mark(p, pick)) + H.picture(p, pick, { eager: true, plain: true })) + (list.length > 1 ? `<div class="thumbs">${list.map((x, i) => `<button data-shot="${i}" ${i === n ? 'aria-current="true"' : ''} aria-label="Photo ${i + 1}">${x ? `<img src="${esc(x.replace(/^(assets\/photos\/[\w-]+)\.webp$/, '$1-s.webp'))}" alt="">` : H.tin(p, pick)}</button>`).join('')}</div>` : '');
+            if (!calm) $('.pic > *', pic).animate([{ transform: 'translateY(16px) rotate(-3deg)', opacity: .4 }, {}], { duration: 420, easing: 'cubic-bezier(.2,.7,.1,1)' });
         };
-        show();
+        /** Stars and reviews of the scent that is picked. Other scents of the same line come after, and say so. */
+        const tell = () => {
+            $('[data-name]', sheet).textContent = name(); $('[data-line]', sheet).textContent = line();
+            if (p.soon) return;
+            const r = H.rating(p, pick), n = r ? `${r.n} rating${r.n > 1 ? 's' : ''}` : '';
+            $('[data-torev]', sheet).innerHTML = r ? `${H.stars(r.avg)}<u>${n}</u>` : `${H.stars(0)}<u>Rate it</u>`;
+            $('[data-score]', sheet).innerHTML = r ? `<div class="score"><b>${r.avg.toFixed(1)}</b><div>${H.stars(r.avg)}<small>${n}</small></div></div>` : '<p>Nobody has rated this one yet.</p>';
+            const ask = $('.rate legend', form); if (ask) ask.textContent = `Tried ${name()}? Tap a star.`;
+            const now = pick;
+            allReviews().then(all => {
+                const box = $('[data-revs]', sheet); if (!box || now !== pick || $('.prod', sheet).dataset.id !== String(p.id)) return;
+                const mine = all.filter(x => (x.pid ? x.pid === p.id : x.product === H.title(p) || x.product === p.name)), own = mine.filter(x => !many || x.scent === pick), rest = mine.filter(x => !own.includes(x) && x.text);
+                box.innerHTML = own.slice(0, 12).map(x => H.review({ ...x, product: '' })).join('') + (rest.length ? `<p>Other ${esc(H.title(p))} scents</p>` + rest.slice(0, 6).map(x => H.review({ ...x, product: x.scent, scent: '' })).join('') : '');
+            });
+        };
+        show(); tell();
+        if (form) {
+            form.onchange = e => { if (e.target.name === 'stars') $('.rest', form).hidden = false; };
+            form.onsubmit = async e => {
+                e.preventDefault();
+                if (H.preview) return;
+                const d = Object.fromEntries(new FormData(form)), b = $('.btn', form), err = $('.err', form);
+                b.disabled = true; b.textContent = 'Sending'; err.hidden = true;
+                try {
+                    await H.sendReview({ ...d, pid: p.id, product: H.title(p), scent: many ? pick : '' });
+                    form.outerHTML = `<div class="thanks" tabindex="-1">${H.cut('star5', 'Thank you')}<p>It goes up as soon as we’ve read it.</p></div>`;
+                    $('.thanks', sheet).focus({ preventScroll: true });
+                } catch (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; b.textContent = 'Send it'; }
+            };
+        }
         sheet.onclick = e => {
             const b = e.target.closest('button');
             if (!b) return;
-            if (b.dataset.scent) { pick = b.dataset.scent; $$('.chip', sheet).forEach(c => c.setAttribute('aria-pressed', c === b)); show(); }
+            if (b.dataset.scent) { pick = b.dataset.scent; $$('.chip', sheet).forEach(c => c.setAttribute('aria-pressed', c === b)); show(); tell(); }
             if (b.dataset.shot) { show(+b.dataset.shot); const t = $(`[data-shot="${b.dataset.shot}"]`, pic); t.focus({ preventScroll: true }); t.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
+            if ('torev' in b.dataset) { const to = $('.prod-rev', sheet); sheet.scrollTo({ top: to.offsetTop - 10, behavior: calm ? 'auto' : 'smooth' }); const i = $('input[name=stars]', to); if (i && !H.rating(p, pick)) i.focus({ preventScroll: true }); }
             if ('put' in b.dataset) { H.add(p, pick, b); setTimeout(() => sheet.close(), calm ? 0 : 520); }
         };
-        sheet.open_();
+        sheet.open_(); sheet.scrollTop = 0;
     };
     document.addEventListener('click', e => {
         if (H.preview) return;

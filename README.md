@@ -23,12 +23,12 @@ Then open http://localhost:3000. The admin is at `/admin.html`.
 | Landing page | `assets/home.js`, plus `assets/glaze.js` for the butter that turns to gold (`assets/3d/sea-*` are its pictures) |
 | Shop tabs | `KINDS` and `SOON` in `assets/shop.js`. A tab with nothing in it says it is on the way and collects emails. |
 | Ingredients | Kiara edits them in the admin. `assets/ingredients.js` is the list it starts with. |
-| Reviews | `reviews.html`, `assets/reviews.js`, rules in `lib/reviews.js` |
+| Reviews and ratings | In every product (`H.openProduct` in `assets/site.js`) and on `reviews.html`. Rules in `lib/reviews.js` |
 | Store admin | `admin.html`, `assets/admin.js`. Older tools: `admin-advanced.html` |
 | Products, prices, words, photos | Saved from the admin to Vercel Blob. `data/config.json` is only the starting point for a brand new store. |
 | Server | `api/index.js`, with the save rules in `lib/site-config.js` |
 | Drawings | `assets/art.svg`, written by `tools/art.py`. See below. |
-| Product pictures | `assets/3d/` holds 3D pictures of the packaging. They stand in until a real photo is added in the admin. |
+| Product pictures | `assets/3d/` holds 3D pictures of the packaging. They stand in until a real photo is added in the admin. In `jar-tint` and `oil-tint` the label is see-through, so it takes any color. |
 | Kiara's photos | `assets/photos/`, from her emails on Dec 25, 2026. `-s` and `-m` are smaller copies. The code treats these as her own photos, not placeholders. |
 
 ## Drawings, not sentences
@@ -36,15 +36,27 @@ Then open http://localhost:3000. The admin is at `/admin.html`.
 Pages say things with pictures first. There are two ways a drawing is used:
 
 - **Cut pictures.** A black drawing split through the middle with the word in the gap, the way the H and A are cut on her jar. In a script: `HERBAN.cut('drop', 'Dry skin')`. Give it two names and you get the top of one on the bottom of the other: `HERBAN.cut('sun', 'A morning that sticks', 'cup')`.
-- **Behind a product.** Every scent stands in front of a drawing of what it smells like. `LOOKS` in `assets/herban-core.js` matches words in the scent's name to a color, a drawing and its inks. A scent with no match gets the spark. Once Kiara adds her own photo, the photo fills the frame instead.
+- **With a scent.** `LOOKS` in `assets/herban-core.js` matches words in the scent's name to a color, a drawing and its inks. A scent with no match gets the spark. On the homepage and in the bag the drawing is behind the product. In the shop it is a small black mark, because the shop is white on purpose.
 
 On the ingredients page a drawing opens when you tap it, and the details are inside. New words should be short: one line, and only what a picture can't say. The returns page is the exception. Every condition on it matters, so don't trim it without her say.
+
+## The shop is white, and every scent is its own item
+
+Kiara asked for this on Dec 25, 2026: white pages, and the items bring the color. Items stand on black shelves
+(`assets/shop.js`, `.wall` in `assets/pages.css`).
+
+- **One photo, one scent.** `photoFor` in `assets/herban-core.js` is the only place that decides which photo an item gets,
+  and the server uses it too. A scent only ever shows its own photo. Photos of a whole line (`images`) show next to the line's
+  name and inside the pop-up, never on a scent.
+- **Label colors.** Until a scent has a photo, its color (`scentColors`, set in the admin) sits behind the see-through label.
+  The outlines of the labels are `LABEL` in `assets/herban-core.js` and, for the turning bottle, `TURN` in `assets/home.js`.
 
 ## Coming soon
 
 A product marked "Coming soon" shows on the site with an email box instead of a price. It is saved as `soon: true` and
 `hidden: true` with a price of 0, so nothing that sells products, in this version or an older one, can ever sell it.
-Emails land in the admin inbox with what the person is waiting for.
+Emails land in the admin inbox with what the person is waiting for. In storage these products sit in their own list (`later`),
+apart from the ones with prices.
 
 ## Atlanta Collection and everything else
 
@@ -53,8 +65,13 @@ scent goes under "More scents" by itself, so a new fragrance needs no code.
 
 ## Reviews
 
-Anyone can send one, and nothing shows until the owner taps "Show it". Emails never leave the admin. Don't add
-made-up reviews, and don't put a model's photo next to one.
+Every product can be rated, with stars alone or with words, and nothing shows until the owner taps "Show it". Emails never
+leave the admin. Don't add made-up reviews, and don't put a model's photo next to one. Honest low ratings should be shown too:
+the FTC's review rule covers hiding them.
+
+Star averages are worked out by the server from approved reviews (`ratings` in `/api/config`) and are never saved in the
+settings. A review belongs to one item: the product's id plus the scent. If a scent is renamed in the admin, the old name is kept
+in `scentWas`, so its stars move with it. On a preview copy there are four samples, each marked as one. The live store never has them.
 
 ## Previews are walled off
 
@@ -83,8 +100,8 @@ The site from before the redesign is commit `1993c3a`. To put it back, publish t
 - Logins, customers, orders, signups and messages are shared, so nothing from after launch is lost.
 - Prices or photos changed in the new admin after launch do not appear on the previous site.
 
-Going back to `8dd870f` (the redesign before Kiara's photos) also works, with one catch: that admin wants a price on
-every product, so delete the coming-soon ones there before saving anything.
+Going back to `8dd870f` (the redesign before Kiara's photos) also works. It reads and saves the same settings, simply doesn't
+show coming-soon products or ratings, and nothing is lost if you come forward again.
 
 When the redesign is here to stay, set `STRONG_PASSWORDS` to `true` in `api/index.js`. The previous
 site cannot read that format, which is why it is off for now.
