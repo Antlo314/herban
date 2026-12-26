@@ -93,14 +93,14 @@ store is now. The server only knows this door when it runs as a preview, so it d
 ## Going back to the previous site
 
 The site from before the redesign is commit `1993c3a`. To put it back, publish that commit again
-(or use the hosting dashboard's rollback). The redesign as it was before the drawings is `8dd870f`. Nothing needs repairing:
+(or use the hosting dashboard's rollback). The redesign as it was before the drawings is `657beda`. Nothing needs repairing:
 
 - The redesign saves its settings to its own folder (`herban-v2`). The previous site's settings are
   only read, so its prices, words and pictures come back exactly as they were on launch day.
 - Logins, customers, orders, signups and messages are shared, so nothing from after launch is lost.
 - Prices or photos changed in the new admin after launch do not appear on the previous site.
 
-Going back to `8dd870f` (the redesign before Kiara's photos) also works. It reads and saves the same settings, simply doesn't
+Going back to `657beda` (the redesign before Kiara's photos) also works. It reads and saves the same settings, simply doesn't
 show coming-soon products or ratings, and nothing is lost if you come forward again.
 
 When the redesign is here to stay, set `STRONG_PASSWORDS` to `true` in `api/index.js`. The previous
