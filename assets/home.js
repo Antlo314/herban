@@ -160,9 +160,10 @@
 
     /* ---------- shelf, limited drops, men ---------- */
     function shelf() {
-        const on = k => (H.config.placements || {})[k] !== false, list = [...(on('rawIngredients') ? H.products('raw') : []), ...(on('carrierOils') ? H.products('carrier') : [])];
-        $('.shelf').hidden = !list.length;
-        $('.shelf-row').innerHTML = list.map(p => `<article class="item" data-pid="${p.id}" style="--c:${H.color(p)}"><div data-view="${p.id}">${H.picture(p)}</div><div class="item-b"><b>${esc(H.title(p))}</b><span>${money(p.price)}, ${esc(p.size)}</span>${p.soldOut ? '<button class="btn" disabled>Sold out</button>' : `<button class="btn" data-add="${p.id}" aria-label="Add ${esc(H.title(p))} to bag">Add</button>`}</div></article>`).join('');
+        const on = k => (H.config.placements || {})[k] !== false, raw = on('rawIngredients') ? H.products('raw') : [], oils = on('carrierOils') ? H.products('carrier') : [];
+        $('.shelf').hidden = !raw.length && !oils.length;
+        const item = p => `<article class="item" data-pid="${p.id}" style="--c:${H.color(p)}"><div data-view="${p.id}">${H.picture(p)}</div><div class="item-b"><b>${esc(H.title(p))}</b><span>${money(p.price)}, ${esc(p.size)}</span>${p.soldOut ? '<button class="btn" disabled>Sold out</button>' : `<button class="btn" data-add="${p.id}" aria-label="Add ${esc(H.title(p))} to bag">Add</button>`}</div></article>`;
+        $('.shelf-row').innerHTML = raw.map(item).join('') + (oils.length ? '<h3 class="item own">Customize your own</h3>' : '') + oils.map(item).join('');
         const atl = H.products('limited'), sec = $('#atlanta-collection'); sec.hidden = !atl.length || !on('limited');
         if (atl.length) { const t = $('#atl-track'), html = pairs(atl).map(([p, s]) => panel(p, p.displayName ? '' : s)).join(''); if (t.html !== html) { t.html = html; t.innerHTML = html; wire(t); } }
         const men = H.products('men')[0], m = $('#mens-collection'); m.hidden = !men || !on('mensCollection');

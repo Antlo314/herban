@@ -1101,6 +1101,7 @@ app.post('/api/chat', async (req, res) => {
     const reach = [service && `${service} for orders, returns and help`, wholesale && `${wholesale} for wholesale`, email && `${email} for everything else`, phone && `phone ${phone}`].filter(Boolean).join('; ') || 'the Contact page on this site';
     const systemPrompt = (req.body.systemPrompt || chatbot.systemPrompt || 'You are Aura, an AI assistant for Herban Alchemy.')
         + (isThemeGen ? '' : '\n\nHouse style: never use the words "ritual" or "melanated". Say "routine" and "every skin tone" instead.'
+            + ' The whipped butter is called Body Glaze and the body oil is Body Gloss. The raw butters and carrier oils are Herban Alchemy Raw, and the carrier oils there are its Customize your own section.'
             + `\n\nHow customers reach the store: ${reach}. Never give out any other email, phone number or address.`);
     const activeModel = chatbot.model || 'gemini';
     const geminiApiKey = secrets.geminiApiKey || process.env.GEMINI_API_KEY;

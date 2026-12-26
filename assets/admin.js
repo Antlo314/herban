@@ -10,7 +10,7 @@
     const isTest = () => token === 'test-admin'; // the preview copy's way in, with made-up orders and messages
     let wantsTest = new URLSearchParams(location.search).has('test');
 
-    const CATS = { glaze: 'Body glaze', limited: 'Limited edition', oil: 'Body oil', men: 'For him', raw: 'Raw butters', carrier: 'Carrier oils' };
+    const CATS = { glaze: 'Body Glaze', limited: 'Limited edition', oil: 'Body Gloss', men: 'For him', raw: 'Herban Alchemy Raw', carrier: 'Herban Alchemy Raw, Customize your own' };
     const TYPES = { glaze: 'butter', limited: 'butter', oil: 'oil', men: 'men_glaze', raw: 'raw', carrier: 'carrier_oil' };
     const PAGES = { index: 'Home', shop: 'Shop', about: 'About', ingredients: 'Ingredients', journal: 'Journal', contact: 'Contact', 'shipping-returns': 'Shipping & returns' };
     const POPUPS = [
@@ -251,7 +251,7 @@
 
         layout() {
             const p = cfg.placements = cfg.placements || {};
-            const rows = [['benefits', 'Moving band under the jar'], ['scents', 'Pick your scent'], ['scentQuiz', 'Scent quiz'], ['shades', 'Complexion chart'], ['limited', 'Atlanta Collection'], ['mensCollection', 'For him'], ['inTheJar', 'What’s in the jar'], ['rawIngredients', 'Raw butters'], ['carrierOils', 'Carrier oils'], ['story', 'The H is silent']];
+            const rows = [['benefits', 'Moving band under the jar'], ['scents', 'Pick your scent'], ['scentQuiz', 'Scent quiz'], ['shades', 'Complexion chart'], ['limited', 'Atlanta Collection'], ['mensCollection', 'For him'], ['inTheJar', 'What’s in the jar'], ['rawIngredients', 'Herban Alchemy Raw'], ['carrierOils', 'Customize your own'], ['story', 'The H is silent']];
             view.innerHTML = head('Homepage sections', 'Turn a section off to hide it. Nothing is deleted. A product section also hides itself when it has no products.') + `<div class="card">${rows.map(([k, l]) => sw(l, p[k] !== false, `data-k="${k}"`)).join('')}</div>`;
             view.onchange = e => { p[e.target.dataset.k] = e.target.checked; changed('Homepage sections'); };
         },
